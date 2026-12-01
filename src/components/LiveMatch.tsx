@@ -85,10 +85,16 @@ export default function LiveMatch({ ready, onLoaded, next }: { ready: boolean; o
     return () => window.clearInterval(t);
   }, [live, shown?.id, finishedShown, nextReady]); // eslint-disable-line react-hooks/exhaustive-deps
   // Skor için daha önce biten turların sonuçları bir kez alınır.
+  // Oyun sürerken alınmış (sonucu henüz yazılmamış, `Result "*"`) eski PGN bir daha yenilenmezse bitmiş tur sonsuza kadar "Canlı" görünürdü:
+  // Lichess turu bitmiş işaretlediğinde (`finished`) sonuçsuz PGN bir kez yeniden alınır.
+  const resultRe = /^(1-0|0-1|1\/2-1\/2)$/;
+  const refetched = useRef<Record<string, boolean>>({});
+  const finishedKey = list.filter((r) => r.finished).map((r) => r.id).join(',');
   useEffect(() => {
     if (!live) return;
     started.filter((r) => r.id !== shown?.id && !pgns[r.id]).forEach((r) => { fetchPgn(r.id); });
-  }, [live, started.length]); // eslint-disable-line react-hooks/exhaustive-deps
+    started.filter((r) => r.finished && pgns[r.id] && !resultRe.test(tag(pgns[r.id], 'Result')) && !refetched.current[r.id]).forEach((r) => { refetched.current[r.id] = true; fetchPgn(r.id); });
+  }, [live, started.length, finishedKey, Object.keys(pgns).length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pgn = shown ? clean(pgns[shown.id] ?? '') : '';
   const hasMoves = !!pgn && plies(pgn) > 0;
@@ -321,8 +327,9 @@ export default function LiveMatch({ ready, onLoaded, next }: { ready: boolean; o
               const ok = r.startsAt <= now;
               const on = shown?.id === r.id;
               const res = tag(pgns[r.id] ?? '', 'Result');
-              const done = /^(1-0|0-1|1\/2-1\/2)$/.test(res);
-              const when = done ? `Sonuç: ${res.replace('1/2-1/2', '½–½').replace('-', '–')}` : ok ? 'Oyun sürüyor' : new Date(r.startsAt).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
+              const hasRes = resultRe.test(res);
+              const done = hasRes || !!r.finished; // Lichess turu bitmiş işaretlediyse (PGN'deki sonuç gecikse de) kart "Canlı" göstermez
+              const when = hasRes ? `Sonuç: ${res.replace('1/2-1/2', '½–½').replace('-', '–')}` : r.finished ? 'Oyun bitti' : ok ? 'Oyun sürüyor' : new Date(r.startsAt).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
               return (
                 <button key={r.id} type="button" role="listitem" disabled={!ok && !(between && r.id === upcoming?.id)} aria-current={on ? 'true' : undefined} title={`${i + 1}. oyun`}
                   className={`mpb-card rd-card${on ? ' on' : ''}${ok ? '' : ' rd-off'}`} onClick={() => choose(r)}>
