@@ -75,9 +75,9 @@ Bugünkü sistem, uzun bir tarihsel değişimin sonucu. Dünya şampiyonluğu il
 
 [ZAMAN ÇİZELGESİ]
 
-Çizelgede yer alan ünvan maçlarının her birinden bir oyun seçtik. 1886’dan bugüne uzanan bu seçkide toplam 56 oyun var. Stockfish analizine, değerlendirme çubuğu ve Stockfish’in hamle işaretleriyle birlikte göz atabilirsiniz.
+Çizelgede yer alan ünvan maçlarının her birinden bir oyun seçtik. 1886’dan bugüne uzanan bu seçkide toplam 58 oyun var. Stockfish analizine, değerlendirme çubuğu ve Stockfish’in hamle işaretleriyle birlikte göz atabilirsiniz.
 
-### 1886’dan bugüne tüm ünvan maçlarından toplam 56 oyun
+### 1886’dan bugüne tüm ünvan maçlarından toplam 58 oyun
 
 [MAÇ SEÇİCİ GÖSTER: Tüm ünvan maçları]
 
@@ -1162,6 +1162,48 @@ Capablanca, 14 oyundan sonra 9–5 öndeydi (4 galibiyet, hiç yenilgi yok); Las
 [View "player"]
 
 1. d4 d5 2. Nf3 e6 3. c4 Nf6 4. Bg5 Nbd7 5. e3 Be7 6. Nc3 O-O 7. Rc1 Re8 8. Qc2 c6 9. Bd3 dxc4 10. Bxc4 Nd5 11. Bxe7 Rxe7 12. O-O Nf8 13. Rfd1 Bd7 14. e4 Nb6 15. Bf1 Rc8 16. b4 Be8 17. Qb3 Rec7 18. a4 Ng6 19. a5 Nd7 20. e5 b6 21. Ne4 Rb8 22. Qc3 Nf4 23. Nd6 Nd5 24. Qa3 f6 25. Nxe8 Qxe8 26. exf6 gxf6 27. b5 Rbc8 28. bxc6 Rxc6 29. Rxc6 Rxc6 30. axb6 axb6 31. Re1 Qc8 32. Nd2 Nf8 33. Ne4 Qd8 34. h4 Rc7 35. Qb3 Rg7 36. g3 Ra7 37. Bc4 Ra5 38. Nc3 Nxc3 39. Qxc3 Kf7 40. Qe3 Qd6 41. Qe4 Ra4 42. Qb7+ Kg6?! 43. Qc8? Qb4 44. Rc1 Qe7? 45. Bd3+ Kh6 46. Rc7 Ra1+ 47. Kg2 Qd6 48. Qxf8+ 1-0
+
+#### 1910 · Lasker – Janowski
+
+*Berlin (Almanya)*
+
+[KART images/dunya-janowski.jpg]
+
+![Dawid Janowski](images/dunya-janowski.jpg "<span lang="en">Dawid Janowski</span> · <span lang="en">Wikimedia Commons</span> · <span lang="en">Fritz Schumann</span> · <span lang="en">Public domain</span>")
+
+Janowski’yi 11 oyunda 9½–1½ yenen Lasker, 8. galibiyetine ulaşarak maçı bitirdi. İzleyeceğiniz oyun, 11. oyun.
+
+[Event "Dünya Şampiyonası"]
+[Site "Berlin"]
+[Date "1910.??.??"]
+[White "Emanuel Lasker"]
+[Black "Dawid Janowski"]
+[Result "1-0"]
+[EventLine "Dünya Şampiyonası, 11. oyun, Berlin, 1910"]
+[View "player"]
+
+1. e4 e5 2. f4 Bc5 3. Nf3 d6 4. c3 Bg4 5. d4 Bxf3 6. gxf3 Qh4+ 7. Ke2 Bb6 8. Na3? f5?! 9. Nc4 fxe4 10. fxe5 dxe5 11. Nxe5 Nc6 12. Nxc6 bxc6 13. Bg2 Qh5 14. Be3 Qb5+ 15. Kf2 Ne7 16. fxe4 Qxb2+ 17. Qd2 O-O+ 18. Ke2 Qb5+ 19. Qd3 Qh5+ 20. Kd2 c5 21. Qc4+?! Kh8! 22. dxc5 Ba5 23. Raf1 Qg4 24. Rhg1! Nf5 25. Rxf5 Rxf5 26. Kc2 Rb8? 27. Bf1 Qh4?? 28. exf5 Qxh2+ 29. Rg2 Qe5 30. Bd4 1-0
+
+#### 1910 · Lasker – Schlechter
+
+*Viyana, Berlin (Avusturya, Almanya)*
+
+[KART images/dunya-schlechter.jpg]
+
+![Carl Schlechter](images/dunya-schlechter.jpg "<span lang="en">Carl Schlechter</span> · <span lang="en">Wikimedia Commons</span> · <span lang="en">Fritz Schumann</span> · <span lang="en">Public domain</span>")
+
+10 oyunluk maç 5–5 berabere bitti ve Lasker ünvanı korudu. 5. oyunu kazanan Schlechter bir puan öndeydi; Lasker, izleyeceğiniz 10. ve son oyunda kazanarak eşitliği sağladı.
+
+[Event "Dünya Şampiyonası"]
+[Site "Viyana, Berlin"]
+[Date "1910.??.??"]
+[White "Emanuel Lasker"]
+[Black "Carl Schlechter"]
+[Result "1-0"]
+[EventLine "Dünya Şampiyonası, 10. oyun, Viyana, Berlin, 1910"]
+[View "player"]
+
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3 g6 5. Nc3 Bg7 6. Bd3 O-O 7. Qc2 Na6 8. a3 dxc4 9. Bxc4 b5 10. Bd3 b4 11. Na4 bxa3 12. bxa3 Bb7 13. Rb1 Qc7 14. Ne5 Nh5?! 15. g4 Bxe5 16. gxh5 Bg7 17. hxg6 hxg6 18. Qc4 Bc8 19. Rg1 Qa5+?! 20. Bd2 Qd5 21. Rc1 Bb7 22. Qc2 Qh5 23. Bxg6?! Qxh2 24. Rf1! fxg6 25. Qb3+ Rf7! 26. Qxb7 Raf8! 27. Qb3 Kh8 28. f4! g5 29. Qd3 gxf4 30. exf4 Qh4+ 31. Ke2 Qh2+ 32. Rf2 Qh5+ 33. Rf3 Nc7 34. Rxc6 Nb5 35. Rc4 Rxf4 36. Bxf4 Rxf4 37. Rc8+ Bf8! 38. Kf2 Qh2+ 39. Ke1 Qh1+?! 40. Rf1 Qh4+ 41. Kd2 Rxf1 42. Qxf1 Qxd4+ 43. Qd3 Qf2+ 44. Kd1 Nd6 45. Rc5 Bh6 46. Rd5 Kg8 47. Nc5 Qg1+ 48. Kc2 Qf2+ 49. Kb3 Bg7 50. Ne6?! Qb2+ 51. Ka4 Kf7 52. Nxg7 Qxg7 53. Qb3 Ke8 54. Qb8+ Kf7! 55. Qxa7 Qg4+ 56. Qd4 Qd7+ 57. Kb3 Qb7+ 58. Ka2 Qc6 59. Qd3 Ke6 60. Rg5 Kd7 61. Re5 Qg2+ 62. Re2 Qg4 63. Rd2 Qa4 64. Qf5+ Kc7 65. Qc2+ Qxc2+ 66. Rxc2+ Kb7 67. Re2 Nc8 68. Kb3 Kc6 69. Rc2+ Kb7 70. Kb4 Na7 71. Kc5 1-0
 
 #### 1908 · Lasker – Tarrasch
 
