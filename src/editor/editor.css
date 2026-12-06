@@ -24,7 +24,14 @@ body { background: #f9fbfd; font-family: system-ui, -apple-system, 'Segoe UI', R
 .rb { display: flex; flex-direction: column; align-items: center; gap: 3px; border: 0; background: transparent; border-radius: 8px; padding: 5px 8px; min-width: 52px; font-size: 11px; color: #333; cursor: pointer; white-space: nowrap; }
 .rb:hover:not(:disabled) { background: #e8eef8; } .rb.on { background: #d3e3fd; } .rb:disabled { opacity: .4; }
 
-.ed-main { flex: 1; min-height: 0; padding: 0 12px; }
+.ed-main { flex: 1; min-height: 0; padding: 0 12px; display: flex; gap: 6px; }
+.ed-main > [data-panel-group] { flex: 1; min-width: 0; }
+.ed-rail { flex: none; width: 32px; height: 36px; border: 1px solid #e3e8ef; background: #fff; border-radius: 8px; cursor: pointer; display: grid; place-items: center; color: #444; }
+.ed-rail:hover { background: #e8eef8; }
+.ed-ribbon .rt { align-items: center; }
+.ed-ribbon .rt .rt-toggle { margin-left: auto; padding: 4px 8px; border-radius: 8px; display: inline-flex; }
+.ed-ribbon .rt .rt-toggle:hover { background: #dfe7f5; }
+.ed-ribbon .rbody[hidden] { display: none; }
 .ed-tree { height: 100%; display: flex; flex-direction: column; background: #fff; border-radius: 10px 0 0 10px; border: 1px solid #e3e8ef; overflow: hidden; }
 .ed-tree-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; font-weight: 600; font-size: 13px; border-bottom: 1px solid #eef1f6; }
 .ed-tree-head button, .ed-row .acts button { border: 0; background: transparent; cursor: pointer; padding: 3px; border-radius: 4px; color: #444; display: inline-flex; }

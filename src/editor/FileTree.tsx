@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, FilePlus2, FileText, Folder, FolderOpen, FolderPlus, Pencil, Trash2 } from 'lucide-react';
+import { PanelLeftClose, ChevronDown, ChevronRight, FilePlus2, FileText, Folder, FolderOpen, FolderPlus, Pencil, Trash2 } from 'lucide-react';
 import { childrenOf, type FNode } from './store';
 
 type Props = {
   nodes: FNode[]; openId: string | null; onOpen: (id: string) => void;
   onNew: (type: 'file' | 'folder', parentId: string | null) => void;
-  onRename: (id: string) => void; onDelete: (id: string) => void; onMove: (id: string, parentId: string | null) => void;
+  onCollapse: () => void; onRename: (id: string) => void; onDelete: (id: string) => void; onMove: (id: string, parentId: string | null) => void;
 };
 
 export default function FileTree(p: Props) {
@@ -45,6 +45,7 @@ export default function FileTree(p: Props) {
       <div className="ed-tree-head">
         <span>Yazılar</span>
         <span>
+          <button title="Yazılar panelini daralt" aria-label="Yazılar panelini daralt" onClick={p.onCollapse}><PanelLeftClose size={16} /></button>
           <button title="Yeni yazı" onClick={() => p.onNew('file', target)}><FilePlus2 size={16} /></button>
           <button title="Yeni klasör" onClick={() => p.onNew('folder', target)}><FolderPlus size={16} /></button>
         </span>
