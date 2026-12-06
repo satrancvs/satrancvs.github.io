@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bold, Code2, Eye, FileDown, Heading2, Heading3, Highlighter, Image as ImageIcon, Italic, Link2, List, ListOrdered, Moon, PanelLeft, Quote, Redo2, Sun, Undo2, Grid2x2, Swords, Puzzle, Crop, PlayCircle, BookOpen, Dumbbell, AlertCircle, FileText } from 'lucide-react';
+import { Bold, Code2, Eye, FileDown, Heading2, Heading3, Highlighter, Image as ImageIcon, Italic, Link2, List, ListOrdered, Moon, PanelLeft, Quote, Redo2, Sun, Undo2, Grid2x2, ChevronUp, ChevronDown, Swords, Puzzle, Crop, PlayCircle, BookOpen, Dumbbell, AlertCircle, FileText } from 'lucide-react';
 
 export type Actions = Record<string, () => void>;
 
@@ -12,16 +12,17 @@ function Btn({ icon, label, onClick, active, disabled }: { icon: JSX.Element; la
 }
 const Group = ({ name, children }: { name: string; children: React.ReactNode }) => <div className="rg"><div className="rg-b">{children}</div><div className="rg-n">{name}</div></div>;
 
-export default function Ribbon({ a, flags }: { a: Actions; flags: { preview: boolean; tree: boolean; light: boolean } }) {
+export default function Ribbon({ a, flags, collapsed, onToggle }: { a: Actions; flags: { preview: boolean; tree: boolean; light: boolean }; collapsed: boolean; onToggle: () => void }) {
   const [tab, setTab] = useState<'giris' | 'ekle' | 'satranc' | 'gorunum'>('giris');
   const tabs = [['giris', 'Giriş'], ['ekle', 'Ekle'], ['satranc', 'Satranç'], ['gorunum', 'Görünüm']] as const;
   const s = 15;
   return (
     <div className="ed-ribbon">
       <div className="rt">
-        {tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
+        {tabs.map(([k, l]) => <button key={k} className={tab === k && !collapsed ? 'on' : ''} onClick={() => { setTab(k); if (collapsed) onToggle(); }}>{l}</button>)}
+        <button className="rt-toggle" onClick={onToggle} title={collapsed ? 'Şeridi aç' : 'Şeridi daralt'} aria-label={collapsed ? 'Şeridi aç' : 'Şeridi daralt'} aria-expanded={!collapsed}>{collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}</button>
       </div>
-      <div className="rbody">
+      <div className="rbody" hidden={collapsed}>
         {tab === 'giris' && (<>
           <Group name="Geri al"><Btn icon={<Undo2 size={s} />} label="Geri al" onClick={a.undo} /><Btn icon={<Redo2 size={s} />} label="Yinele" onClick={a.redo} /></Group>
           <Group name="Yazı">

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { redo, undo } from '@codemirror/commands';
-import { AlertTriangle, CheckCircle2, Cloud, FileDown } from 'lucide-react';
+import { PanelLeftOpen, AlertTriangle, CheckCircle2, Cloud, FileDown } from 'lucide-react';
 import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarShortcut, MenubarTrigger, MenubarCheckboxItem } from '@/components/ui/menubar';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -25,7 +25,10 @@ export default function EditorApp() {
   const [save, setSave] = useState<'ok' | 'dirty' | 'err'>('ok');
   const [cursor, setCursor] = useState(0);
   const [problems, setProblems] = useState<Problem[]>([]);
-  const [showTree, setShowTree] = useState(true);
+  const flag = (k: string, d: boolean) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch { return d; } };
+  const [showTree, setShowTree] = useState(() => flag('sv-ed-tree', true));
+  const [ribbonOpen, setRibbonOpen] = useState(() => flag('sv-ed-ribbon', true));
+  useEffect(() => { try { localStorage.setItem('sv-ed-tree', showTree ? '1' : '0'); localStorage.setItem('sv-ed-ribbon', ribbonOpen ? '1' : '0'); } catch { /* depolama kapalı */ } }, [showTree, ribbonOpen]);
   const [showRight, setShowRight] = useState(true);
   const [tab, setTab] = useState<'onizleme' | 'tahta' | 'sorunlar'>('onizleme');
   const [light, setLight] = useState(false);
@@ -159,7 +162,7 @@ export default function EditorApp() {
   const treePanel = showTree && (
     <>
       <ResizablePanel id="tree" order={1} defaultSize={17} minSize={11} maxSize={32}>
-        <FileTree nodes={st.nodes} openId={st.openId} onOpen={(id) => update((n) => n, id)} onNew={newItem} onRename={renameItem} onDelete={deleteItem} onMove={moveItem} />
+        <FileTree nodes={st.nodes} openId={st.openId} onOpen={(id) => update((n) => n, id)} onNew={newItem} onCollapse={() => setShowTree(false)} onRename={renameItem} onDelete={deleteItem} onMove={moveItem} />
       </ResizablePanel>
       <ResizableHandle withHandle />
     </>
@@ -251,8 +254,9 @@ export default function EditorApp() {
         </div>
         <button className="ed-export" disabled={!file} onClick={() => file && exportZip(file)}><FileDown size={15} /> Siteye aktar</button>
       </header>
-      <Ribbon a={a} flags={{ preview: showRight, tree: showTree, light }} />
+      <Ribbon a={a} flags={{ preview: showRight, tree: showTree, light }} collapsed={!ribbonOpen} onToggle={() => setRibbonOpen((x) => !x)} />
       <div className="ed-main">
+        {!showTree && <button className="ed-rail" title="Yazılar panelini aç" aria-label="Yazılar panelini aç" onClick={() => setShowTree(true)}><PanelLeftOpen size={18} /></button>}
         <ResizablePanelGroup direction="horizontal">
           {treePanel}
           <ResizablePanel id="page" order={2} defaultSize={showRight ? 45 : 83} minSize={25}>
