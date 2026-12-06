@@ -1,0 +1,339 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { redo, undo } from '@codemirror/commands';
+import { AlertTriangle, CheckCircle2, Cloud, FileDown } from 'lucide-react';
+import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarShortcut, MenubarTrigger, MenubarCheckboxItem } from '@/components/ui/menubar';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import allowList from '../../scripts/check-games.allow.json';
+import CodeEditor, { type CodeEditorHandle, type Problem } from './CodeEditor';
+import FileTree from './FileTree';
+import Preview from './Preview';
+import GameEditor from './GameEditor';
+import FenEditor from './FenEditor';
+import Ribbon, { type Actions } from './Ribbon';
+import { refAt } from './doc-chunks';
+import { BLOCKS, insertAtCursor, insertBlock, linePrefix, wrap } from './md-commands';
+import { descendants, initialState, loadState, saveState, uid, type FNode, type Meta, type State } from './store';
+import { download, exportTreeZip, exportZip } from './export';
+import { fsSupported, openFolder, saveFolder } from './fs-access';
+import './editor.css';
+
+const CATS = ['Satranç dersleri', 'Satranç tarihi', 'Turnuva günlüğü', 'Analizli oyun', 'Açılış dosyası', 'Özel dosya', 'Söyleşi', 'Literatür inceleme'];
+
+export default function EditorApp() {
+  const [st, setSt] = useState<State | null>(null);
+  const [save, setSave] = useState<'ok' | 'dirty' | 'err'>('ok');
+  const [cursor, setCursor] = useState(0);
+  const [problems, setProblems] = useState<Problem[]>([]);
+  const [showTree, setShowTree] = useState(true);
+  const [showRight, setShowRight] = useState(true);
+  const [tab, setTab] = useState<'onizleme' | 'tahta' | 'sorunlar'>('onizleme');
+  const [light, setLight] = useState(false);
+  const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help'>(null);
+  const [pgnText, setPgnText] = useState('');
+  const editor = useRef<CodeEditorHandle>(null);
+  const fsRef = useRef<{ handle: Parameters<typeof saveFolder>[0]; rootId: string } | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => { loadState().then(setSt); }, []);
+  // Otomatik kayıt (IndexedDB).
+  useEffect(() => {
+    if (!st) return;
+    setSave('dirty');
+    const id = window.setTimeout(() => saveState(st).then(() => setSave('ok')).catch(() => setSave('err')), 500);
+    return () => window.clearTimeout(id);
+  }, [st]);
+  useEffect(() => {
+    const h = (e: BeforeUnloadEvent) => { if (save === 'dirty') { e.preventDefault(); e.returnValue = ''; } };
+    window.addEventListener('beforeunload', h);
+    return () => window.removeEventListener('beforeunload', h);
+  }, [save]);
+
+  const file = st?.nodes.find((n) => n.id === st.openId && n.type === 'file') ?? null;
+  const content = file?.content ?? '';
+  const update = useCallback((fn: (nodes: FNode[]) => FNode[], openId?: string | null) => setSt((s) => (s ? { nodes: fn(s.nodes), openId: openId === undefined ? s.openId : openId } : s)), []);
+  const setContent = useCallback((v: string) => update((ns) => ns.map((n) => (n.id === file?.id ? { ...n, content: v, updatedAt: Date.now() } : n))), [file?.id, update]);
+  const setMeta = (m: Meta) => update((ns) => ns.map((n) => (n.id === file?.id ? { ...n, meta: { ...n.meta, ...m } } : n)));
+
+  const ref = useMemo(() => refAt(content, cursor), [content, cursor]);
+  const inRef = !!ref;
+  useEffect(() => { setTab((t) => (inRef ? 'tahta' : t === 'tahta' ? 'onizleme' : t)); }, [inRef]);
+
+  // Oyun/FEN düzenleyicisinin metni: yazım doğrudan CodeMirror'a yapılır (tek doğru kaynak).
+  const replace = (from: number, to: number, text: string) => {
+    const v = editor.current?.view();
+    if (!v) return;
+    v.dispatch({ changes: { from, to, insert: text }, selection: { anchor: from } });
+  };
+
+  const V = () => editor.current?.view() ?? null;
+  const withView = (fn: (v: NonNullable<ReturnType<typeof V>>) => void) => () => { const v = V(); if (v) fn(v); };
+  const askSlug = () => '';
+  void askSlug;
+
+  const newItem = (type: 'file' | 'folder', parentId: string | null) => {
+    const name = window.prompt(type === 'file' ? 'Yazı adı' : 'Klasör adı', type === 'file' ? 'Yeni yazı' : 'Yeni klasör');
+    if (!name?.trim()) return;
+    const id = uid();
+    const nm = type === 'file' && !/\.(md|markdown|txt)$/i.test(name) ? `${name.trim()}.md` : name.trim();
+    update((ns) => [...ns, { id, parentId, type, name: nm, content: '', updatedAt: Date.now() }], type === 'file' ? id : undefined);
+  };
+  const renameItem = (id: string) => {
+    const n = st?.nodes.find((x) => x.id === id);
+    const name = n && window.prompt('Yeni ad', n.name);
+    if (name?.trim()) update((ns) => ns.map((x) => (x.id === id ? { ...x, name: name.trim() } : x)));
+  };
+  const deleteItem = (id: string) => {
+    const n = st?.nodes.find((x) => x.id === id);
+    if (!n || !window.confirm(`“${n.name}” silinsin mi?${n.type === 'folder' ? ' (içindekilerle birlikte)' : ''}`)) return;
+    const gone = new Set(descendants(st!.nodes, id));
+    setSt((s) => {
+      if (!s) return s;
+      const nodes = s.nodes.filter((x) => !gone.has(x.id));
+      return { nodes, openId: s.openId && gone.has(s.openId) ? nodes.find((x) => x.type === 'file')?.id ?? null : s.openId };
+    });
+  };
+  const moveItem = (id: string, parentId: string | null) => {
+    if (parentId && descendants(st!.nodes, id).includes(parentId)) return;
+    update((ns) => ns.map((x) => (x.id === id ? { ...x, parentId } : x)));
+  };
+  const importFiles = async (files: FileList | null) => {
+    if (!files?.length) return;
+    const added: FNode[] = [];
+    for (const f of Array.from(files)) added.push({ id: uid(), parentId: null, type: 'file', name: f.name, content: await f.text(), updatedAt: Date.now() });
+    update((ns) => [...ns, ...added], added[0].id);
+  };
+  const openDir = async () => {
+    const r = await openFolder();
+    if (!r) return;
+    fsRef.current = { handle: r.handle, rootId: r.rootId };
+    update((ns) => [...ns, ...r.nodes], r.nodes.find((n) => n.type === 'file')?.id ?? null);
+  };
+  const saveDir = async () => {
+    if (!fsRef.current || !st) { window.alert('Önce “Bilgisayardan klasör aç” ile bir klasör açın.'); return; }
+    const scope = descendants(st.nodes, fsRef.current.rootId);
+    await saveFolder(fsRef.current.handle, fsRef.current.rootId, st.nodes.filter((n) => scope.includes(n.id)));
+    setSave('ok');
+  };
+
+  const a: Actions = {
+    undo: withView((v) => { undo(v); v.focus(); }), redo: withView((v) => { redo(v); v.focus(); }),
+    bold: withView((v) => wrap(v, '**')), italic: withView((v) => wrap(v, '*')), highlight: withView((v) => wrap(v, '==')), code: withView((v) => wrap(v, '`')),
+    h3: withView((v) => linePrefix(v, '### ')), h4: withView((v) => linePrefix(v, '#### ')), ul: withView((v) => linePrefix(v, '- ')), ol: withView((v) => linePrefix(v, '1. ')), quoteLine: withView((v) => linePrefix(v, '> ')),
+    link: withView((v) => { const url = window.prompt('Adres', 'https://'); if (url) wrap(v, '[', `](${url})`, 'bağlantı metni'); }),
+    insQuote: withView((v) => insertBlock(v, BLOCKS.quote)), insExercise: withView((v) => insertBlock(v, BLOCKS.exercise)), insImage: withView((v) => insertBlock(v, BLOCKS.image)), insMore: withView((v) => insertBlock(v, BLOCKS.more)),
+    insFen: withView((v) => insertBlock(v, BLOCKS.fen)), insFenHalf: withView((v) => insertBlock(v, BLOCKS.fenHalf)),
+    insGame: withView((v) => insertBlock(v, BLOCKS.game)), insPlayer: withView((v) => insertBlock(v, BLOCKS.player)), insStudy: withView((v) => insertBlock(v, BLOCKS.study)),
+    insD: withView((v) => insertAtCursor(v, ' [D] ')), insP: withView((v) => insertAtCursor(v, ' [P] ')),
+    pastePgn: () => { setPgnText(''); setDlg('pgn'); },
+    problems: () => { setShowRight(true); setTab('sorunlar'); },
+    toggleTree: () => setShowTree((x) => !x), togglePreview: () => setShowRight((x) => !x), toggleTheme: () => setLight((x) => !x),
+    exportZip: () => { if (file) exportZip(file); },
+  };
+
+  const insertPgn = () => {
+    const text = pgnText.trim();
+    if (!text) { setDlg(null); return; }
+    const v = V();
+    if (v) {
+      // Başlık ile hamle metni arasında boş satır, oyunlar arasında da boş satır olacak biçime getir.
+      const norm = text.replace(/\r/g, '').replace(/(\]\s*)\n+(?=\s*(1\.|\{))/, '$1\n\n');
+      insertBlock(v, norm);
+    }
+    setDlg(null);
+  };
+
+  const jump = (p: Problem) => {
+    const v = V();
+    if (!v) return;
+    v.dispatch({ selection: { anchor: Math.min(p.from, v.state.doc.length) }, scrollIntoView: true });
+    v.focus();
+  };
+
+  const words = content.trim() ? content.trim().split(/\s+/).length : 0;
+  const errs = problems.filter((p) => p.severity === 'error').length;
+  const warns = problems.length - errs;
+
+  if (!st) return <div className="ed-loading">Yükleniyor…</div>;
+
+  const treePanel = showTree && (
+    <>
+      <ResizablePanel id="tree" order={1} defaultSize={17} minSize={11} maxSize={32}>
+        <FileTree nodes={st.nodes} openId={st.openId} onOpen={(id) => update((n) => n, id)} onNew={newItem} onRename={renameItem} onDelete={deleteItem} onMove={moveItem} />
+      </ResizablePanel>
+      <ResizableHandle withHandle />
+    </>
+  );
+
+  return (
+    <div className="ed-root" onKeyDown={(e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveState(st).then(() => setSave('ok')); }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'b') { e.preventDefault(); a.bold(); }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'i') { e.preventDefault(); a.italic(); }
+    }}>
+      <input ref={fileInput} type="file" accept=".md,.markdown,.txt" multiple hidden onChange={(e) => { importFiles(e.target.files); e.target.value = ''; }} />
+      <header className="ed-top">
+        <img src={`${import.meta.env.BASE_URL}favicon-32.png`} alt="" width={28} height={28} />
+        <div className="ed-titlebox">
+          <input className="ed-title" value={file?.name ?? ''} disabled={!file} onChange={(e) => update((ns) => ns.map((n) => (n.id === file?.id ? { ...n, name: e.target.value } : n)))} aria-label="Dosya adı" />
+          <Menubar className="ed-menubar">
+            <MenubarMenu>
+              <MenubarTrigger>Dosya</MenubarTrigger>
+              <MenubarContent>
+                <MenubarItem onSelect={() => newItem('file', null)}>Yeni yazı</MenubarItem>
+                <MenubarItem onSelect={() => newItem('folder', null)}>Yeni klasör</MenubarItem>
+                <MenubarSeparator />
+                <MenubarItem onSelect={() => fileInput.current?.click()}>İçe aktar (.md)…</MenubarItem>
+                {fsSupported && <MenubarItem onSelect={openDir}>Bilgisayardan klasör aç…</MenubarItem>}
+                {fsSupported && <MenubarItem onSelect={saveDir}>Açılan klasöre kaydet</MenubarItem>}
+                <MenubarSeparator />
+                <MenubarItem disabled={!file} onSelect={() => file && download(file.name, file.content)}>İndir (.md)</MenubarItem>
+                <MenubarItem onSelect={() => exportTreeZip(st.nodes)}>Tümünü indir (.zip)</MenubarItem>
+                <MenubarItem disabled={!file} onSelect={() => setDlg('info')}>Yazı bilgisi…</MenubarItem>
+                <MenubarItem disabled={!file} onSelect={() => file && exportZip(file)}>Siteye aktar (.zip)</MenubarItem>
+              </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu>
+              <MenubarTrigger>Düzen</MenubarTrigger>
+              <MenubarContent>
+                <MenubarItem onSelect={a.undo}>Geri al <MenubarShortcut>Ctrl+Z</MenubarShortcut></MenubarItem>
+                <MenubarItem onSelect={a.redo}>Yinele <MenubarShortcut>Ctrl+Y</MenubarShortcut></MenubarItem>
+                <MenubarSeparator />
+                <MenubarItem onSelect={() => editor.current?.openSearch()}>Bul ve değiştir <MenubarShortcut>Ctrl+F</MenubarShortcut></MenubarItem>
+              </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu>
+              <MenubarTrigger>Görünüm</MenubarTrigger>
+              <MenubarContent>
+                <MenubarCheckboxItem checked={showTree} onCheckedChange={setShowTree}>Dosya paneli</MenubarCheckboxItem>
+                <MenubarCheckboxItem checked={showRight} onCheckedChange={setShowRight}>Önizleme / tahta paneli</MenubarCheckboxItem>
+                <MenubarCheckboxItem checked={light} onCheckedChange={setLight}>Açık tema önizleme</MenubarCheckboxItem>
+              </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu>
+              <MenubarTrigger>Ekle</MenubarTrigger>
+              <MenubarContent>
+                <MenubarItem onSelect={a.h3}>Başlık (###)</MenubarItem>
+                <MenubarItem onSelect={a.insQuote}>Alıntı kutusu</MenubarItem>
+                <MenubarItem onSelect={a.insExercise}>Çalışma kutusu</MenubarItem>
+                <MenubarItem onSelect={a.insImage}>Fotoğraf</MenubarItem>
+                <MenubarSeparator />
+                <MenubarItem onSelect={a.insFen}>FEN diyagramı</MenubarItem>
+                <MenubarItem onSelect={a.insGame}>Oyun (PGN)</MenubarItem>
+                <MenubarItem onSelect={a.pastePgn}>PGN yapıştır…</MenubarItem>
+                <MenubarItem onSelect={a.insMore}>“Devamı gelecek”</MenubarItem>
+              </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu>
+              <MenubarTrigger>Biçim</MenubarTrigger>
+              <MenubarContent>
+                <MenubarItem onSelect={a.bold}>Kalın <MenubarShortcut>Ctrl+B</MenubarShortcut></MenubarItem>
+                <MenubarItem onSelect={a.italic}>İtalik <MenubarShortcut>Ctrl+I</MenubarShortcut></MenubarItem>
+                <MenubarItem onSelect={a.highlight}>Vurgu (==)</MenubarItem>
+                <MenubarItem onSelect={a.code}>Kod</MenubarItem>
+              </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu>
+              <MenubarTrigger>Araçlar</MenubarTrigger>
+              <MenubarContent>
+                <MenubarItem onSelect={a.problems}>Oyun denetimi ({errs} hata, {warns} uyarı)</MenubarItem>
+                <MenubarItem disabled={!file} onSelect={() => setDlg('info')}>Yazı bilgisi…</MenubarItem>
+              </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu>
+              <MenubarTrigger>Yardım</MenubarTrigger>
+              <MenubarContent><MenubarItem onSelect={() => setDlg('help')}>Biçim rehberi</MenubarItem></MenubarContent>
+            </MenubarMenu>
+          </Menubar>
+        </div>
+        <div className="ed-save" title={save === 'err' ? 'Tarayıcı depolaması kullanılamıyor: yazıyı .md olarak indirin' : ''}>
+          <Cloud size={15} /> {save === 'ok' ? 'Tarayıcıda kaydedildi' : save === 'dirty' ? 'Kaydediliyor…' : 'Kaydedilemedi!'}
+        </div>
+        <button className="ed-export" disabled={!file} onClick={() => file && exportZip(file)}><FileDown size={15} /> Siteye aktar</button>
+      </header>
+      <Ribbon a={a} flags={{ preview: showRight, tree: showTree, light }} />
+      <div className="ed-main">
+        <ResizablePanelGroup direction="horizontal">
+          {treePanel}
+          <ResizablePanel id="page" order={2} defaultSize={showRight ? 45 : 83} minSize={25}>
+            <div className="ed-desk">
+              {file ? (
+                <div className="ed-page">
+                  <CodeEditor ref={editor} docKey={file.id} value={content} onChange={setContent} onCursor={setCursor} onProblems={setProblems} allow={allowList as unknown[]} />
+                </div>
+              ) : <div className="ed-empty">Soldan bir yazı seçin ya da yenisini oluşturun.</div>}
+            </div>
+          </ResizablePanel>
+          {showRight && (
+            <>
+              <ResizableHandle withHandle />
+              <ResizablePanel id="right" order={3} defaultSize={38} minSize={22}>
+                <div className="ed-right">
+                  <div className="ed-rtabs">
+                    <button className={tab === 'onizleme' ? 'on' : ''} onClick={() => setTab('onizleme')}>Önizleme</button>
+                    <button className={tab === 'tahta' ? 'on' : ''} onClick={() => setTab('tahta')} disabled={!ref}>Tahta{ref ? ' •' : ''}</button>
+                    <button className={tab === 'sorunlar' ? 'on' : ''} onClick={() => setTab('sorunlar')}>Sorunlar{problems.length ? ` (${problems.length})` : ''}</button>
+                  </div>
+                  <div className="ed-rbody">
+                    {/* Önizleme sekme değişince yeniden kurulmasın diye gizlenir, kaldırılmaz. */}
+                    <div style={{ display: tab === 'onizleme' ? 'block' : 'none', height: '100%' }}><Preview md={content} meta={file?.meta} light={light} /></div>
+                    {tab === 'tahta' && ref?.kind === 'game' && <GameEditor gref={ref} onReplace={replace} />}
+                    {tab === 'tahta' && ref?.kind === 'fen' && <FenEditor fref={ref} onReplace={replace} />}
+                    {tab === 'sorunlar' && (
+                      <div className="ed-problems">
+                        {problems.length === 0 && <p className="ok"><CheckCircle2 size={16} /> Oyunlarda sorun bulunmadı.</p>}
+                        {problems.map((p, i) => (
+                          <button key={i} className={p.severity} onClick={() => jump(p)}>
+                            <AlertTriangle size={14} /> <span>{p.message}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </ResizablePanel>
+            </>
+          )}
+        </ResizablePanelGroup>
+      </div>
+      <footer className="ed-status">
+        <span>{words} sözcük</span>
+        <span className={errs ? 'bad' : ''}>{errs} hata · {warns} uyarı</span>
+        <span>{file ? file.meta?.title || file.name : ''}</span>
+      </footer>
+
+      <Dialog open={dlg === 'info'} onOpenChange={(o) => !o && setDlg(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Yazı bilgisi</DialogTitle></DialogHeader>
+          <div className="ed-form">
+            {([['title', 'Başlık'], ['dek', 'Giriş (dek)'], ['author', 'Yazar'], ['translator', 'Çevirmen'], ['date', 'Dönem (ör. Ocak–Şubat–Mart 2027)'], ['slug', 'Adres (boşsa başlıktan)']] as const).map(([k, l]) => (
+              <label key={k}><span>{l}</span>{k === 'dek' ? <textarea rows={3} value={file?.meta?.[k] ?? ''} onChange={(e) => setMeta({ [k]: e.target.value })} /> : <input value={file?.meta?.[k] ?? ''} onChange={(e) => setMeta({ [k]: e.target.value })} />}</label>
+            ))}
+            <label><span>Köşe</span><select value={file?.meta?.cat ?? ''} onChange={(e) => setMeta({ cat: e.target.value })}><option value="">—</option>{CATS.map((c) => <option key={c}>{c}</option>)}</select></label>
+          </div>
+          <DialogFooter><button className="ed-btn" onClick={() => setDlg(null)}>Tamam</button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={dlg === 'pgn'} onOpenChange={(o) => !o && setDlg(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>PGN yapıştır</DialogTitle></DialogHeader>
+          <textarea className="ed-pgn" rows={12} value={pgnText} onChange={(e) => setPgnText(e.target.value)} placeholder={'[Event "…"]\n[White "…"]\n[Black "…"]\n\n1. e4 e5 …'} />
+          <DialogFooter><button className="ed-btn" onClick={insertPgn}>Ekle</button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={dlg === 'help'} onOpenChange={(o) => !o && setDlg(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Biçim rehberi</DialogTitle></DialogHeader>
+          <div className="ed-help">
+            <p><code>### Başlık</code> · <code>**kalın**</code> · <code>==vurgu==</code> · <code>&gt; alıntı</code> + <code>&gt; — Kaynak</code></p>
+            <p><code>[FEN "…"]</code> tek başına bir paragraf = diyagram; sonuna <code>(crop: top-half)</code> eklenebilir.</p>
+            <p><code>[Event "…"]</code> başlığı + boş satır + hamle metni = oyun. <code>[View "player"]</code> oynatıcı, <code>[View "study"]</code> çalışma görünümü.</p>
+            <p>Yorumlarda <code>[D]</code> diyagram, <code>[P]</code> bulmaca; hamle satırları gerçek varyant olmalı: <code>( 12. Ne2 f5 )</code>.</p>
+            <p>İmleç bir oyunun içindeyken sağdaki <b>Tahta</b> sekmesi açılır: tahtada hamle oynayın, yorum ve işaret ekleyin; metin kendiliğinden güncellenir.</p>
+            <p>Dosyalar bu tarayıcıda saklanır. Yedek için <b>Dosya → Tümünü indir</b>.</p>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
