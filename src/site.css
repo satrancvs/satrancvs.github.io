@@ -535,46 +535,11 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .cp-game a[href^="https://lichess.org/analysis/"] { display:inline-block; margin-top:.35em; padding:.45em .9em; border:1px solid currentColor; border-radius:999px; font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:500; letter-spacing:.08em; text-transform:none; text-decoration:none; line-height:1.3; }
 .cp-game a[href^="https://lichess.org/analysis/"]:hover { border-color:var(--accent, #f5a524); color:var(--accent, #f5a524); }
 
-/* Dünya Şampiyonası 2026 canlı bölümü (src/components/LiveMatch.tsx) */
-.live-match { margin: 0 0 3.5rem; text-align: center; }
-.live-kicker { display: inline-flex; align-items: center; gap: .55rem; margin: 0 0 .6rem; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); }
-.live-dot { width: .6rem; height: .6rem; border-radius: 50%; background: #d8402f; box-shadow: 0 0 0 0 rgb(216 64 47 / .6); animation: live-pulse 1.8s ease-out infinite; }
-@keyframes live-pulse { 70% { box-shadow: 0 0 0 .7rem rgb(216 64 47 / 0); } 100% { box-shadow: 0 0 0 0 rgb(216 64 47 / 0); } }
-@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
-.live-title { margin: 0 0 1rem; font-size: clamp(2.1rem, 1.4rem + 3vw, 3.4rem); line-height: 1.05; font-weight: 400; color: var(--fg); }
-.live-title span { color: var(--accent); }
-.live-score { margin: 0 0 1rem; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--fg); }
-.live-score b { font-weight: 600; }
-.live-score span { color: var(--mute); }
-.live-rounds { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; margin: 0 0 1rem; }
-.live-rounds button { min-width: 2.1rem; padding: .3rem .55rem; border: 1px solid var(--line); background: transparent; color: var(--fg); font-size: 12.5px; cursor: pointer; }
-.live-rounds button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-.live-rounds button.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
-.live-rounds button:disabled { opacity: .35; cursor: default; }
-.live-board { text-align: left; }
 /* Maç başlamadan: renksiz, soluk ve tıklanamaz */
-.live-idle { filter: grayscale(1); opacity: .5; pointer-events: none; user-select: none; }
-.live-status { margin: .2rem 0 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
-.live-status a { color: var(--accent); }
-.live-count { margin: .6rem auto 0; max-width: 34rem; padding: 1.6rem 1rem 1.4rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.live-count-label { margin: 0 0 1rem; font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--mute); }
-.live-count-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
-.live-cell { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .2rem 0; }
-.live-cell + .live-cell { border-left: 1px solid var(--line); }
-.live-num { font-size: clamp(2.4rem, 1.4rem + 5vw, 4.2rem); line-height: 1; font-weight: 300; font-variant-numeric: tabular-nums lining-nums; color: var(--fg); }
-.live-cell:last-child .live-num { color: var(--accent); }
-.live-unit { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--mute); }
-.live-when { margin: 1.2rem 0 .5rem; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--fg); }
-.live-idle .video-moves, .live-idle .board-toolbar, .live-idle .play, .live-idle .video-comment { visibility: hidden; }
-.live-idle .player-container { margin-left: auto; margin-right: auto; }
-.live-board pgn-player { display: block; width: 340px; max-width: 100%; margin-inline: auto; }
-.live-board > div { display: flex; justify-content: center; }
-
 
 /* Fotoğraf sırası (art arda `![…](…)` satırları): yan yana, dar ekranda alta sarar */
 .fig-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 1.5rem 1.25rem; margin: 2.5rem 0; }
 .fig-row-item { flex: 1 1 150px; margin: 0; max-width: 300px !important; }
-
 
 /* ---- "Seçme: Her bir ünvan maçından bir oyun" (src/components/MatchPicker.tsx): oynatıcı + kart rafları. Açık temada da koyu kalır. ---- */
 .picker { --bg:#0E0C0A; --fg:#F1E9DC; --fg-rgb:241 233 220; --mute:#A89A88; --line:#2E2620; --accent:#C8893E; --box:#17130F; --box2:#14110E; --hover-bg:#1A1512; color-scheme: dark;
@@ -627,17 +592,8 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .picker .mpb-figs figure { max-width: 100% !important; }
   .picker .mpb-figs .fig-row { flex-direction: column; align-items: stretch; }
   .picker .cp-game pgn-player:not(pgn-study pgn-player) { --board-size: max(380px, min(760px, 100cqw - 2rem, 100svh - 15rem)) !important; transform: none !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
-  .picker .cp-game pgn-player .player-container, .live-match .cp-game pgn-player .player-container { margin-inline: auto; }
-  .live-match { width: min(92rem, calc(100% - 3rem)); margin-inline: auto; transform: none; display: grid; grid-template-columns: minmax(0, 1fr) 26rem; column-gap: 2.25rem; align-items: start; text-align: left; }
-  .live-match > .live-board { grid-column: 1; grid-row: 1 / span 8; container-type: inline-size; }
-  .live-match > :not(.live-board) { grid-column: 2; }
-  .live-match .live-board pgn-player:not(pgn-study pgn-player) { --board-size: max(380px, min(760px, 100cqw - 2rem, 100svh - 15rem)) !important; transform: none !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
-  .picker .cp-game pgn-player .player-container, .live-match .cp-game pgn-player .player-container { margin-inline: auto; }
-  .live-match .live-rounds { justify-content: flex-start; }
-  .live-match .live-kicker { margin-top: .4rem; }
-  .live-match .live-title { font-size: clamp(2rem, 1.2rem + 2vw, 3rem); }
-  .live-match .live-count { margin: .4rem 0 0; max-width: none; padding: 1.2rem 0 1rem; }
-  .live-match .live-num { font-size: clamp(2.2rem, 1.2rem + 2.4vw, 3.4rem); }
+  .picker .cp-game pgn-player .player-container { margin-inline: auto; }
+  .picker .cp-game pgn-player .player-container { margin-inline: auto; }
 }
 
 /* Şampiyonlar tablosu: dönem başlıkları (yatay bölücü satırlar) ve zaman çizgisi */
@@ -655,7 +611,6 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .hub-tabs button { height: 2.25rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
 .hub-tabs button:hover { border-color: var(--accent); }
 .hub-tabs button.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
-.hub .live-match { margin-bottom: 0; }
 .hub .picker { margin-top: 0; }
 
 /* Dünya Şampiyonası yazısı: tahtanın sağındaki oynat/yeniden oynat düğmesi gösterilmez */
@@ -728,69 +683,8 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 }
 
 /* Canlı maç ekranı yeniden tasarım: solda Stockfish analiz paneli, ortada tahta, sağda maç kartı. */
-.live-stage { display: flex; flex-direction: column; gap: 1rem; }
-.live-stage > .live-board { order: -1; min-width: 0; }
-.live-sf { padding: 1rem 1.1rem 1.1rem; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--fg) 4%, transparent); }
-.live-sf-head { display: flex; align-items: center; gap: .55rem; margin: 0 0 .9rem; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
-.live-sf-head img { width: 22px; height: 22px; border-radius: 5px; flex: none; }
-.live-sf-head span { flex: 1 1 auto; min-width: 0; }
-.live-sf-switch { flex: none; position: relative; width: 2.2rem; height: 1.25rem; padding: 0; border: 0; border-radius: 999px; background: var(--accent); cursor: pointer; transition: background .2s; }
-.live-sf-switch i { position: absolute; top: .15rem; left: 1.1rem; width: .95rem; height: .95rem; border-radius: 50%; background: #fff; transition: left .2s; }
-.live-sf-switch[aria-checked="false"] { background: color-mix(in srgb, var(--fg) 25%, transparent); }
-.live-sf-switch[aria-checked="false"] i { left: .15rem; }
-.live-sf-switch:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
-.live-sf.is-off .live-sf-pv { opacity: .35; }
-
-.live-sf-num { margin: 0; font-size: clamp(2.8rem, 2rem + 2vw, 3.8rem); line-height: 1; font-weight: 300; font-variant-numeric: tabular-nums lining-nums; color: var(--fg); }
-.live-sf.is-wait .live-sf-num { color: var(--mute); }
-.live-sf-label { margin: .45rem 0 1rem; min-height: 2.9em; font-size: 1.0625rem; line-height: 1.4; color: var(--fg); }
-.live-sf.is-wait .live-sf-label { color: var(--mute); font-size: 1rem; }
-.live-sf-meter { height: .7rem; border-radius: 999px; overflow: hidden; background: #26211c; box-shadow: 0 0 0 1px var(--line); }
-.live-sf-meter span { display: block; height: 100%; background: #f1e9dc; transition: width .5s ease; }
-.live-sf-pv-title { margin: 0 0 .35rem; padding-top: .9rem; border-top: 1px solid var(--line); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
-.live-sf-pv { margin: 0; min-height: 5.2em; font-size: 1.125rem; line-height: 1.55; color: var(--fg); font-weight: 500; }
-.live-vs { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin: 0 0 1.1rem; }
-.live-vs > div { display: flex; align-items: center; gap: .7rem; text-align: left; }
-.live-vs .vs-photo { flex: none; width: 3.2rem; height: 3.2rem; border-radius: 50%; overflow: hidden; position: relative; box-shadow: 0 0 0 2px var(--accent); }
-.live-vs img { position: absolute; top: 0; width: 220%; height: auto; max-width: none; }
-.live-vs p { margin: 0; display: flex; flex-direction: column; gap: .1rem; }
-.live-vs b { font-family: 'Fraunces', serif; font-weight: 400; font-size: 1.15rem; line-height: 1.15; color: var(--fg); }
-.live-vs span { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
-.live-match .live-count-grid { gap: .5rem; }
-.live-match .live-cell { padding: .7rem 0 .6rem; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--fg) 4%, transparent); }
-.live-match .live-cell + .live-cell { border-left: 1px solid var(--line); }
-.live-match .live-count { border: 0; padding-top: .6rem; }
-@media (min-width: 56em) {
-  .live-match > .live-stage { grid-column: 1; grid-row: 1 / span 8; flex-direction: row; align-items: flex-start; gap: 1.75rem; }
-  .live-stage > .live-sf { flex: 0 0 15.5rem; order: -1; }
-  .live-stage > .live-board { flex: 1 1 0; order: 0; container-type: inline-size; }
-}
-/* Değerlendirme çubuğu: dikey, tahtanın hemen solunda; analiz kapalıyken soluk. */
-.live-match .player-container .eval-bar, .picker .player-container .eval-bar { order: -1; margin-right: 6px; }
-.eval-bar.sf-off { opacity: .3; }
-.eval-bar.sf-off .eval-fill { height: 50% !important; }
-/* Çubuk esnek kutuda 4 px'e sıkışıyordu: sabit genişlik, tahtanın solunda dikey. */
-.live-match .player-container .eval-bar, .picker .player-container .eval-bar { flex: 0 0 16px; width: 16px; min-width: 16px; margin-right: 8px; border-radius: 4px; box-shadow: 0 0 0 1px rgb(128 128 128 / .45); }
-.live-match .player-container, .picker .player-container { align-items: stretch; }
-@media (max-width: 55.99em) {
-  .live-stage > .live-board { container-type: inline-size; }
-  .live-match .live-board pgn-player:not(pgn-study pgn-player) { --board-size: calc(100cqw - 16px - 8px - 2px) !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
-  .live-match .live-board pgn-player .player-wrapper { min-height: 0 !important; }
-  .live-match .live-board .cp-game, .live-match .live-board { padding-bottom: 0; margin-bottom: 0; }
-}
-/* Canlı ekran: üç sütun içeriğe göre daralır ve ortalanır (aralarında geniş boşluk kalmaz). */
-@media (min-width: 56em) {
-  .live-match { --live-bs: max(380px, min(720px, 100svh - 15rem, 100vw - 3rem - 26rem - 15.5rem - 4.5rem - 26px)); grid-template-columns: max-content 26rem; justify-content: center; column-gap: 2.25rem; }
-  .live-match > .live-stage { gap: 1.5rem; }
-  .live-stage > .live-board { flex: 0 0 auto; width: calc(var(--live-bs) + 26px); container-type: normal; }
-  .live-match .live-board pgn-player:not(pgn-study pgn-player) { --board-size: var(--live-bs) !important; }
-}
+.pk-side { padding: 1rem 1.1rem 1.1rem; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--fg) 4%, transparent); }
 /* Analiz paneli: çoklu satır listesi ve ayarlar */
-.live-sf-lines { margin: 0; padding: 0; list-style: none; display: grid; gap: .55rem; min-height: 5.2em; }
-.live-sf-lines li { display: grid; grid-template-columns: auto 1fr; column-gap: .55rem; align-items: baseline; font-size: 1.0625rem; line-height: 1.45; font-weight: 500; color: var(--fg); }
-.live-sf-lines li:only-child { grid-template-columns: 1fr; font-size: 1.125rem; line-height: 1.55; }
-.live-sf-lines li b { min-width: 2.9rem; font-size: 11.5px; letter-spacing: .04em; font-weight: 600; color: var(--accent); }
-.live-sf-opts { display: flex; gap: .9rem; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
 .sf-step { display: flex; align-items: center; gap: .4rem; }
 .sf-step > span { margin-right: .15rem; }
 .sf-step button { width: 1.55rem; height: 1.55rem; padding: 0; display: grid; place-items: center; font-size: 15px; line-height: 1; color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; transition: border-color .15s, background .15s; }
@@ -798,18 +692,11 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .sf-step button:focus-visible { outline: 2px solid var(--accent); }
 .sf-step button:disabled { opacity: .3; cursor: default; }
 .sf-step output { min-width: 1.6rem; text-align: center; font-size: 12px; letter-spacing: .04em; color: var(--fg); font-variant-numeric: tabular-nums; }
-/* Geri sayım: daha dar ve alçak */
-.live-match .live-count { max-width: 20rem; margin-left: 0; margin-right: 0; padding-top: .4rem; }
-.live-match .live-count-grid { gap: .35rem; }
-.live-match .live-cell { padding: .45rem 0 .4rem; border-radius: 8px; }
-.live-match .live-num { font-size: clamp(1.7rem, 1.2rem + 1.2vw, 2.2rem); }
-.live-match .live-unit { font-size: 9.5px; letter-spacing: .14em; }
-@media (max-width: 55.99em) { .live-match .live-count { margin-inline: auto; } }
 
 /* Maç seçici = canlı ekranın tasarımı: solda Stockfish paneli, ortada çubuk + tahta, sağda maç kartı; altta kart şeridi. Sayfanın temasını izler. */
 .hub .picker { --bg: inherit; --fg: inherit; --fg-rgb: inherit; --mute: inherit; --line: inherit; --accent: inherit; --box: inherit; --box2: inherit; --hover-bg: inherit; color-scheme: inherit; background: transparent; box-shadow: none; }
 .picker .mpb-main { display: flex; flex-direction: column; gap: 1rem; }
-.picker .mpb-main > .live-sf { order: 1; }
+.picker .mpb-main > .pk-side { order: 1; }
 .picker .mpa-frame { order: 0; }
 .picker .mpb-info { order: 2; }
 .picker .mpa-screen { background: transparent; box-shadow: none; padding: 0; min-height: 0; overflow: visible; border-radius: 0; }
@@ -819,7 +706,7 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 @media (min-width: 56em) {
   .picker { --live-bs: max(380px, min(720px, 100svh - 21rem, 100vw - 3rem - 24rem - 15.5rem - 4.5rem - 28px)); min-height: 0; display: block; padding-top: 0; }
   .picker .mpb-main { flex-direction: row; justify-content: center; align-items: flex-start; gap: 1.5rem; min-height: 0; }
-  .picker .mpb-main > .live-sf { order: 0; flex: 0 0 15.5rem; }
+  .picker .mpb-main > .pk-side { order: 0; flex: 0 0 15.5rem; }
   .picker .mpa-frame { flex: 0 0 auto; width: calc(var(--live-bs) + 28px); margin-inline: -7px 7px; }
   .picker .mpb-info { order: 0; flex: 0 0 24rem; position: static; max-height: none; padding: 0; }
   .picker .cp-game pgn-player:not(pgn-study pgn-player) { --board-size: var(--live-bs) !important; width: calc(var(--live-bs) + 26px) !important; max-width: 100% !important; margin-inline: auto !important; }
@@ -875,10 +762,9 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 /* Canlı ekran ve maç seçici: ayarlar düğmesi yok (oyunlar 0,5x hıza sabit) */
 .hub .board-toolbar { display: none !important; }
 @media (max-width: 55.99em) {
-  .picker .mpa-content .cp-game, .live-match .live-board .cp-game { margin-bottom: 0; }
+  .picker .mpa-content .cp-game { margin-bottom: 0; }
   .picker .mpb-main { gap: .6rem; }
-  .live-sf-label, .live-sf-lines, .live-sf-pv { min-height: 0; }
-  .live-sf { padding-bottom: .9rem; }
+  .pk-side { padding-bottom: .9rem; }
 }
 .hub-solo { margin-bottom: 2rem; }
 /* Sırası gelmemiş seçici: yer ayrılır, "Yükleniyor…" yazar */
@@ -896,21 +782,13 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .sec-link-arrow { font-size: 1.5rem; color: var(--accent); transition: transform .15s; }
 .sec-link:hover .sec-link-arrow { transform: translateY(3px); }
 .sec-link-wrap { max-width: 34rem; margin: 1rem auto 0; padding: 0 .5rem; }
-.live-match > .sec-link, .live-match > .live-nexts { max-width: 34rem; }
-.live-nexts { display: flex; flex-direction: column; gap: .6rem; margin-top: 1.1rem; }
-.live-nexts .sec-link { margin-top: 0; }
 /* Oyuncu hakkında bilgi: oynatıcıdan sonra, yazı metni gibi; yalnızca ekrandaki oyunun oyuncusu için */
 .picker .mpb-bio-prose { max-width: 44.5rem; margin: 1.6rem auto 0; padding: 0 1rem; }
 .picker .mpb-bio-prose p { margin: 0; font-size: clamp(1.3125rem, 1.1rem + .6vw, 1.4375rem); line-height: 1.7; color: rgb(var(--fg-rgb) / .95); }
 /* Soldaki Stockfish paneli tahta sütunuyla aynı yükseklikte biter (içeriği uzunsa panel içinde kayar) */
 @media (min-width: 56em) {
-  .live-match > .live-stage { align-items: stretch; }
-  .live-stage > .live-sf, .picker .mpb-main > .live-sf { contain: size; align-self: stretch; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+  .picker .mpb-main > .pk-side { contain: size; align-self: stretch; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
 }
-.live-match .live-when { white-space: nowrap; font-size: 11.5px; letter-spacing: .05em; }
-@media (max-width: 40em) { .live-match .live-when { font-size: 10px; letter-spacing: .03em; } }
-@media (max-width: 22em) { .live-match .live-when { white-space: normal; } }
-.live-sf-opts { flex-wrap: wrap; gap: .55rem .9rem; justify-content: space-between; }
 .sf-step > span { min-width: 4.6rem; }
 /* Canlı ekran ve maç seçici: oyunun yorumu (ilk hamlenin kaynak bağlantıları vb.) hamle listesinin altında, tahtanın genişliğinde, normal akışta görünür;
    Timman tarzı yan sütun / sol yorum yerleşimi bu bölümlerde kullanılmaz. */
@@ -973,14 +851,7 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .tl-gutter:not(.big) { top: 1.15rem; font-size: 11px; line-height: 1.5; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
   .tl-note p { margin-left: 0; }
 }
-/* Canlı ekran: tahta daha büyük (sağ ve sol sütun daralır), üç sütun aynı hizada biter ("Sıradaki bölüm" kartı sağ sütunun altına yaslanır) */
-@media (min-width: 56em) {
-  .live-match { --live-bs: max(300px, min(780px, 100svh - 10rem, 100vw - 3rem - 22rem - 14.5rem - 4.5rem - 26px)); grid-template-columns: max-content 22rem; grid-template-rows: repeat(7, auto) 1fr; }
-  .live-stage > .live-sf { flex-basis: 14.5rem; }
-  .live-match > .sec-link, .live-match > .live-nexts { grid-row: 8; align-self: end; margin-top: 1rem; }
-}
 /* Maç başlamadan hamle listesi yer kaplamasın: üç sütun tahtanın alt kenarında biter */
-.live-idle .video-moves, .live-idle .video-comment { display: none !important; }
 /* Zaman çizelgesi (geniş ekran): dönem yılları omurganın solunda, şampiyon yıllarıyla aynı sütunda durur ("2007 – bugün" → "2024–" üstünde); dönem adı içerikte kalır */
 @media (min-width: 62em) {
   .tl-era { min-height: 2.1rem; align-items: flex-end; }
@@ -1008,9 +879,6 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .tl-anim::after { z-index: 0; }
 .tl-anim .tl-dot, .tl-anim .tl-era::before, .tl-anim .tl-note i { z-index: 1; }
 .tl-anim::after { left: calc(var(--gut, 0rem) + 5px); }
-@media (max-width: 55.99em) {
-  .live-match .live-kicker { font-size: 10.5px; letter-spacing: .14em; white-space: nowrap; gap: .4rem; }
-}
 
 /* Zaman çizelgesi sayfayla birlikte kayar (kendi kaydırma kutusu yok): .tl-scroll yalnızca geniş ekranda yazı sütunundan taşan bir sarmalayıcı */
 .tl-scroll { position: relative; margin: 2rem 0 1rem; }
@@ -1026,7 +894,7 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 /* Maç seçici / canlı ekran: ilk hamleden ÖNCEKİ yorum (oyun henüz başlamadı) tahtanın ÜZERİNDE, tahtayı kısmen örten bir kart olarak durur; ilk hamleden sonra olağan yerine döner. */
 .hub .player-wrapper { position: relative; }
 .hub .player-wrapper:not(:has(.video-moves .active)) .video-comment:has(.comment-text-block:not(:empty)) {
-  /* şeffaf, tahtayla aynı boyda katman (konum/ölçü --bl --bt --bw --bh: eval-bar.ts); kart ortada */
+  /* şeffaf, tahtayla aynı boyda katman (konum/ölçü: --bl --bt --bw --bh, varsayılanlar yeterli); kart ortada */
   position: absolute !important; z-index: 6; left: var(--bl, 1.8rem) !important; top: var(--bt, 0) !important; right: auto !important; bottom: auto !important;
   width: var(--bw, 90%) !important; height: var(--bh, 90%) !important; margin: 0 !important; padding: 0 !important;
   display: flex !important; align-items: center; justify-content: center; pointer-events: none; background: none; border: 0;
@@ -1051,23 +919,7 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 @media (min-width: 56em) { .picker .mpb-info > .sec-link { margin-top: auto; } }
 @media (max-width: 55.99em) { .picker .mpb-info > .sec-link { margin-top: 1.4rem; } }
 
-/* Stockfish analizi durdurulunca panel tek satıra iner (yalnızca başlık + anahtar); kaydırma/uzatma kutusu kalkar */
-.live-sf.is-off { min-width: 0 !important; contain: none !important; overflow: visible !important; padding: .6rem 1.1rem !important; }
-.live-sf.is-off .live-sf-body > :not(.live-sf-head) { display: none !important; }
-.live-sf.is-off .live-sf-head { margin: 0; gap: .45rem; font-size: 10px; letter-spacing: .08em; white-space: nowrap; }
-.live-sf.is-off .live-sf-head span { overflow: hidden; text-overflow: ellipsis; }
-
-/* Derinlik / Aday ayarları başlığın (Stockfish anahtarı) hemen altında */
-.live-sf-opts { margin: -.2rem 0 .9rem; padding: 0 0 .8rem; border-top: 0; border-bottom: 1px solid var(--line); }
-
 /* Analiz ayarları (Derinlik/Aday) dişli simgesinin arkasında */
-.live-sf-gear { flex: none; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; padding: 0; color: var(--mute); background: transparent; border: 0; border-radius: 6px; cursor: pointer; transition: color .15s, background .15s; }
-.live-sf-gear:hover, .live-sf-gear[aria-expanded="true"] { color: var(--accent); background: var(--hover-bg); }
-.live-sf-gear:focus-visible { outline: 2px solid var(--accent); }
-.live-sf.is-off .live-sf-gear { display: none; }
-.live-sf-head { gap: .4rem; }
-.live-sf-head { letter-spacing: .1em; }
-.live-sf-head img { width: 20px; height: 20px; }
 
 /* "Şimdi oynatılıyor" sağ sütunun en üstünde, kartın üzerinde */
 .picker .mpb-info > .mpb-kicker { margin: 0 0 .6rem; }
@@ -1078,11 +930,6 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .sec-link-text b { line-height: 1.15; margin-bottom: .35rem; }
 .sec-link-text > span:not(.f-mono) { line-height: 1.4; }
 
-/* Değerlendirme çubuğu açma/kapama: çubuğa tıkla → × çıkar; × çubuğu kapatır (soluk), kapalı çubuğa tıklayınca açılır */
-.eval-bar { cursor: pointer; position: relative; }
-.eval-bar.ev-off { opacity: .3; }
-.eval-bar.ev-off .eval-fill { height: 50% !important; }
-
 /* Kart şeridi (yatay slider) üç sütunun toplam eniyle aynı genişlikte: Stockfish paneli 15,5rem + 2 × 1,5rem boşluk + oynatıcı (tahta + 28px) + sağ sütun 24rem */
 @media (min-width: 56em) {
   .picker .mpb-rails { width: calc(15.5rem + 3rem + var(--live-bs) + 28px + 24rem); max-width: 100%; margin-inline: auto; padding-inline: 0; box-sizing: border-box; }
@@ -1091,48 +938,15 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 /* İlk hamleden önceki yorum: tahtanın üstünde değil, sol sütunda (Stockfish panelinin en altında) kart olarak durur; ilk hamleden sonra kaybolur.
    Oynatıcıdaki kendi yorum kutusu gizlenir (düğmesi hâlâ çalışır, kart düğmesi ona tıklar). */
 .hub .picker.picker .player-wrapper:not(:has(.video-moves .active)) .video-comment:has(.comment-text-block:not(:empty)), .picker .player-wrapper:not(:has(.video-moves .active)) .video-comment { display: none !important; }
-:is(.picker, .live-match) .live-sf { display: flex; flex-direction: column; }
-:is(.picker, .live-match) .live-sf > * { flex-shrink: 0; }
-:is(.picker, .live-match) .live-sf > .live-sf-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
-.live-sf-intro { margin-top: .75rem; display: flex; flex-direction: column; flex: none; }
+.pk-intro { margin-top: .75rem; display: flex; flex-direction: column; flex: none; }
 .sf-intro-card { padding: .8rem .9rem; border: 1px solid rgb(var(--fg-rgb) / .2); border-left: 3px solid var(--accent); border-radius: .6rem; background: var(--bg); box-shadow: 0 .4rem 1.2rem rgb(0 0 0 / .18); }
-.live-sf.is-off .live-sf-intro { margin-top: .75rem; }
 .sf-intro-card p { margin: 0; font-size: 1rem; line-height: 1.5; color: rgb(var(--fg-rgb) / .92); }
 .sf-intro-card p + p { margin-top: .6rem; }
 .sf-intro-play { display: block; flex: none; width: 1.9rem; height: 1.9rem; margin: .5rem 0 0 auto; padding: 0; color: var(--accent); background: transparent; border: 0; cursor: pointer; transition: color .15s, transform .15s; }
 .sf-intro-play:hover { color: var(--fg); transform: scale(1.08); }
 .picker:has(.video-moves .active) .sf-intro-card:not(.sf-intro-settings) { display: none; }
 
-/* Stockfish durdurulunca (geniş ekran): panel tek satırlık kart olarak daralır ama sütun yüksekliğini korur; ilk hamle yorumu ve play tuşu yine sütunun en altına hizalı kalır */
-@media (min-width: 56em) {
-  :is(.picker, .live-match) .live-sf.is-off { align-self: stretch !important; contain: size !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; overflow: visible !important; }
-  :is(.picker, .live-match) .live-sf.is-off .live-sf-head { padding: .6rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--fg) 4%, transparent); }
-  :is(.picker, .live-match) .live-sf.is-off .live-sf-intro { margin-top: auto; }
-}
-
-/* Stockfish analizi (skor, devam yolları, ayarlar) kendi alanında kayar; yorum kartı/oynat düğmesi sütunun altında sabit kalır, analiz uzayınca aşağı itilmez */
-@media (min-width: 56em) { :is(.picker .mpb-main, .live-stage) > .live-sf { overflow: hidden; } }
-
 /* Oynat/duraklat düğmesi: ortası tahtanın altındaki hamle listesinin (movelist) yazı satırıyla aynı hizada (geniş ekran) */
-@media (min-width: 56em) {
-  :is(.picker, .live-match) .live-sf .live-sf-intro, :is(.picker, .live-match) .live-sf.is-off .live-sf-intro { margin-bottom: 5px; }
-}
-
-/* Seçici: Stockfish analiz kartı (çerçeve/zemin) yalnızca analiz içeriğinde; ilk yorum kartı ve oynat/duraklat düğmesi analiz kartının dışında, altında durur ve analiz kartı onlara kadar uzanır */
-:is(.picker, .live-match) .live-sf { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
-:is(.picker, .live-match) .live-sf .live-sf-body { border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--fg) 4%, transparent); padding: 1rem 1.1rem 1.1rem; box-sizing: border-box; }
-:is(.picker, .live-match) .live-sf.is-off .live-sf-body { padding: .6rem 1.1rem; flex: 0 0 auto; }
-.picker .live-sf.is-off .live-sf-head { padding: 0; border: 0; background: none; }
-
-/* Mobil Stockfish paneli: başlık tek satır; skor etiketi ile "En iyi devam yolu" arası sıkı */
-@media (max-width: 55.99em) {
-  .live-sf-head { white-space: nowrap; font-size: 9.5px; letter-spacing: .04em; gap: .4rem; }
-  .live-sf-head .live-sf-gear { margin-left: -.1rem; }
-  .live-sf-head span { overflow: hidden; text-overflow: ellipsis; }
-  .live-sf-label { margin: .3rem 0 .6rem; min-height: 0; }
-  .live-sf-pv-title { padding-top: .6rem; }
-}
-@media (max-width: 23.75em) { .live-sf-head { font-size: 9px; letter-spacing: .02em; } .live-sf-head img { display: none; } }
 
 /* Oynat/duraklat düğmesinin solunda daha küçük bir ayarlar düğmesi: tıklayınca Derinlik/Aday ayarları yorum kartında görünür (toggle) */
 .sf-intro-btns { display: flex; align-items: center; justify-content: flex-end; gap: .6rem; margin: .5rem 0 0; }
@@ -1141,25 +955,10 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .sf-intro-gear:hover, .sf-intro-gear[aria-expanded="true"] { color: var(--accent); }
 .sf-intro-gear:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 50%; }
 .sf-intro-settings { padding: .7rem .9rem; }
-.sf-intro-settings .live-sf-opts { margin: 0; padding: 0; border: 0; justify-content: flex-start; gap: .55rem 1.1rem; }
 
 /* Mobil: skor ve değerlendirme etiketi yan yana ("+0.3 Eşit") */
-@media (max-width: 55.99em) {
-  .live-sf-score { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .7rem; }
-  .live-sf-score .live-sf-num { font-size: clamp(2.2rem, 1.8rem + 1.5vw, 2.8rem); }
-  .live-sf-score .live-sf-label { margin: 0 0 .6rem; }
-  .live-sf-score .live-sf-num { margin-bottom: .6rem; }
-}
 
-/* Serbest analiz tahtası (maç seçici): taş sürükleme/tıklama, sağ tıkla ok ve kare boyama (analysis-board.ts) */
-.cp-an-svg { position: absolute; z-index: 12; pointer-events: none; overflow: visible; }
-.picker .board { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.picker .board img { -webkit-user-drag: none; user-select: none; }
-.cp-an-ghost { position: fixed; z-index: 9999; transform: translate(-50%, -50%); pointer-events: none; opacity: .95; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .35)); }
 /* "Oyuna dön" düğmesi (analiz modunda oynat/duraklat yerine) */
-.sf-intro-back { display: inline-flex; align-items: center; gap: .4rem; flex: none; height: 1.9rem; padding: 0 .85rem; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); background: transparent; border: 1.5px solid var(--accent); border-radius: 999px; cursor: pointer; transition: color .15s, background .15s; }
-.sf-intro-back:hover { color: var(--bg); background: var(--accent); }
-.sf-intro-back:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 
 /* Oynatıcı ayarları (tahtayı çevir, PGN indir) yorum kartının yerinde */
 .sf-player-settings { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -1174,8 +973,7 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
 /* Mobil (< 56em) maç seçici düzeni: Stockfish kartı diyagramın hemen üstünde; diyagramın hemen altında sağa yaslı oynat/duraklat + ayarlar düğmeleri; onların altında ilk yorum (ya da oynatıcı ayarları); en altta oyun bilgisi */
 @media (max-width: 55.99em) {
-  .picker .mpb-main > .live-sf, .picker .mpb-main > .live-sf .live-sf-intro { display: contents; }
-  .picker .mpb-main > .live-sf > .live-sf-body { order: 0; margin: 0; }
+  .picker .mpb-main > .pk-side, .picker .mpb-main > .pk-side .pk-intro { display: contents; }
   .picker .mpb-main > .mpa-frame { order: 1; }
   .picker .mpb-main > .mpa-frame .mpa-bar { display: none; } /* oyun adı zaten altta (Şimdi oynatılıyor): Stockfish kartı doğrudan diyagramın üstünde */
   .picker .mpb-main .sf-intro-btns { order: 2; margin: 0; }
@@ -1183,23 +981,11 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .picker .mpb-main > .mpb-info { order: 4; }
 }
 
-/* Stockfish paneli: değerlendirme etiketi ("Eşit") ile "En iyi devam yolu" arası sıkı (etiket çoğunlukla tek satır) */
-.live-sf-label { min-height: 1.5em; margin: .35rem 0 .7rem; }
-.live-sf-pv-title { padding-top: .65rem; }
-
 /* Oynatıcı ayarları (hız, çevir, indir) kartın sağına yaslı */
 .sf-player-settings { justify-content: flex-end; }
 
 /* Oynatıcı ayarları kartı: içeriği kadar dar, sağa yaslı */
 .sf-intro-card.sf-intro-settings { width: fit-content; max-width: 100%; align-self: flex-end; }
-
-/* Canlı yayın: serbest analiz sırasında "Canlı konuma dön" düğmesi (tahtanın altında, ortalı) */
-.live-match .cp-an-svg { z-index: 12; }
-
-/* Stockfish başlığı yalnızca "·" işaretinden kırılır ("Stockfish 19 ·" / "canlı analiz"): her parça kendi içinde bölünmez */
-.live-sf-title > span { white-space: nowrap; }
-
-/* Analiz sürerken canlı oyuna yeni hamle gelince uyarı */
 
 /* Video oynatıcı (VideoPlaylist.tsx): maç seçiciyle aynı kabuk (.picker), ekran yerine 16:9 video */
 .vp .mpa-screen { min-height: 0; padding: 0; overflow: hidden; border-radius: 14px; background: #000; }
@@ -1224,233 +1010,38 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .vp .mpb-info { flex: 0 0 24rem; }
 }
 
-/* Canlı yayın: analiz sırasındaki uyarı ve "Canlı konuma dön" düğmesi, listedeki oynatıcı gibi sol sütunun altında */
-.live-sf-intro .live-newmove { margin: 0 0 .6rem; }
-.live-sf-intro .sf-intro-back { align-self: flex-end; }
-
-/* Canlı yayın: okur sayfada başka yerdeyken yeni hamle gelince kırmızı nokta yanıp söner; tıklayınca diyagrama kaydırılır (sayfa kendiliğinden kaymaz) */
-.live-dot-alert { animation: live-blink .9s steps(2, jump-none) infinite; }
-@keyframes live-blink { 0% { opacity: 1; } 100% { opacity: .15; } }
-.live-alert { position: fixed; z-index: 70; top: 4.5rem; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: .6rem; height: 2.4rem; padding: 0 1.1rem; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; color: #F1E9DC; background: #17130F; border: 1.5px solid #d8402f; border-radius: 999px; box-shadow: 0 10px 30px -8px #000; cursor: pointer; }
-.live-alert:hover { background: #d8402f; }
-@media (prefers-reduced-motion: reduce) { .live-dot-alert { animation: none; } }
-
-/* Geri sayım sol sütunun altında (Stockfish kartının altında): dar sütuna göre sıkı */
-.live-sf-count .live-count { margin: 0; max-width: none; padding: 0; }
-.live-sf-count .live-count-grid { gap: .25rem; }
-.live-sf-count .live-cell { padding: .55rem 0 .5rem; }
-.live-sf-count .live-num { font-size: 2.1rem; }
-.live-sf-count .live-unit { font-size: 10px; letter-spacing: .1em; }
-
-/* Mobil (< 56em): canlı yayında da Stockfish kartı diyagramın üstünde (listedeki oynatıcı gibi); geri sayım / uyarı / "Canlı konuma dön" diyagramın altında */
-@media (max-width: 55.99em) {
-  .live-stage > .live-sf, .live-stage > .live-sf .live-sf-intro { display: contents; }
-  .live-stage > .live-sf > .live-sf-body { order: 0; margin: 0; }
-  .live-stage > .live-board { order: 1; }
-  .live-stage .live-sf-intro > * { order: 2; }
-}
-.live-kicker + .live-when { margin: -.5rem 0 1rem; color: var(--mute); }
-@media (max-width: 40em) { .live-match .live-kicker + .live-when { white-space: normal; font-size: 10.5px; letter-spacing: .06em; } }
-
 /* Yazı içindeki bağlantılar: sitenin logo turuncusu (--accent; açık temada daha koyu tonu) ve altı çizili */
 :is(.art-prose, .quote, .mpb-bio-prose, .art-table, .exercise) a:not([class]) { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: color .15s; }
 :is(.art-prose, .quote, .mpb-bio-prose, .art-table, .exercise) a:not([class]):hover { color: var(--fg); }
 
 /* En iyi devam yolu metni biraz küçük */
-.live-sf-pv { font-size: 1rem; }
-.live-sf-lines li { font-size: .9375rem; }
-.live-sf-lines li:only-child { font-size: 1rem; }
-
-/* Mobil (< 56em): Stockfish kartının yüksekliği canlı analiz sırasında değişmez. Devam yolu alanı sabit yükseklikte (tek aday: 3 satır; çok aday: aday başına 2 satır), taşan hamleler kesilir;
-   skor etiketi tek satır (analiz sürerken), bekleme/duruş metni serbest. */
-@media (max-width: 55.99em) {
-  .live-sf-body { --sf-h: calc(var(--sf-n, 2) * 2.72rem + (var(--sf-n, 2) - 1) * .55rem); }
-  .live-sf-body[data-n="1"] { --sf-h: 3.1rem; }
-  .live-sf-body[data-n="2"] { --sf-n: 2; } .live-sf-body[data-n="3"] { --sf-n: 3; } .live-sf-body[data-n="4"] { --sf-n: 4; }
-  .live-sf-pv, .live-sf-lines { height: var(--sf-h); min-height: 0; overflow: hidden; }
-  .live-sf-pv { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-  .live-sf-lines li span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-  .live-sf-lines li { line-height: 1.45; }
-  .live-sf:not(.is-wait) .live-sf-score { flex-wrap: nowrap; }
-  .live-sf:not(.is-wait) .live-sf-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .live-sf-score .live-sf-num { flex: none; }
-}
 
 /* Ana sayfa: Dünya Şampiyonası duyurusu (MatchBanner.tsx), ekranın altına sabit */
-.match-banner { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 1.25rem calc(.8rem + env(safe-area-inset-bottom)); color: #F1E9DC; background: #17130F; border-top: 2px solid #C8893E; box-shadow: 0 -14px 40px -16px #000; text-decoration: none; }
-.match-banner.is-live { border-top-color: #d8402f; }
-.match-banner:hover { background: #1d1813; }
-.mb-text { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
-.mb-kicker { display: flex; align-items: center; gap: .55rem; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #C8893E; }
-.match-banner.is-live .mb-kicker { color: #ff6b57; }
-.match-banner.is-live .live-dot { animation: live-blink .9s steps(2, jump-none) infinite; }
-.mb-title { font-size: 1.35rem; line-height: 1.05; letter-spacing: -.02em; font-weight: 300; }
-.mb-sub { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #A89A88; }
-.mb-count { display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; flex: none; }
-.mb-num { font-size: 1.7rem; line-height: 1; letter-spacing: -.01em; font-weight: 300; font-variant-numeric: tabular-nums lining-nums; color: #C8893E; }
-.mb-unit { font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: #A89A88; }
-.mb-cta { flex: none; padding: .7rem 1.1rem; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #0E0C0A; background: #F1E9DC; white-space: nowrap; }
-.match-banner:hover .mb-cta { background: #C8893E; }
-@media (min-width: 48em) {
-  .match-banner { left: 50%; right: auto; bottom: 1.25rem; transform: translateX(-50%); width: min(46rem, calc(100% - 3rem)); padding: .85rem 1.4rem; border: 1px solid #2E2620; border-top: 2px solid #C8893E; border-radius: 16px; }
-  .match-banner.is-live { border-top-color: #d8402f; }
-  .mb-title { font-size: 1.6rem; }
-  .mb-num { font-size: 2rem; }
-}
-@media (max-width: 23.75em) { .mb-title { font-size: 1.15rem; } .mb-num { font-size: 1.4rem; } .mb-sub { letter-spacing: .06em; } }
-@media (prefers-reduced-motion: reduce) { .match-banner.is-live .live-dot { animation: none; } }
-
-.match-banner-gap { height: 6.5rem; }
-@media (min-width: 48em) { .match-banner-gap { height: 6rem; } }
-@media (max-width: 30em) { .mb-kicker { letter-spacing: .08em; font-size: 10.5px; } .mb-sub { letter-spacing: .06em; font-size: 10px; } }
 
 /* Canlı yayın kartı (video oynatıcı): kırmızı etiket */
 .vp .mpb-num.is-live { color: #ff6b57; font-weight: 600; }
 
-/* Canlı tahta, oyun başlamadan da etkindir (renkli, tıklanabilir, Stockfish ve serbest analiz çalışır); yalnızca boş hamle listesi/yorum/oynat düğmesi gizlenir */
-.live-wait .video-moves, .live-wait .board-toolbar, .live-wait .play, .live-wait .video-comment { display: none !important; }
-.live-wait .player-container { margin-left: auto; margin-right: auto; }
-
-/* Canlı yayın görünümü: "Beklerken göz at" kartları altta yan yana; sağ sütunun boşluğunda FIDE canlı yayın videosu */
-.live-video { margin-top: 1.1rem; }
-.live-video-label { display: flex; align-items: center; gap: .55rem; margin: 0 0 .5rem; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #ff6b57; }
-.live-video .vp-embed { border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
-@media (min-width: 56em) {
-  .live-match > .live-video { grid-column: 2; grid-row: 8; align-self: end; margin-top: 1rem; }
-  .live-match > .live-nexts { grid-column: 1 / -1; grid-row: 9; flex-direction: row; max-width: none; gap: 1rem; margin-top: 1.6rem; }
-  .live-match > .live-nexts .sec-link { flex: 1 1 0; min-width: 0; max-width: 34rem; }
-}
-
-/* Canlı görünüm, geniş ekran: sağ sütunda FIDE canlı yayın videosu üstte, yarışmacı/skor/durum bilgisi altta (tahtanın alt kenarına hizalı) */
-@media (min-width: 56em) {
-  .live-match { grid-template-rows: auto 1fr repeat(6, auto); }
-  .live-match > .live-video { grid-row: 1; align-self: start; margin-top: .4rem; }
-  .live-match > .live-kicker { grid-row: 3; }
-  .live-match > .live-when { grid-row: 4; }
-  .live-match > .live-vs { grid-row: 5; }
-  .live-match > .live-score { grid-row: 6; }
-  .live-match > .live-rounds { grid-row: 7; }
-  .live-match > .live-status { grid-row: 8; align-self: end; }
-}
-/* Tahtanın üstündeki kaynak etiketi ("Lichess canlı yayını"), sağdaki "FIDE canlı yayını" ile aynı görünüm */
-.live-board-label { margin: 0 0 .5rem; }
-@media (min-width: 56em) { .live-board-label { margin: .4rem 0 .5rem; } }
-
 /* Canlı görünüm: oyunlar (1–14) tahtanın altında yatay şeritte kartlar; seçili oyun ortada */
-.live-rail { margin-top: 1.1rem; padding: 0; }
 .rd-thumb { display: grid; place-items: center; background: color-mix(in srgb, var(--fg) 6%, transparent); }
 .rd-thumb::after { display: none; }
 .rd-num { font-size: 3rem; line-height: 1; font-weight: 300; color: var(--fg); }
 .rd-live { color: #ff6b57; }
 .rd-off { opacity: .45; cursor: default; }
 .rd-off:hover, .rd-off:focus-visible { transform: none; }
-@media (min-width: 56em) {
-  .live-match > .live-rail { grid-column: 1 / -1; grid-row: 9; margin-top: 1.4rem; min-width: 0; contain: inline-size; } /* contain: kartların genişliği ilk sütunu (max-content) şişirmesin */
-  .live-match > .live-nexts { grid-row: 10; }
+@media (min-width: 56em) { /* contain: kartların genişliği ilk sütunu (max-content) şişirmesin */
 }
 
 /* Canlı yayın şeridi: 1. oyun kartında FIDE fotoğrafı (Michal Walusza / FIDE) */
 .rd-thumb { position: relative; overflow: hidden; }
-.rd-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
 .rd-num-photo { position: absolute; left: .5rem; top: .3rem; font-size: 2rem; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.7); z-index: 1; }
 
-/* Canlı yayın: Stockfish kartının üstünde site adı ve logo */
-.live-sf-brand { display: flex; align-items: center; gap: .55rem; margin: 0 0 .7rem; font-size: 1.5rem; line-height: 1; white-space: nowrap; }
-.live-sf-brand img { width: 1.5rem; height: 1.5rem; flex: none; }
-.live-sf-brand em { font-style: italic; color: var(--accent); }
-@media (min-width: 56em) {
-  .live-sf-brand { gap: .7rem; margin-bottom: .9rem; font-size: 2.1rem; }
-  .live-sf-brand img { width: 2.1rem; height: 2.1rem; }
-}
-
-/* Canlı yayın: oyuncuların kalan süreleri (PGN'deki [%clk], okurun gördüğü konuma göre) */
-.live-vs .vs-clock { min-width: 5.2rem; text-align: center; font-style: normal; font-size: 1.05rem; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--fg); padding: .2rem .55rem; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--fg) 6%, transparent); white-space: nowrap; }
-
-.live-match .live-count-label { margin-bottom: .6rem; line-height: 1.6; }
-.live-count-when { display: block; color: var(--fg); opacity: .75; }
-
-/* Canlı yayın: oyuncu satırında renk belirteci (Beyaz / Siyah): fotoğrafın köşesinde taş rozeti + etiket */
-.live-vs > div { position: relative; }
-.live-vs .vs-side { position: absolute; left: 2.15rem; top: 2.2rem; width: 1.3rem; height: 1.3rem; display: grid; place-items: center; border-radius: 50%; font-style: normal; font-size: .95rem; line-height: 1; box-shadow: 0 0 0 2px var(--bg, #0e0c0a); }
-.live-vs .vs-white .vs-side { background: #f6f1e7; color: #1b1814; }
-.live-vs .vs-black .vs-side { background: #1b1814; color: #f6f1e7; box-shadow: 0 0 0 2px var(--bg, #0e0c0a), inset 0 0 0 1px #6b6358; }
-.live-vs .vs-white .vs-photo { box-shadow: 0 0 0 2px #f6f1e7; }
-.live-vs .vs-black .vs-photo { box-shadow: 0 0 0 2px #1b1814; }
-.live-vs em { font-style: normal; font-weight: 700; color: var(--fg); }
-.live-vs .vs-side { left: 2.05rem; top: 2.05rem; width: 1.55rem; height: 1.55rem; font-size: 1.1rem; }
-.live-vs p .f-mono { white-space: nowrap; letter-spacing: .07em; }
-.live-vs .vs-clock { min-width: 4.4rem; padding: .2rem .4rem; }
-.live-vs .vs-white .vs-photo { box-shadow: 0 0 0 3px #f6f1e7, 0 0 0 4px rgba(0,0,0,.25); }
-.live-vs .vs-black .vs-photo { box-shadow: 0 0 0 3px #1b1814, 0 0 0 4px rgba(255,255,255,.35); }
-
-/* Canlı yayın: gösterilen oyun bitince sağ altta "Sıradaki oyun" kartı */
-.live-nextgame { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; gap: .85rem; width: 100%; max-width: 34rem; margin-top: 1rem; padding: .4rem .8rem .4rem .4rem; text-align: left; color: var(--fg); background: color-mix(in srgb, var(--fg) 4%, transparent); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: border-color .15s, background .15s; }
-.live-nextgame:hover, .live-nextgame:focus-visible { border-color: var(--accent); background: var(--hover-bg); outline: none; }
-.live-nextgame-thumb { position: relative; display: grid; place-items: center; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; background: color-mix(in srgb, var(--fg) 8%, transparent); }
-.live-nextgame-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: none; }
-.live-nextgame-thumb > .f-display { font-size: 2rem; font-weight: 300; }
-.live-nextgame-text { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
-.live-nextgame-text .f-mono { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
-.live-nextgame-text b { font-size: 1.15rem; font-weight: 400; color: var(--fg); }
-.live-nextgame-arrow { font-size: 1.4rem; color: var(--accent); transition: transform .15s; }
-.live-nextgame:hover .live-nextgame-arrow { transform: translateX(3px); }
-@media (min-width: 56em) { .live-match > .live-after { grid-column: 2; grid-row: 8; align-self: end; } }
-.live-nextgame-text .f-mono { letter-spacing: .08em; white-space: nowrap; }
-
-.live-after { display: flex; flex-direction: column; gap: .6rem; width: 100%; max-width: 34rem; margin-top: 1rem; }
-.live-after > .live-nextgame { margin-top: 0; max-width: none; }
-a.live-nextgame { text-decoration: none; }
-.live-press .live-nextgame-text b { font-size: 1.05rem; }
-/* Canlı yayın, sağ sütun: video ile oyuncu satırı arasında boşluk (orta genişliklerde yan yana ince fotoğraf çerçevesi videoya biniyordu) */
-@media (min-width: 56em) {
-  .live-match > .live-video { margin-bottom: 1.2rem; }
-  .live-match > .live-vs { margin-bottom: 1rem; }
-  .live-match > .live-score { margin-bottom: .8rem; }
-}
-/* Canlı yayın: oyuncular sol sütunda, logonun altında (SfPanel `players`): fotoğraf solda, ad/renk/ülke ve kalan süre sağda */
-.live-sf .live-vs { flex-direction: column; flex-wrap: nowrap; gap: .85rem; margin: 0 0 1rem; }
-.live-sf .live-vs > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: .75rem; row-gap: .35rem; }
-.live-sf .live-vs .vs-photo { grid-row: 1 / span 2; }
-.live-sf .live-vs p { grid-column: 2; }
-.live-sf .live-vs p .f-mono { white-space: normal; line-height: 1.5; }
-.live-sf .live-vs .vs-clock { grid-column: 2; justify-self: start; min-width: 4.4rem; }
-.live-sf .live-vs b { font-size: 1.1rem; }
 /* Logonun sol üst köşesi: analiz açıkken kart overflow:hidden olduğundan simgenin ince çerçevesi kırpılıyordu */
-.live-sf-brand { padding: 3px 0 0 3px; }
-/* Sol sütunda oyuncu bloğu kompakt: ad, altında renk · Elo ve kalan süre aynı satırda (yükseklik az, Stockfish kartına yer kalır) */
-.live-sf .live-vs { gap: .6rem; margin-bottom: .8rem; }
-.live-sf .live-vs > div { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: .65rem; row-gap: .1rem; }
-.live-sf .live-vs .vs-photo { grid-row: 1 / span 2; width: 2.9rem; height: 2.9rem; }
-.live-sf .live-vs .vs-side { left: 1.75rem; top: 1.75rem; width: 1.3rem; height: 1.3rem; font-size: .9rem; }
-.live-sf .live-vs p { display: contents; }
-.live-sf .live-vs p b { grid-column: 2 / span 2; grid-row: 1; align-self: end; font-size: 1.05rem; white-space: nowrap; }
-.live-sf .live-vs p .f-mono { grid-column: 2; grid-row: 2; white-space: nowrap; letter-spacing: .06em; }
-.live-sf .live-vs p .f-mono .vs-country { display: none; }
-.live-sf .live-vs .vs-clock { grid-column: 3; grid-row: 2; justify-self: end; min-width: 3.9rem; padding: .1rem .35rem; font-size: .95rem; }
-
-.live-press.on { border-color: var(--accent); }
-
-/* Canlı yayın: oyuncu kartlarının altında PGN'in Event / Site bilgisi */
-.live-event { margin: 0 0 .9rem; padding: 0 0 .75rem; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: .15rem; line-height: 1.25; }
-.live-event > span { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); line-height: 1.25; }
-.live-event > span:first-child { color: var(--fg); opacity: .85; }
-
-/* Geri sayım: beklenen oyunda tahtanın tam ortasında (bitmiş oyunlarda yok) */
-.live-board > .live-board-body { display: block; position: relative; }
-.live-board-body > div:not(.live-count-top) { display: flex; justify-content: center; }
-.live-count-top { position: absolute; left: var(--cx, 50%); top: var(--cy, 50%); transform: translate(-50%, -50%); z-index: 5; width: min(21rem, 88%); padding: .9rem 1rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(6px); box-shadow: 0 .6rem 1.8rem rgb(0 0 0 / .28); pointer-events: none; }
-.live-count-top .live-count { margin: 0; max-width: none; padding: 0; border: 0; }
-.live-count-top .live-count-label { margin: 0 0 .6rem; text-align: center; }
-.live-count-top .live-count-grid { gap: .3rem; margin: 0 auto; }
-.live-count-top .live-cell { padding: .5rem 0 .45rem; }
-.live-count-top .live-num { font-size: 2rem; }
-.live-count-top .live-unit { font-size: 10px; letter-spacing: .1em; }
 
 /* “Beklerken göz at” kartı(ları): oyun şeridinin altında ortalı */
-.live-match > .live-nexts { margin-inline: auto; justify-content: center; }
-.live-match > .live-nexts .sec-link { margin-inline: auto; }
 
 /* Ana sayfa duyuru bandı: sayaç hücreleri (gün / saat / dakika ya da saat / dakika / saniye ya da dakika / saniye) */
-.mb-cells { display: flex; align-items: flex-start; gap: .55rem; }
-.mb-cell { display: flex; flex-direction: column; align-items: center; gap: .1rem; min-width: 1.9rem; }
-.mb-cu { font-size: 8.5px; letter-spacing: .1em; text-transform: uppercase; color: #A89A88; line-height: 1; }
+
+/* Seçicinin sol sütunu (ilk hamle yorumu + oynat/ayarlar düğmeleri): çerçevesiz, sütun olarak dizilir. */
+.picker .pk-side { display: flex; flex-direction: column; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+.picker .pk-side > * { flex-shrink: 0; }
+@media (min-width: 56em) { .picker .mpb-main > .pk-side { overflow: hidden; } .picker .pk-side .pk-intro { margin-bottom: 5px; } }
