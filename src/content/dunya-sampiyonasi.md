@@ -4,7 +4,7 @@ Bugünkü sistem, uzun bir tarihsel değişimin sonucu. Dünya şampiyonluğu il
 
 [ZAMAN ÇİZELGESİ]
 
-Çizelgede yer alan ünvan maçlarının her birinden bir oyun seçtik. 1886’dan bugüne uzanan bu seçkide toplam 59 oyun var. Stockfish analizine, değerlendirme çubuğu ve Stockfish’in hamle işaretleriyle birlikte göz atabilirsiniz.
+Çizelgede yer alan ünvan maçlarının her birinden bir oyun seçtik. 1886’dan bugüne uzanan bu seçkide toplam 59 oyun var.
 
 ### 1886’dan bugüne tüm ünvan maçlarından birer oyun
 

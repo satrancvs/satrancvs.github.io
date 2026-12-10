@@ -676,7 +676,7 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
   // ChessPublica yüklenemezse eski düz metin görünümüne düşülür.
   const useFallback = cp === 'error';
   // Oynatıcı bölümleri sırayla yüklenir: önce üstteki canlı yayın, o kurulunca yazının içindeki seçiciler (sırayla). #bağlantı varsa hepsi hemen açılır.
-  const [hubStage, setHubStage] = useState(() => (typeof window !== 'undefined' && window.location.hash ? 99 : 0));
+  const [hubStage, setHubStage] = useState(() => (typeof window !== 'undefined' && (window.location.hash || !chunks.some((c) => LIVE_MATCH.test(c.trim()))) ? 99 : 0));
   const hubDone = (n: number) => setHubStage((s) => Math.max(s, n + 1));
   const games = gameToc(chunks);
   const toc = sectionToc(chunks, games);
