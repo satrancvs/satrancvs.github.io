@@ -61,7 +61,7 @@ export function SfSettings() {
 }
 
 // Stockfish canlı analiz paneli (canlı ekran ve maç seçici): `boardRef` içindeki oynatıcıların `cp-sf` olaylarını (eval-bar.ts) dinler.
-export default function SfPanel({ boardRef, idle = false, idleText = '', intro, brand = false, players }: { boardRef: RefObject<HTMLElement>; idle?: boolean; idleText?: string; intro?: ReactNode; brand?: boolean; players?: ReactNode }) {
+export default function SfPanel({ boardRef, idle = false, idleText = '', intro, brand = false, players, noAnalysis = false }: { noAnalysis?: boolean; boardRef: RefObject<HTMLElement>; idle?: boolean; idleText?: string; intro?: ReactNode; brand?: boolean; players?: ReactNode }) {
   const [sf, setSf] = useState<Sf | null>(null);
   const [engineOn, setEngineOn] = useState(engineEnabled);
   const [cfg, setCfg] = useState(engineSettings);
@@ -92,12 +92,12 @@ export default function SfPanel({ boardRef, idle = false, idleText = '', intro, 
   const ev = sf && !idle && engineOn ? evalText(sf) : null;
   const rows = sf && !idle && engineOn ? sf.lines.map((l) => ({ num: evalText(l).num, text: pvText(sf.fen, l.pv, cfg.lines > 1 ? 6 : 8) })) : [];
   return (
-    <aside className={`live-sf${ev ? '' : ' is-wait'}${engineOn ? '' : ' is-off'}`} aria-label="Stockfish canlı analizi" aria-live="off">
+    <aside className={`live-sf${ev ? '' : ' is-wait'}${engineOn ? '' : ' is-off'}${noAnalysis ? ' no-sf' : ''}`} aria-label="Stockfish canlı analizi" aria-live="off">
       {brand && (
         <p className="live-sf-brand f-display"><img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" aria-hidden="true" width={28} height={28} />Satranç <em>vs.</em></p>
       )}
       {players}
-      <div className="live-sf-body" data-n={cfg.lines}>
+      {!noAnalysis && <div className="live-sf-body" data-n={cfg.lines}>
       <div className="live-sf-head f-mono">
         <img src={`${import.meta.env.BASE_URL}stockfish/logo.png`} alt="" width="22" height="22" />
         <span className="live-sf-title">{engineOn ? <><span>Stockfish 19 ·</span> <span>canlı analiz</span></> : <span>Stockfish · durdu</span>}</span>
@@ -115,7 +115,7 @@ export default function SfPanel({ boardRef, idle = false, idleText = '', intro, 
       {rows.length ? (
         <ol className="live-sf-lines">{rows.map((r, i) => <li key={i}>{cfg.lines > 1 && <b className="f-mono">{r.num}</b>}<span>{r.text}</span></li>)}</ol>
       ) : <p className="live-sf-pv">—</p>}
-      </div>
+      </div>}
       {intro}
     </aside>
   );

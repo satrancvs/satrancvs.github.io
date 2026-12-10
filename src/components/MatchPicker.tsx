@@ -135,7 +135,7 @@ export default function MatchPicker({ items, flat = false, gate = true, onLoaded
   return (
     <section ref={root} className="picker scroll-mt-8" aria-label="Seçilmiş maçlar">
       <div className="mpb-main">
-      <SfPanel boardRef={screen} idleText="Analiz ediliyor..." intro={cur.note ? (
+      <SfPanel noAnalysis boardRef={screen} idleText="Analiz ediliyor..." intro={cur.note ? (
         <div className="live-sf-intro" key={`intro-${cur.id}`}>
           {showSettings ? <div className="sf-intro-card sf-intro-settings"><PlayerSettings screen={screen} /></div> : <div className="sf-intro-card">{cur.note.split(/\n\n+/).map((t, i) => <p key={i}><Markdown options={{ forceInline: true }}>{t}</Markdown></p>)}</div>}
           <PlayToggle screen={screen} settingsOpen={showSettings} onSettings={() => setShowSettings((v) => !v)} />
