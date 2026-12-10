@@ -77,13 +77,36 @@ Bugünkü sistem, uzun bir tarihsel değişimin sonucu. Dünya şampiyonluğu il
 
 [ZAMAN ÇİZELGESİ]
 
-Çizelgede yer alan ünvan maçlarının her birinden bir oyun seçtik. 1886’dan bugüne uzanan bu seçkide toplam 58 oyun var. Stockfish analizine, değerlendirme çubuğu ve Stockfish’in hamle işaretleriyle birlikte göz atabilirsiniz.
+Çizelgede yer alan ünvan maçlarının her birinden bir oyun seçtik. 1886’dan bugüne uzanan bu seçkide toplam 59 oyun var. Stockfish analizine, değerlendirme çubuğu ve Stockfish’in hamle işaretleriyle birlikte göz atabilirsiniz.
 
 ### 1886’dan bugüne tüm ünvan maçlarından birer oyun
 
 [MAÇ SEÇİCİ GÖSTER: Tüm ünvan maçları]
 
 [MAÇ SEÇİCİ: Tüm ünvan maçları]
+
+#### 2026 · Sindarov – Gukesh
+
+*Cologny, Cenevre (İsviçre)*
+
+[KART images/dunya-fide-sindarov.jpg]
+
+![Javokhir Sindarov](images/dunya-fide-sindarov.jpg "Javokhir Sindarov · Resmî maç sitesi · [<span lang="en">worldchampionship.fide.com</span>](https://worldchampionship.fide.com/) · © <span lang="en">FIDE</span>")
+
+Sindarov, Gukesh’i 13 oyunda 7½–5½ yenerek ünvanı aldı; 7½ puana ulaştığı için 14. oyun oynanmadı. İzleyeceğiniz oyun, Sindarov’un son galibiyeti olan 12. oyun.
+
+[Event "Dünya Şampiyonası"]
+[Site "Cenevre"]
+[Date "2026.12.08"]
+[White "Gukesh Dommaraju"]
+[Black "Javokhir Sindarov"]
+[Result "0-1"]
+[WhiteElo "2710"]
+[BlackElo "2782"]
+[EventLine "Dünya Şampiyonası, 12. oyun, Cenevre, 2026"]
+[View "player"]
+
+1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. Nc3 Nxc3 6. dxc3 Nc6 7. Be3 Bf5 8. Qd5 Qd7 9. O-O-O Be7 10. h4 a6 11. Kb1 h6 12. Re1 Be6 13. Qd2 O-O-O 14. Nd4 Nxd4 15. Bxd4 Rhg8 16. c4 h5 17. b3 g6 18. f3 Rde8 19. Qf2 Kb8 20. Be2 Qd8 21. g4 Bf6 22. Bd3 Bd7 23. Reg1 Bc6 24. Rh3 Qe7 25. Kc1 Qe6 26. Kd2 Be5 27. c3 Bf4+ 28. Kc2 Re7 29. Rhh1 Rge8 30. gxh5 gxh5 31. Rg7 Bd7 32. Qg2 c5 33. Bf2 Qe2+ 0-1
 
 #### 2024 · Gukesh – Ding Liren
 
