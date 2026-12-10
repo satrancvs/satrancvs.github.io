@@ -15,14 +15,10 @@ import { watchStudy } from '@/lib/study-fix';
 import { watchVariationFix } from '@/lib/variation-fix';
 import { GLYPH_COLOR } from '@/components/FenDiagram';
 import { splitChunks } from '@/lib/split-chunks';
-import LiveMatch from '@/components/LiveMatch';
-import GameHub from '@/components/GameHub';
 import MatchPicker from '@/components/MatchPicker';
 import ChampionTimeline from '@/components/ChampionTimeline';
-import VideoPlaylist from '@/components/VideoPlaylist';
 import type { SectionTarget } from '@/components/SectionLink';
 import type { PickItem } from '@/components/MatchPicker';
-import { watchEvalBar } from '@/lib/eval-bar';
 
 // Makale gövdesi: markdown metni + PGN oyun blokları + çapraz tablo + video bağlantısı.
 
@@ -569,10 +565,6 @@ function Quote({ children }: { children?: ReactNode }) {
 
 // "Devamı gelecek. Kaçırmamak için [bültene abone ol](/#bulten)." paragrafı yazının bir parçası değildir; ayrı, sakin bir kapanış bloğu olarak çizilir.
 const CONTINUED = /^Devamı gelecek\./;
-// `[CANLI MAÇ]` tek başına bir paragrafsa: Dünya Şampiyonası 2026 canlı bölümü (src/components/LiveMatch.tsx).
-const LIVE_MATCH = /^\[CANLI MAÇ\]$/;
-// `[VİDEO OYNATICI]` tek başına bir paragrafsa: FIDE videoları, maç seçiciyle aynı görünümde (src/components/VideoPlaylist.tsx).
-const VIDEO_PLAYLIST = /^\[VİDEO OYNATICI\]$/;
 const CHAMPION_TIMELINE = /^\[ZAMAN ÇİZELGESİ\]$/;
 // `[MAÇ SEÇİCİ]`: kendisinden sonraki, bir sonraki `### ` başlığa kadar olan `#### Yıl · Oyuncular` blokları (yer, fotoğraflar, kısa metin, `[Event …]` oyunu)
 // oynatıcı + kart rafları görünümü olur (MatchPicker); oyunlar tek tek değil, seçilen oyun oynatıcıda oynatılır.
@@ -670,14 +662,11 @@ function gameMoves(chunks: string[], i: number): { moves: string; own: boolean }
 }
 
 export default function ArticleBody({ chunks }: { chunks: string[] }) {
-  const hasGames = chunks.some((c) => LIVE_MATCH.test(c.trim()) || c.trim().startsWith('[Event ') || FEN_BLOCK.test(c.trim()) || (c.startsWith('>') && /^>\s*\[FEN\s/m.test(c)));
+  const hasGames = chunks.some((c) => c.trim().startsWith('[Event ') || FEN_BLOCK.test(c.trim()) || (c.startsWith('>') && /^>\s*\[FEN\s/m.test(c)));
   const hasStudy = chunks.some((c) => STUDY_TAG.test(c));
   const cp = useChessPublica(hasGames, { study: hasStudy });
   // ChessPublica yüklenemezse eski düz metin görünümüne düşülür.
   const useFallback = cp === 'error';
-  // Oynatıcı bölümleri sırayla yüklenir: önce üstteki canlı yayın, o kurulunca yazının içindeki seçiciler (sırayla). #bağlantı varsa hepsi hemen açılır.
-  const [hubStage, setHubStage] = useState(() => (typeof window !== 'undefined' && (window.location.hash || !chunks.some((c) => LIVE_MATCH.test(c.trim()))) ? 99 : 0));
-  const hubDone = (n: number) => setHubStage((s) => Math.max(s, n + 1));
   const games = gameToc(chunks);
   const toc = sectionToc(chunks, games);
   // Tembel yüklenen fotoğraflar kaydırma sırasında sayfa yüksekliğini değiştirir; bu yüzden kaydırma
@@ -717,14 +706,12 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
     const stopVarLead = watchVarLead(el);
     const stopVariationFix = watchVariationFix(el);
     const stopStudy = watchStudy(el);
-    // Dünya Şampiyonası 2026 yazısı (canlı bölümü olan yazı): her oynatıcıda Stockfish değerlendirme çubuğu.
-    const stopEval = chunks.some((c) => LIVE_MATCH.test(c.trim())) ? watchEvalBar(el) : () => {};
     // Oyun yorumlarındaki başlıklara (.cp-heading) İçindekiler'deki kimlik verilir (sectionToc ile aynı slugify).
     const idHeadings = () => el.querySelectorAll('.cp-heading').forEach((h) => { const id = slugify(h.textContent ?? ''); if (id && h.id !== id) h.id = id; });
     idHeadings();
     const headingObserver = new MutationObserver(idHeadings);
     headingObserver.observe(el, { childList: true, subtree: true });
-    return () => { stopCurly(); stopLocalize(); stopInlinePlay(); stopVarLead(); stopVariationFix(); stopStudy(); stopEval(); headingObserver.disconnect(); };
+    return () => { stopCurly(); stopLocalize(); stopInlinePlay(); stopVarLead(); stopVariationFix(); stopStudy(); headingObserver.disconnect(); };
   }, [chunks]);
   useEffect(() => {
     const el = rootRef.current;
@@ -742,7 +729,7 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
     window.setTimeout(() => scrollToGame(id, false, toc.find((t) => t.id === id)?.game), 80);
   }, [cp]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // `[MAÇ SEÇİCİ: Etiket]` işaretinden sonraki `#### …` blokları: oyun seçici öğeleri. Üstteki oynatıcının (GameHub) menüsünde bir sekme olur; işaretin kendi yerinde bir şey çizilmez.
+  // `[MAÇ SEÇİCİ: Etiket]` işaretinden sonraki `#### …` blokları: oyun seçici öğeleri. Veri alanıdır; işaretin kendi yerinde bir şey çizilmez.
   const collectPicker = (i: number): { items: PickItem[]; end: number } => {
     type Draft = { label: string; site: string; blurb: string; bio?: string; bioNote?: string; figs: string[]; gi?: number; header?: string; moves?: string; kart?: string };
     const drafts: Draft[] = [];
@@ -817,11 +804,6 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
   // "Tüm ünvan maçları" kartı (etikete göre: bölüm sırası değişse de doğru bölüme gider)
   const allTarget = hubTarget(inlineLabels.indexOf('Tüm ünvan maçları') + 1);
 
-  // Canlı yayından sonraki kart: "Maçtan videolar" bölümü (### başlığı) — onun sonunda da "Tüm ünvan maçları" kartı var.
-  const videoTarget: SectionTarget | undefined = chunks.some((x) => VIDEO_PLAYLIST.test(x.trim()))
-    ? { id: 'maçtan-videolar', title: 'Maçtan videolar', sub: 'FIDE kanalının son videoları', headingText: 'Maçtan videolar', kicker: 'Beklerken göz at', thumb: 'images/dunya-fide-sindarov.jpg' }
-    : undefined;
-
   for (let i = 0; i < chunks.length; i++) {
     const c = chunks[i].trim();
     if (toc.length > 1 && !tocPlaced && i === toc[0].at) {
@@ -894,14 +876,6 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
       const { items, end } = collectPicker(i);
       gameNo += items.length;
       i = end - 1;
-    } else if (LIVE_MATCH.test(c)) {
-      // Üstteki oynatıcı: canlı maç + (yazının ilerisindeki) seçici gruplar; hepsine oynatıcının menüsünden ulaşılır.
-      const groups: { label: string; items: PickItem[]; flat?: boolean }[] = [];
-      const inline = new Set(chunks.map((x) => x.trim().match(INLINE_PICKER)?.[1].trim()).filter(Boolean));
-      chunks.forEach((x, k) => { const m = x.trim().match(MATCH_PICKER); if (m) { const label = (m[1] ?? 'Seçme oyunlar').trim(); if (!inline.has(label)) groups.push({ label, items: collectPicker(k).items, flat: /Gukesh/.test(label) }); } });
-      out.push(<GameHub key={i} ready={cp === 'ready'} groups={groups} onLoaded={() => hubDone(0)} next={[videoTarget, allTarget].filter((x): x is SectionTarget => !!x)} />);
-    } else if (VIDEO_PLAYLIST.test(c)) {
-      out.push(<section key={i} className="hub hub-solo" aria-label="FIDE videoları"><VideoPlaylist next={allTarget} /></section>);
     } else if (CHAMPION_TIMELINE.test(c)) {
       out.push(<ChampionTimeline key={i} />);
     } else if (INLINE_PICKER.test(c)) {
@@ -910,7 +884,7 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
       let items: PickItem[] = [];
       chunks.forEach((x, k) => { const m = x.trim().match(MATCH_PICKER); if (m && (m[1] ?? '').trim() === want) items = collectPicker(k).items; });
       const no = ++hubNo;
-      if (items.length) out.push(<section key={i} id={`oyun-bolumu-${no}`} className="hub hub-solo" aria-label={want}><MatchPicker items={items} flat={/Gukesh/.test(want)} gate={hubStage >= no} onLoaded={() => hubDone(no)} next={hubTarget(no + 1)} /></section>);
+      if (items.length) out.push(<section key={i} id={`oyun-bolumu-${no}`} className="hub hub-solo" aria-label={want}><MatchPicker items={items} flat={/Gukesh/.test(want)} next={hubTarget(no + 1)} /></section>);
     } else if (CONTINUED.test(c)) {
       out.push(<Continued key={i} text={c} />);
     } else if (FEN_ROW.test(c)) {
