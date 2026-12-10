@@ -124,7 +124,8 @@
   },
   {
     "id": "dunya-sampiyonasi",
-    "slug": "dunya-satranc-sampiyonasi",
+    "slug": "taslak/dunya-satranc-sampiyonasi",
+    "unlisted": true,
     "cat": "Satranç tarihi",
     "cats": [
       "Satranç tarihi",
@@ -137,7 +138,7 @@
     "issue": 2,
     "body": [],
     "oldSlugs": [
-      "taslak/dunya-satranc-sampiyonasi",
+      "dunya-satranc-sampiyonasi",
       "taslak/dunya-satranc-sampiyonasi-2026"
     ]
   },

@@ -22,7 +22,7 @@ export default function MatchBanner() {
   return (
     <>
     <div className="match-banner-gap" aria-hidden="true" />
-    <Link to="/dunya-satranc-sampiyonasi/" className={`match-banner${live ? ' is-live' : ''}`} aria-label="Dünya Satranç Şampiyonası yazısına git">
+    <Link to="/taslak/dunya-satranc-sampiyonasi/" className={`match-banner${live ? ' is-live' : ''}`} aria-label="Dünya Satranç Şampiyonası yazısına git">
       <span className="mb-text">
         <span className="mb-kicker f-mono">
           {live ? <><i className="live-dot" aria-hidden="true" />Son dakika · Canlı yayın</> : phase.kind === 'before' ? 'Yaklaşıyor' : 'Maç sürüyor'}
