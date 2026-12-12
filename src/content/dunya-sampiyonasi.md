@@ -9,12 +9,16 @@ Javokhir Sindarov, Gukesh’e karşı 13 oyunluk maçta üç oyun kazandı (5., 
 
 Beyaz, 39. f5 gxf5 40. g6 fxg6 41. ♖xg6 ile piyonlarını değişerek kalesini etkin hâle getiriyor ve e6’daki piyona saldırıyor. Gukesh’in sonradan yaptığı hatalar da vardı ama bu atılım Beyaz’ın üstünlüğünü kalıcı hâle getirdi: Sindarov 43. ♖xe6 ve 47. e7 ile oyunu bitirdi. Stockfish bu konumda Beyaz’ı yaklaşık +4 önde buluyor.
 
+![Javokhir Sindarov, 2026](images/dunya-sindarov-2026-a.jpg "<span lang="en">Javokhir Sindarov</span>, 2026 · Fotoğraf: TheBoburshokh · Lisans: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.tr) · Kaynak: [<span lang="en">Wikimedia Commons</span>](https://commons.wikimedia.org/wiki/File:Javoxir_Sindarov.jpg)")
+
 [FEN "r1bq2k1/pp2p1bp/1nn2rp1/3p4/8/2N1BNQ1/PPP2PPP/2KR1B1R b - - 1 13"]
 { [%cal Gf6f3] }
 
 *6. oyun · Siyah oynuyor: 13… ♖xf3*
 
 Sicilya Savunması’nda, Sindarov’un Siyah’la oynadığı 6. oyunun en dikkat çekici hamlesi: 13… ♖xf3. Siyah, kalesini f3’teki ata vererek kalite fedası yapıyor. 14. ♕xf3 d4 ile piyon, hem c3’teki ata hem e3’teki file saldırıp merkezi ele geçiriyor. Stockfish pozisyonu eşit buluyor: kalite fedasının tam karşılığı var, ama bunu bulmak ve oynamak cesaret istiyor. Oyunun devamında Gukesh zorlandı.
+
+![Sindarov, 2026 Naroditsky Memorial Rapid turnuvasında ayrım oyununda](images/dunya-sindarov-2026-b.jpg "<span lang="en">Sindarov</span>, 2026 <span lang="en">Naroditsky Memorial</span> Rapid turnuvasında <span lang="en">Aravindh Chithambaram</span>’a karşı ayrım oyununda · Fotoğraf: ChessKelly · Lisans: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.tr) · Kaynak: [<span lang="en">Wikimedia Commons</span>](https://commons.wikimedia.org/wiki/File:Javokhir_Sindarov_and_Aravindh_Chithambaram_play_off_at_the_2026_Naroditsky_Memorial_Rapid_tournament.jpg)")
 
 [FEN "2r3k1/pp2p1bp/2q3p1/3b4/n1npNBQ1/P2B4/1PP1RPPP/2K4R b - - 14 24"]
 { [%cal Ga4b2] }
@@ -23,12 +27,16 @@ Sicilya Savunması’nda, Sindarov’un Siyah’la oynadığı 6. oyunun en dikk
 
 Aynı oyunda ikinci darbe: 24… ♘axb2. Siyah, iki atı ve vezirle Beyaz şahının etrafında baskı kuruyor ve b2 piyonunu alıyor. Stockfish burada Siyah’ı yaklaşık +5,6 önde görüyor; Gukesh bir hamle sonra 25. ♗xc4 ♕xc4 ile oyunu bıraktı.
 
+![Sindarov, 2026 Naroditsky Memorial Rapid ve Blitz kupasıyla](images/dunya-sindarov-2026-c.jpg "2026 <span lang="en">Naroditsky Memorial</span> Rapid ve Blitz’in galibi <span lang="en">Sindarov</span>, kupasıyla <span lang="en">Peter Giannatos</span> ile · Fotoğraf: ChessKelly · Lisans: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.tr) · Kaynak: [<span lang="en">Wikimedia Commons</span>](https://commons.wikimedia.org/wiki/File:Javokhir_Sindarov_and_Peter_Giannatos_-_Naroditsky_Memorial_Rapid_and_Blitz_2026.jpg)")
+
 [FEN "1k2r3/1p1brpR1/p2pq3/2p4p/2P2b1P/1PPB1P2/P1K2BQ1/7R b - - 1 33"]
 { [%cal Ge6e2] }
 
 *12. oyun · Siyah oynuyor: 33… ♕e2+*
 
 Maçın son galibiyeti, vezir fedasıyla geldi: 33… ♕e2+. 34. ♗xe2 ♖xe2+ 35. ♔d1 ♖d2+ 36. ♔c1 ♖xa2 ile Siyah a2 piyonunu da alıyor ve Beyaz şahı açıkta kalıyor; veziri vermesine rağmen Stockfish bu konumu yaklaşık +7 Siyah lehine değerlendiriyor. Gukesh bu noktada oyunu bıraktı. Sindarov’un 7½ puana ulaşmasını sağlayan bu hamlenin ardından maç 13. oyunun sonunda bitti.
+
+![Sindarov, Tata Steel 2026 turnuvasında Fedoseev’e karşı](images/dunya-sindarov-2026-d.jpg "<span lang="en">Sindarov</span>, Ocak 2026 <span lang="en">Tata Steel</span> Satranç Turnuvası’nda <span lang="en">Vladimir Fedoseev</span>’e karşı · Fotoğraf: Vysotsky · Lisans: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.tr) · Kaynak: [<span lang="en">Wikimedia Commons</span>](https://commons.wikimedia.org/wiki/File:TataSteelChess2026-36.jpg)")
 
 ### Dünya şampiyonluğunun tarihi
 
