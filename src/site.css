@@ -393,16 +393,9 @@
 /* Hamle listesi: koyu zemine uygun renkler (paket açık temalıdır). */
 .cp-game pgn-study .pgn-container .pgn-move:hover { background: rgb(var(--fg-rgb) / .1); }
 .cp-game pgn-study .pgn-container .pgn-move-active { background: var(--accent); color: var(--bg); box-shadow: 0 0 0 2px var(--accent); }
-/* Çalışma görünümünde (pgn-study) hamle kutusu (etkin = turuncu, üzerine gelince = açık): satır içi kutunun arka planı yazı tipinin içerik alanını kaplar;
-   Figurine simgesinin büyük ascent/descent'i yüzünden taş simgeli hamlede (♕a4??) metin kutuda yukarı yapışık, altı bol kalıyordu. Arka plan bu yüzden ::before ile çizilir:
-   üstte biraz taşar, altta az daralır (g, p, y gibi aşağı uzanan harflerin kuyruğu kutudan taşmasın) (metin kutuda dikey ortalı; satır yüksekliği ve yerleşim değişmez). */
-.cp-game pgn-study .pgn-container .pgn-move { position: relative; isolation: isolate; }
-.cp-game pgn-study .pgn-container .pgn-move:hover,
-.cp-game pgn-study .pgn-container .pgn-move-active { background: none; box-shadow: none; }
-.cp-game pgn-study .pgn-container .pgn-move::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -.06em; bottom: 0; border-radius: 3px; pointer-events: none; }
-.cp-game pgn-study .pgn-container .pgn-move:not(.pgn-move-active):hover::before { background: rgb(var(--fg-rgb) / .1); }
-.cp-game pgn-study .pgn-container .pgn-move-active::before { background: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
-.cp-game pgn-study .pgn-container .pgn-clickable-diagram.pgn-move-active::before { display: none; }
+/* Hamle kutusu (etkin/üzerine gelinen) satır içi kutunun arka planıdır ve yazı tipinin içerik alanını kaplar; Figurine simgesinin ascent'i büyük olduğundan metin kutuda yukarı yapışık,
+   altı bol kalıyordu. Üst dolgu kutuyu yalnızca yukarı büyütür (metin ve satır yüksekliği yerinde kalır), alt kenar dokunulmaz: g, p, y kuyrukları kutudan taşmaz. */
+.cp-game pgn-study .pgn-container .pgn-move { padding-top: .3em; }
 .cp-game pgn-study .pgn-container .pgn-comment.pgn-comment-active,
 .cp-game pgn-study .pgn-container .pgn-comment-inline.pgn-comment-active { background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent); font-weight: 400; }
 .cp-game pgn-study .pgn-container { color: var(--fg); line-height: 1.8; }
