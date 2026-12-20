@@ -425,14 +425,17 @@
 @media (min-width: 56em) {
   /* Çerçeve yazı sütunundan taşar (62rem, ekrana sığdığı kadar) ve ortalanır; sağdaki liste yeterince geniş kalır. */
   .study-frame { --study-pad: 1.25rem; width: min(62rem, calc(100vw - 3rem)); max-width: none; margin-left: 50%; transform: translateX(-50%); }
-  /* Sabit yükseklik (32rem): 80vh'e bağlı olunca kısa pencerede kutu 28rem'e iniyor, tahta (396 px) ezilip altı kesiliyordu. */
-  .study-frame :is(pgn-study, .pgn-study-loading) { height: 32rem; min-height: 32rem; }
-  .study-frame pgn-study { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 1.5rem; }
+  /* Çerçeve ekran yüksekliğini aşmasın ve iki sütun aynı boyda bitsin: tahtanın kenarı (--study-board) ekran yüksekliğine göre 280–400 px arasında seçilir
+     (17rem = çerçeve başlığı + dolgular + düğme şeridi + sabit üst çubuk ve kenar boşluğu); panel yüksekliği = tahta + düğme şeridi (56 px). Sağdaki liste bu yüksekliğin içinde kayar,
+     böylece sol sütun (tahta + şerit) ile sağ sütun aynı hizada biter. (Eskiden sabit 32rem: kısa pencerede çerçeve ekrandan taşıyor, sol sütun 56 px kısa kalıyordu.) */
+  .study-frame { --study-board: clamp(280px, calc(100svh - 17rem), 400px); }
+  .study-frame :is(pgn-study, .pgn-study-loading) { height: calc(var(--study-board) + 56px); min-height: 0; }
+  .study-frame pgn-study { display: grid; grid-template-columns: minmax(0, var(--study-board)) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 1.5rem; }
   .study-frame pgn-study > pgn-player { grid-column: 1; grid-row: 1; }
-  .study-frame pgn-study pgn-player .player-wrapper { --board-size: min(400px, 100cqw); }
+  .study-frame pgn-study pgn-player .player-wrapper { --board-size: min(var(--study-board), 100cqw); }
   .study-frame pgn-study.cp-ready > .pgn-study-ribbon { grid-column: 1; grid-row: 2; align-self: start; margin-bottom: 0; }
   .study-frame pgn-study > .pgn-container { grid-column: 2; grid-row: 1 / -1; padding: 0 .75rem 0 0; }
-  .study-frame .pgn-study-loading { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); column-gap: 1.5rem; align-items: start; }
+  .study-frame .pgn-study-loading { display: grid; grid-template-columns: minmax(0, var(--study-board)) minmax(0, 1fr); column-gap: 1.5rem; align-items: start; }
 }
 
 /* Oyun yorumundaki "### Başlık" (ArticleBody.tsx commentMarkup): makale ### başlığıyla aynı yazı tipi, yorumun içinde. */
