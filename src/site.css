@@ -7,8 +7,8 @@
 @font-face { font-family:'Figurine'; src:url('/fonts/noto-sans-symbols2-chess.woff2') format('woff2'); font-display:swap; size-adjust:110%; unicode-range:U+2654-265F; }
 /* Renk değişkenleri. Varsayılan (koyu) değerler sitenin özgün renkleridir; ana sayfa yalnızca bunları kullanır. Yazı sayfasının kök öğesi `.sk-light` sınıfını
    alınca (Post.tsx'teki tema düğmesi) açık değerler geçerli olur. Tahta ve taşlar iki temada da aynı kalır. */
-.sk { --bg:#0E0C0A; --fg:#F1E9DC; --fg-rgb:241 233 220; --mute:#A89A88; --line:#2E2620; --accent:#C8893E; --box:#17130F; --box2:#14110E; --hover-bg:#1A1512; }
-.sk.sk-light { --bg:#F7F1E5; --fg:#1D1812; --fg-rgb:29 24 18; --mute:#6A5D4E; --line:#DDD2BF; --accent:#94591A; --box:#EEE5D3; --box2:#F0E8D8; --hover-bg:#EBE1CE; color-scheme:light; }
+.sk { --bg:#0E0C0A; --fg:#F1E9DC; --fg-rgb:241 233 220; --mute:#A89A88; --line:#2E2620; --accent:#C8893E; --box:#17130F; --box2:#14110E; --hover-bg:#1A1512; --hl-text:#FFF7E6; --hl-1:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M1.5%206%20C20%203.5%2045%205%2070%203.2%20S96%204.2%2099%202.5%20L98%2019.5%20C80%2021%2055%2019%2030%2021.2%20S6%2020%200.5%2021.5%20C2%2016%200%2011%201.5%206Z%27%20fill=%27%23FACC15%27%20fill-opacity=%27.42%27/%3E%3C/svg%3E"); --hl-2:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M0.5%202.5%20C25%203.5%2050%203%2075%204.5%20S95%205%2099.5%206.5%20C98%2011%2099.5%2017%2098.5%2021.5%20C70%2019%2045%2021%2020%2019.5%20S4%2020%200%2018.5%20C1.5%2012%200%207%200.5%202.5Z%27%20fill=%27%23FACC15%27%20fill-opacity=%27.42%27/%3E%3C/svg%3E"); --hl-3:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M2%205.5%20C30%202%2055%204.5%2080%202.8%20S97%203.5%2099%204%20L99.5%2018%20C75%2020.5%2050%2018.5%2025%2020.5%20S5%2019%201%2018.5%20C2.5%2013%200.5%209.5%202%205.5Z%27%20fill=%27%23FACC15%27%20fill-opacity=%27.42%27/%3E%3C/svg%3E"); }
+.sk.sk-light { --bg:#F7F1E5; --fg:#1D1812; --fg-rgb:29 24 18; --mute:#6A5D4E; --line:#DDD2BF; --accent:#94591A; --box:#EEE5D3; --box2:#F0E8D8; --hover-bg:#EBE1CE; color-scheme:light; --hl-text:#1D1812; --hl-1:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M1.5%206%20C20%203.5%2045%205%2070%203.2%20S96%204.2%2099%202.5%20L98%2019.5%20C80%2021%2055%2019%2030%2021.2%20S6%2020%200.5%2021.5%20C2%2016%200%2011%201.5%206Z%27%20fill=%27%23FFD60A%27%20fill-opacity=%27.7%27/%3E%3C/svg%3E"); --hl-2:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M0.5%202.5%20C25%203.5%2050%203%2075%204.5%20S95%205%2099.5%206.5%20C98%2011%2099.5%2017%2098.5%2021.5%20C70%2019%2045%2021%2020%2019.5%20S4%2020%200%2018.5%20C1.5%2012%200%207%200.5%202.5Z%27%20fill=%27%23FFD60A%27%20fill-opacity=%27.7%27/%3E%3C/svg%3E"); --hl-3:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M2%205.5%20C30%202%2055%204.5%2080%202.8%20S97%203.5%2099%204%20L99.5%2018%20C75%2020.5%2050%2018.5%2025%2020.5%20S5%2019%201%2018.5%20C2.5%2013%200.5%209.5%202%205.5Z%27%20fill=%27%23FFD60A%27%20fill-opacity=%27.7%27/%3E%3C/svg%3E"); }
 .sk:not(.sk-light) { color-scheme:dark; }
 .sk { background:var(--bg); color:var(--fg); font-family:'Eval','EvalPM','Figurine','Newsreader',serif; font-weight:320; font-optical-sizing:auto; }
 .sk ::selection { background:var(--accent); color:var(--bg); }
@@ -20,8 +20,7 @@
 .art-prose strong, .art-prose b, .quote strong, .cp-game :is(.pgn-comment, .pgn-comment-inline, .pgn-variation, .video-comment, .comment-body) :is(strong, b) { font-weight:500; }
 .cp-game .pgn-mainline, .cp-game .pgn-comment, .cp-game .pgn-comment-inline, .cp-game .pgn-variation, .cp-game .video-comment, .cp-game .comment-body { font-family:'Eval','EvalPM','Figurine','Newsreader',serif; font-size:clamp(1.3125rem, 1.1rem + .6vw, 1.4375rem); line-height:1.7; font-optical-sizing:auto; font-weight:320; color:rgb(var(--fg-rgb) / .95); }
 .btn-mono { font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.08em; text-transform:uppercase; font-weight:600; }
-.btn-mono.ghost { font-weight:500; }
-.cp-game .pgn-mainline { font-weight:500; }
+.btn-mono.ghost, .cp-game .pgn-mainline { font-weight:500; }
 .mono-field { font-family:'JetBrains Mono',monospace; font-size:16px; letter-spacing:.01em; }
 .mono-field::placeholder { text-transform:uppercase; } /* yalnızca ipucu yazısı büyük harf; okurun yazdığı e-posta olduğu gibi kalır */
 .mono-note { font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.85; letter-spacing:.01em; text-transform:uppercase; }
@@ -84,8 +83,7 @@
     & .video-comment::before { content: ''; margin-top: auto; }
     & .video-comment::after { content: ''; margin-bottom: auto; }
     & .video-comment.cp-btn-only::after { margin-bottom: 0; }
-    & .video-comment { padding-bottom: 46px; box-sizing: border-box; }
-    & .video-comment { contain: size; align-self: stretch; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+    & .video-comment { padding-bottom: 46px; box-sizing: border-box; contain:size; align-self:stretch; min-height:0; overflow-y:auto; scrollbar-width:thin; }
     & .video-comment > .comment-play-btn .lucide-icon { width: 1.5rem; height: 1.5rem; }
     & .board-wrap .play { width: 2rem; height: 2rem; background: #000000b3; }
     & .video-comment, & .video-comment .comment-body { font-size: 1.1875rem; line-height: 1.5; }
@@ -117,11 +115,9 @@
     & .video-comment { position: static; }
     & .video-comment > .comment-line { position: absolute; top: 0; right: calc(100% + 1.5rem); width: 280px; bottom: 0; padding-bottom: 46px; box-sizing: border-box; overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; text-align: left; margin-top: 0; }
     & .video-comment > .comment-line .comment-text-block { margin-block: auto; flex: 0 0 auto; }
-    & .video-comment > .comment-line.cp-duplicate { display: none; }
-    & .video-comment.cp-in-variation > .comment-line { display: none; }
+    & .video-comment > .comment-line.cp-duplicate, & .video-comment.cp-in-variation > .comment-line, & .video-comment > .comment-line .comment-icon { display: none; }
     & .video-comment > .comment-line.cp-one-line { text-align: right; align-items: flex-end; }
     & .video-comment > .comment-line.cp-one-line .comment-text-block { text-align: right; }
-    & .video-comment > .comment-line .comment-icon { display: none; }
     & .video-comment > .comment-play-btn.cp-replay { left: calc(340px + 1.5rem); bottom: 46px; }
     & .video-comment.cp-split > .variation-block { position: absolute; top: var(--cp-btop, 0px); left: calc(-1.5rem - 280px); width: calc(560px + 340px + 3rem); margin: 0; pointer-events: none; }
     & .video-comment.cp-split > .variation-block .variation-content { column-count: 2; column-gap: calc(340px + 3rem); column-fill: balance; }
@@ -164,8 +160,7 @@
     & .video-comment::before { content: ''; margin-top: auto; }
     & .video-comment::after { content: ''; margin-bottom: auto; }
     & .video-comment.cp-btn-only::after { margin-bottom: 0; }
-    & .video-comment { padding-bottom: 46px; box-sizing: border-box; }
-    & .video-comment { contain: size; align-self: stretch; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+    & .video-comment { padding-bottom: 46px; box-sizing: border-box; contain:size; align-self:stretch; min-height:0; overflow-y:auto; scrollbar-width:thin; }
     & .video-comment > .comment-play-btn .lucide-icon { width: 1.5rem; height: 1.5rem; }
     & .board-wrap .play { width: 2rem; height: 2rem; background: #000000b3; }
     & .video-comment, & .video-comment .comment-body { font-size: 1.1875rem; line-height: 1.5; }
@@ -188,11 +183,9 @@
     & .video-comment { position: static; }
     & .video-comment > .comment-line { position: absolute; top: 0; left: 1.5rem; width: 280px; bottom: 0; padding-bottom: 46px; box-sizing: border-box; overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; text-align: left; margin-top: 0; }
     & .video-comment > .comment-line .comment-text-block { margin-block: auto; flex: 0 0 auto; }
-    & .video-comment > .comment-line.cp-duplicate { display: none; }
-    & .video-comment.cp-in-variation > .comment-line { display: none; }
+    & .video-comment > .comment-line.cp-duplicate, & .video-comment.cp-in-variation > .comment-line, & .video-comment > .comment-line .comment-icon { display: none; }
     & .video-comment > .comment-line.cp-one-line { text-align: right; align-items: flex-end; }
     & .video-comment > .comment-line.cp-one-line .comment-text-block { text-align: right; }
-    & .video-comment > .comment-line .comment-icon { display: none; }
     & .video-comment.cp-split > .variation-block { position: absolute; top: var(--cp-btop, 0px); left: 1.5rem; width: calc(560px + 340px + 3rem); margin: 0; pointer-events: none; }
     & .video-comment.cp-split > .variation-block .variation-content { column-count: 2; column-gap: calc(340px + 3rem); column-fill: balance; }
     & .video-comment.cp-split > .variation-block :is(.var-move, .variation-play-btn, .comment-play-btn, a, button) { pointer-events: auto; }
@@ -219,29 +212,22 @@
 .cp-game .comment-play-btn.cp-inline { position: static; display: inline-flex; vertical-align: middle; width: 2rem; height: 2rem; margin: -.5rem 0; }
 /* <pgn-player> süs ikonları: başlık simgesi, ipucu satırı simgesi, yorum balonu ve varyant oynat simgeleri. Kalanlar: ayarlar çubuğu (dişli, indir,
    çevir, hız), tahtanın ortasındaki ve yorum sonundaki oynat düğmeleri, çözüm (anahtar) düğmesi. */
-.cp-game .video-title-emoji,
-.cp-game .comment-icon,
-.cp-game .variation-icon,
-.cp-game .puzzle-hint-prompt .lucide-icon { display: none; }
+.cp-game .video-title-emoji, .cp-game .comment-icon, .cp-game .variation-icon, .cp-game .puzzle-hint-prompt .lucide-icon, .cp-game pgn-player .comment-diagram, .cp-game .video-comment .comment-line.cp-duplicate, .cp-game .pgn-headers, .cp-game .video-title:has(.video-title-text) { display: none; }
 /* <pgn-player> yorumlarındaki [D] diyagramı: tahta zaten üstte duruyor, tekrar göstermeye gerek yok */
-.cp-game pgn-player .comment-diagram { display: none; }
 /* <pgn-player> hamle listesinin altındaki kaydırma çubuğu: kırmızı yerine sitenin turuncusu */
 .cp-game .video-moves::-webkit-scrollbar-thumb { background: var(--accent); }
 /* Varyant içinde yalnızca varyant metnindeki yorumu tekrar eden yorum satırı gizlenir (bkz. variation-fix.ts) */
-.cp-game .video-comment .comment-line.cp-duplicate { display: none; }
 /* Bulmaca konumunda tahtanın çerçevesi mavi yerine sitenin turuncusu (var(--accent), tur numaralarındaki renk) */
 .cp-game .player-container.puzzle-active .board-wrap .board-b72b1 { box-shadow: 0 0 0 3px var(--accent); }
 /* Bulmaca kenarlığı (3 px, tahtanın dışına) gelince ayarlar çarkı ve açılan içeriği de o kadar yukarı kayar; kenarlığın üstüne binmez. */
 .cp-game .player-container.puzzle-active .board-toolbar { transform: translateY(calc(-100% - 3px)); }
 /* Oyun başlığı (oyuncular, etkinlik, tarih) gösterilmez: bilgi tur başlığında (GameSection) var */
-.cp-game .pgn-headers { display: none; }
-.cp-game .video-title:has(.video-title-text) { display: none; }
 
 /* Ana sayfa kartındaki statik diyagram (<fen>): boyutu FenDiagram.tsx verir; tahta kutunun sağına yaslıdır, altındaki bilgi satırı
    .fen-wrap içinde yer alır. Ham FEN metni gizli, tahta kutuyu doldurur. */
 .fen-wrap { width: 100%; display: flex; flex-direction: column; }
 .fen-diagram { position: relative; width: 100%; max-width: min(400px, var(--fen-cap, 400px)); aspect-ratio: 1; }
-.fen-diagram:not(:has(.fen-shown)) { background: rgb(var(--fg-rgb) / .03); }
+.fen-diagram:not(:has(.fen-shown)), .art-fen:not(:has(.jc-board)) { background: rgb(var(--fg-rgb) / .03); }
 .fen-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; }
 .fen-stage { opacity: 0; transition: opacity .35s ease; }
 .fen-stage.fen-shown { opacity: 1; }
@@ -249,16 +235,13 @@
 @media (min-width: 768px) {
   .fen-wrap.fen-fill .fen-diagram { max-width: min(515px, var(--fen-cap, 515px)); }
 }
-.fen-diagram fen { display: none; }
+.fen-diagram fen, .art-fen fen { display: none; }
 /* ChessPublica .fen-container'ı --board-size ile sınırlar ve dikey boşluk verir; burada boyutu kutu belirler. */
 .fen-diagram .fen-container { max-width: none; margin: 0; width: 100%; }
 .fen-diagram .jc-board { width: 100%; }
 
 /* Alıntı içindeki statik diyagram (<fen>): ortalı, en çok 396 px (390 px ekranda 340 px); ham FEN metni gizli, tahta kutuyu doldurur. */
-.art-fen { width: min(396px, calc(100% - 2px)); margin: 1.75rem auto; aspect-ratio: 1; }
-.art-fen:not(:has(.jc-board)) { background: rgb(var(--fg-rgb) / .03); }
-.art-fen { position: relative; container-type: inline-size; }
-.art-fen fen { display: none; }
+.art-fen { width: min(396px, calc(100% - 2px)); margin: 1.75rem auto; aspect-ratio: 1; position:relative; container-type:inline-size; }
 /* Yorumdaki FEN satırı = analiz konumu: varyant diyagramları gibi biraz küçük ve soluk; rozet kareye göre yüzdeyle konumlanır. */
 .art-fen-analysis { width: min(340px, calc(100% - 2px)); filter: saturate(0.7) opacity(0.85); }
 .art-fen-badge { position: absolute; z-index: 30; width: 5.5%; height: 5.5%; font-size: 4cqw; box-shadow: 0 1px .8cqw #00000073; }
@@ -303,16 +286,13 @@
 .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem; margin-top: 4.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
 .chapter-nav-link { display: flex; flex-direction: column; gap: .45rem; max-width: 100%; color: var(--fg); text-decoration: none; }
 .chapter-nav-link.next { margin-left: auto; text-align: right; }
-.chapter-nav-link .f-mono { color: var(--accent); }
+.chapter-nav-link .f-mono, .chapter-nav-link:hover .chapter-nav-title { color: var(--accent); }
 .chapter-nav-title { font-family: 'Fraunces', serif; font-size: 1.5rem; line-height: 1.2; }
-.chapter-nav-link:hover .chapter-nav-title { color: var(--accent); }
 
 /* Oyun henüz kurulmadıysa ham PGN metni görünmesin; kutu o sırada boş bir yer tutucu olur (sayfa kaymasın) */
-.cp-game pgn,
-.cp-game pgn-player:not(:has(.player-wrapper)) { display: none; }
+.cp-game pgn, .cp-game pgn-player:not(:has(.player-wrapper)), .cp-game pgn-study:not(.cp-ready) { display: none; }
 /* <pgn-study> ham PGN metni de kurulana (ChessPublica .cp-ready ekleyene) kadar gizli: ChessPublica'nın kendi gizleme kuralı
    (pgn-study:not(.cp-ready)) paket CSS'i inene kadar yoktur, aradaki sürede aşağıdaki .cp-game pgn-study { display: flex } ham metni gösterirdi. */
-.cp-game pgn-study:not(.cp-ready) { display: none; }
 /* Oyun kurulana kadar kutu ortalı bir "Oyun yükleniyor..." yazısı gösterir (yer tutucuda ::before, kurulmuş
    kutuda .cp-loading); oyun gelince yazı kalkar, min-height de biter. (:has içinde :has kullanılamaz.) */
 .cp-game:not(:has(.player-wrapper, .pgn-container, .jc-board-wrapper)) {
@@ -370,17 +350,13 @@
 /* Çerçeve: oyunun başlığı (oyuncular, turnuva) ile panel aynı kutuda. GameSection, study oyununa bu sınıfı verir. */
 .study-frame { --study-pad: 1rem; max-width: 44rem; margin: 1rem auto; padding: 1rem var(--study-pad) .6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--box2); }
 .study-frame > div:first-child { margin-bottom: .75rem; padding-top: 0; }
-.cp-game pgn-study > .pgn-study-mobile-title,
-.cp-game pgn-study > .pgn-study-resizer,
-.cp-game pgn-study .pgn-study-move-picker { display: none; }
-.cp-game pgn-study .pgn-clickable-diagram { display: none; }
+.cp-game pgn-study > .pgn-study-mobile-title, .cp-game pgn-study > .pgn-study-resizer, .cp-game pgn-study .pgn-study-move-picker, .cp-game pgn-study .pgn-clickable-diagram { display: none; }
 .cp-game pgn-study > pgn-player {
   flex: 0 0 auto; overflow: hidden; container-type: inline-size; width: 100%; margin: 0; display: block;
   /* Yazıdaki diyagramla aynı boy: min(400px, sütunun %98,7'si). cqw oyuncunun genişliğidir; çerçevenin 2 × (yan dolgu + 1px) payı ve yazıdaki diyagramın tahta/sarmalayıcı farkı (+3 px) ile study tahtasının iç farkı (−3,7 px) eklenir. */
 }
 /* cqw, değişkenin tanımlandığı öğeye değil üst kapsayıcıya göre çözülür; bu yüzden değişken oyuncunun içindeki sarmalayıcıda tanımlanır. */
-.cp-game pgn-study pgn-player .player-wrapper { --board-size: min(400px, calc(98.7cqw + var(--study-pad) * 1.974)); }
-.cp-game pgn-study pgn-player .player-wrapper { min-height: 0; margin: 0 auto; }
+.cp-game pgn-study pgn-player .player-wrapper { --board-size: min(400px, calc(98.7cqw + var(--study-pad) * 1.974)); min-height:0; margin:0 auto; }
 .cp-game pgn-study > .pgn-container {
   display: block; width: 100%; flex: 1 1 0; min-height: 0; overflow-y: auto; margin: 0; padding: 0 .5rem 0 4px;
 }
@@ -391,14 +367,13 @@
 .cp-game pgn-study > pgn-player { order: 1; }
 .cp-game pgn-study > .pgn-container { order: 3; }
 .cp-game pgn-study .pgn-study-ribbon-btn { width: 2.4rem; height: 2.4rem; color: var(--fg); }
-.cp-game pgn-study .pgn-study-ribbon-btn:hover:not(:disabled) { background: rgb(var(--fg-rgb) / .1); }
+.cp-game pgn-study .pgn-study-ribbon-btn:hover:not(:disabled), .cp-game pgn-study .pgn-container .pgn-move:hover { background: rgb(var(--fg-rgb) / .1); }
 .cp-game pgn-study .pgn-study-ribbon-btn .lucide-icon { width: 1.3rem; height: 1.3rem; }
 .cp-game pgn-study .pgn-study-ribbon-btn[data-pgn-nav] svg { width: 1.7rem; height: 1.7rem; }
 .cp-game pgn-study .pgn-study-ribbon-toprow { justify-content: space-between; }
 /* Şeridin içindeki iki kutu (indir/çevir solda, geri/ileri sağda) */
 .cp-game pgn-study .pgn-study-settings-inline { display: contents; }
 /* Hamle listesi: koyu zemine uygun renkler (paket açık temalıdır). */
-.cp-game pgn-study .pgn-container .pgn-move:hover { background: rgb(var(--fg-rgb) / .1); }
 .cp-game pgn-study .pgn-container .pgn-move-active { background: var(--accent); color: var(--bg); box-shadow: 0 0 0 2px var(--accent); }
 /* Hamle kutusu (etkin/üzerine gelinen) satır içi kutunun arka planıdır ve yazı tipinin içerik alanını kaplar; Figurine simgesinin ascent'i büyük olduğundan metin kutuda yukarı yapışık,
    altı bol kalıyordu. Üst dolgu kutuyu yalnızca yukarı büyütür (metin ve satır yüksekliği yerinde kalır), alt kenar dokunulmaz: g, p, y kuyrukları kutudan taşmaz. */
@@ -424,11 +399,10 @@
 /* Geniş ekranda (≥ 56em) iki sütun: solda tahta ve düğme şeridi, sağda kayan hamle ve yorum listesi. Dar ekran tek sütun kalır. */
 @media (min-width: 56em) {
   /* Çerçeve yazı sütunundan taşar (62rem, ekrana sığdığı kadar) ve ortalanır; sağdaki liste yeterince geniş kalır. */
-  .study-frame { --study-pad: 1.25rem; width: min(62rem, calc(100vw - 3rem)); max-width: none; margin-left: 50%; transform: translateX(-50%); }
+  .study-frame { --study-pad: 1.25rem; width: min(62rem, calc(100vw - 3rem)); max-width: none; margin-left: 50%; transform: translateX(-50%); --study-board:clamp(280px, calc(100svh - 17rem), 400px); }
   /* Çerçeve ekran yüksekliğini aşmasın ve iki sütun aynı boyda bitsin: tahtanın kenarı (--study-board) ekran yüksekliğine göre 280–400 px arasında seçilir
      (17rem = çerçeve başlığı + dolgular + düğme şeridi + sabit üst çubuk ve kenar boşluğu); panel yüksekliği = tahta + düğme şeridi (56 px). Sağdaki liste bu yüksekliğin içinde kayar,
      böylece sol sütun (tahta + şerit) ile sağ sütun aynı hizada biter. (Eskiden sabit 32rem: kısa pencerede çerçeve ekrandan taşıyor, sol sütun 56 px kısa kalıyordu.) */
-  .study-frame { --study-board: clamp(280px, calc(100svh - 17rem), 400px); }
   .study-frame :is(pgn-study, .pgn-study-loading) { height: calc(var(--study-board) + 56px); min-height: 0; }
   .study-frame pgn-study { display: grid; grid-template-columns: minmax(0, var(--study-board)) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 1.5rem; }
   .study-frame pgn-study > pgn-player { grid-column: 1; grid-row: 1; }
@@ -444,14 +418,13 @@
 /* Palavan–Euwe: üstte Beyaz taraflı analiz oynatıcısı, altında Siyah taraflı bulmaca oynatıcısı (src/components/FlipGame.tsx). Bulmacanın altındaki yorumlar hamle bulundukça
    (ya da analizdeki bir hamle denenince) açılır. */
 /* Bulmacada hamle bulundu, yorumun Play düğmesi bekleniyor: "en iyi hamleyi bulun" ipucu satırı gösterilmez. */
-.cp-game .player-container.puzzle-awaiting-play .puzzle-hint-row { display: none; }
+.cp-game .player-container.puzzle-awaiting-play .puzzle-hint-row, .flip-stage .flip-back .video-moves { display: none; }
 /* Bulmaca beklerken bir varyant gezilirken (PuzzleMode.browsing) "en iyi hamleyi bulun" satırı ve ipucu düğmesi gizlenir; yer kaplamaya devam eder, tahtanın altı oynamaz. */
 .cp-game .player-container.puzzle-browsing .puzzle-hint-row { visibility: hidden; }
 .flip-stage { position: relative; }
 .flip-stage .flip-face { transform-origin: 50% 50%; }
 .flip-stage .flip-back { position: absolute; top: 0; left: 0; right: 0; visibility: hidden; pointer-events: none; }
 /* Bulmacada hamle listesi boş (hamleler çözülene kadar gizli, çözülünce yorum görünür) ama 38 px yer tutuyordu: ipucu satırı ile yorum arasında büyük boşluk kalıyordu. */
-.flip-stage .flip-back .video-moves { display: none; }
 .flip-stage .flip-back.is-active { position: relative; visibility: visible; pointer-events: auto; }
 .puzzle-notes { margin-top: .5rem; }
 .puzzle-notes p { margin: 0 0 1.1rem; font-size: clamp(1.3125rem, 1.1rem + .6vw, 1.4375rem); line-height: 1.7; color: rgb(var(--fg-rgb) / .95); animation: pn-in .55s cubic-bezier(.2,.7,.2,1) both; }
@@ -484,8 +457,6 @@ html.post-page::-webkit-scrollbar-thumb:hover { background: var(--sb-thumb-hover
    `**kalın**` ise kalın kalır. Yazıda `mark`, oyun yorumlarında `ins` olarak çizilir (ArticleBody.tsx commentMarkup; ChessPublica'nın yorum süzgeci <mark>'a da izin verir
    ama oradaki <mark> uyarı işaretidir, bu yüzden <ins> kullanılır). Her satır parçası kendi izini alır (box-decoration-break: clone); üç farklı iz biçimi (SVG, eğimli ve
    düzensiz uçlu) art arda gelen vurgulara dağıtılır. */
-.sk { --hl-text:#FFF7E6; --hl-1:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M1.5%206%20C20%203.5%2045%205%2070%203.2%20S96%204.2%2099%202.5%20L98%2019.5%20C80%2021%2055%2019%2030%2021.2%20S6%2020%200.5%2021.5%20C2%2016%200%2011%201.5%206Z%27%20fill=%27%23FACC15%27%20fill-opacity=%27.42%27/%3E%3C/svg%3E"); --hl-2:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M0.5%202.5%20C25%203.5%2050%203%2075%204.5%20S95%205%2099.5%206.5%20C98%2011%2099.5%2017%2098.5%2021.5%20C70%2019%2045%2021%2020%2019.5%20S4%2020%200%2018.5%20C1.5%2012%200%207%200.5%202.5Z%27%20fill=%27%23FACC15%27%20fill-opacity=%27.42%27/%3E%3C/svg%3E"); --hl-3:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M2%205.5%20C30%202%2055%204.5%2080%202.8%20S97%203.5%2099%204%20L99.5%2018%20C75%2020.5%2050%2018.5%2025%2020.5%20S5%2019%201%2018.5%20C2.5%2013%200.5%209.5%202%205.5Z%27%20fill=%27%23FACC15%27%20fill-opacity=%27.42%27/%3E%3C/svg%3E"); }
-.sk.sk-light { --hl-text:#1D1812; --hl-1:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M1.5%206%20C20%203.5%2045%205%2070%203.2%20S96%204.2%2099%202.5%20L98%2019.5%20C80%2021%2055%2019%2030%2021.2%20S6%2020%200.5%2021.5%20C2%2016%200%2011%201.5%206Z%27%20fill=%27%23FFD60A%27%20fill-opacity=%27.7%27/%3E%3C/svg%3E"); --hl-2:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M0.5%202.5%20C25%203.5%2050%203%2075%204.5%20S95%205%2099.5%206.5%20C98%2011%2099.5%2017%2098.5%2021.5%20C70%2019%2045%2021%2020%2019.5%20S4%2020%200%2018.5%20C1.5%2012%200%207%200.5%202.5Z%27%20fill=%27%23FFD60A%27%20fill-opacity=%27.7%27/%3E%3C/svg%3E"); --hl-3:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M2%205.5%20C30%202%2055%204.5%2080%202.8%20S97%203.5%2099%204%20L99.5%2018%20C75%2020.5%2050%2018.5%2025%2020.5%20S5%2019%201%2018.5%20C2.5%2013%200.5%209.5%202%205.5Z%27%20fill=%27%23FFD60A%27%20fill-opacity=%27.7%27/%3E%3C/svg%3E"); }
 :is(.art-prose, .quote > p, .puzzle-notes) mark, .puzzle-notes ins,
 .cp-game :is(.pgn-comment, .pgn-comment-inline, .pgn-variation, .video-comment, .comment-body) ins {
   font-weight: inherit; text-decoration: none; color: var(--hl-text); padding: 0 .18em; margin: 0 -.18em;
@@ -507,8 +478,7 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .cp-game .video-comment > .cp-var-lead { margin: 0 0 .25rem; }
 
 /* Varyant başı girişi + ilk hamle + o hamlenin yorumu tek cümle olarak akar (var-lead.ts, .cp-lead-inline). */
-.cp-game .variation-block.cp-lead-inline .variation-comment[data-for-mi="0"] { display: inline; }
-.cp-game .variation-block.cp-lead-inline .variation-comment[data-for-mi="0"] > span { display: inline; }
+.cp-game .variation-block.cp-lead-inline .variation-comment[data-for-mi="0"], .cp-game .variation-block.cp-lead-inline .variation-comment[data-for-mi="0"] > span { display: inline; }
 .cp-game .variation-block.cp-lead-inline .variation-comment[data-for-mi="0"]::after { content: " "; }
 
 /* Oyun yorumundaki alıntı (`> metin`, ArticleBody.tsx commentMarkup): yazıdaki alıntı kutusunun küçük hali; sol köşesinde tırnak işareti. */
@@ -517,9 +487,9 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .cp-game .variation-comment.cp-inline-c, .cp-game .variation-comment.cp-inline-c > span { display: inline; }
 .cp-game .variation-comment.cp-inline-c::after { content: " "; }
 /* Sağ sütundaki alıntı (var-lead.ts moveQuotes); varyantın içinde gezerken sol yorum gibi gizlenir. */
-.cp-game .video-comment > .cp-quote-right { flex: 0 0 auto; }
+.cp-game .video-comment > .cp-quote-right, .cp-game .video-comment > .cp-more-right { flex: 0 0 auto; }
 .cp-game .video-comment > .cp-quote-right > blockquote { margin: .5rem 0 .75rem 1rem; }
-.cp-game .video-comment.cp-in-variation > .cp-quote-right { display: none; }
+.cp-game .video-comment.cp-in-variation > .cp-quote-right, .cp-game pgn-study br:has(+ .cp-heading), .cp-game pgn-study br:has(+ br + .cp-heading), .cp-game .video-comment.cp-in-variation > .cp-more-right { display: none; }
 
 /* Palavan'ın bulmaca oynatıcısında (.flip-back) hamle listesi gizli: oynatıcı yalnızca tahta kadar yüksek, bu yüzden hamle listesi payı (46 px) sıfırlanır; tekrar düğmesi tahtanın alt kenarına oturur. */
 .quote-game .flip-back pgn-player .video-comment { padding-bottom: 0; }
@@ -528,12 +498,9 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
 /* İnceleme görünümünde (pgn-study) yorumdaki başlıklar (### …) dar sütuna uygun: küçük boy ve boşluk (yoksa başlıktan önce çok boşluk kalıyordu). */
 .cp-game pgn-study .cp-heading { margin: 1rem 0 .5rem; font-size: 2rem; }
-.cp-game pgn-study br:has(+ .cp-heading), .cp-game pgn-study br:has(+ br + .cp-heading) { display: none; }
 /* Sağ sütuna taşınan yorum paragrafları (var-lead.ts spreadComment): yorumun devamı, sağ sütunda. */
-.cp-game .video-comment > .cp-more-right { flex: 0 0 auto; }
 .cp-game .video-comment > .cp-more-right > p { margin: 0 0 .75rem; }
 .cp-game .video-comment > .cp-more-right > p:last-child { margin-bottom: .25rem; }
-.cp-game .video-comment.cp-in-variation > .cp-more-right { display: none; }
 
 /* Oyun sonu: son hamleden sonra gelen kısa yorum ("Beyaz terk etti.") ve sonuç (0-1) hamle satırıyla aynı satırda akar. */
 .cp-game .pgn-moves > .pgn-mainline:not(.pgn-result) + .pgn-comment:nth-last-child(2) { display: inline; margin: 0; }
@@ -605,7 +572,6 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .picker .mpb-figs figure { max-width: 100% !important; }
   .picker .mpb-figs .fig-row { flex-direction: column; align-items: stretch; }
   .picker .cp-game pgn-player:not(pgn-study pgn-player) { --board-size: max(380px, min(760px, 100cqw - 2rem, 100svh - 15rem)) !important; transform: none !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
-  .picker .cp-game pgn-player .player-container { margin-inline: auto; }
   .picker .cp-game pgn-player .player-container { margin-inline: auto; }
 }
 
@@ -760,7 +726,7 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .picker .mpb-nextcard { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; align-items: center; gap: .9rem; width: 100%; margin-top: 1.2rem; padding: .45rem .8rem .45rem .45rem; text-align: left; color: var(--fg); background: color-mix(in srgb, var(--fg) 4%, transparent); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: border-color .15s, background .15s; }
 .picker .mpb-nextcard:hover, .picker .mpb-nextcard:focus-visible { border-color: var(--accent); background: var(--hover-bg); outline: none; }
 .picker .mpb-nextcard-thumb { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; background: #1b1815; }
-.picker .mpb-nextcard-thumb img { filter: none; }
+.picker .mpb-nextcard-thumb img, .sec-link-thumb img { filter: none; }
 .picker .mpb-nextcard-text { display: flex; flex-direction: column; gap: .1rem; min-width: 0; font-size: .95rem; line-height: 1.25; color: rgb(var(--fg-rgb) / .85); }
 .picker .mpb-nextcard-text .f-mono { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
 .picker .mpb-nextcard-text b { font-size: 1.2rem; font-weight: 400; color: var(--fg); }
@@ -788,7 +754,6 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .sec-link { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; gap: .9rem; width: 100%; margin-top: 1.1rem; padding: .45rem .9rem .45rem .45rem; text-align: left; color: var(--fg); background: color-mix(in srgb, var(--fg) 4%, transparent); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: border-color .15s, background .15s; }
 .sec-link:hover, .sec-link:focus-visible { border-color: var(--accent); background: var(--hover-bg); outline: none; }
 .sec-link-thumb { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; background: #1b1815; }
-.sec-link-thumb img { filter: none; }
 .sec-link-text { display: flex; flex-direction: column; gap: .1rem; min-width: 0; font-size: .95rem; line-height: 1.25; color: rgb(var(--fg-rgb) / .85); }
 .sec-link-text .f-mono { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
 .sec-link-text b { font-size: 1.2rem; font-weight: 400; color: var(--fg); }
@@ -872,7 +837,7 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 }
 
 /* Zaman çizelgesi kaydırma animasyonu (ChampionTimeline: .tl-anim yalnızca JS çalışır ve hareket azaltılmamışsa eklenir) */
-.tl-anim::after { content: ''; position: absolute; left: 5px; top: 1.2rem; width: 2px; height: calc((100% - 1.2rem) * var(--tl-p, 0)); background: var(--accent); border-radius: 2px; pointer-events: none; }
+.tl-anim::after { content: ''; position: absolute; left: 5px; top: 1.2rem; width: 2px; height: calc((100% - 1.2rem) * var(--tl-p, 0)); background: var(--accent); border-radius: 2px; pointer-events: none; z-index:0; left:calc(var(--gut, 0rem) + 5px); }
 .tl-anim .tl-item, .tl-anim .tl-note { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .7s cubic-bezier(.2, .7, .2, 1), border-color .5s ease; }
 .tl-anim .tl-item.is-in, .tl-anim .tl-note.is-in { opacity: 1; transform: none; }
 .tl-anim .tl-dot { transition: background .35s ease, box-shadow .35s ease, transform .35s ease; }
@@ -889,9 +854,7 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .tl-anim .tl-note i { transform: rotate(45deg) scale(0); transition: transform .5s cubic-bezier(.3, 1.4, .5, 1) .2s; }
 .tl-anim .tl-note.is-in i { transform: rotate(45deg) scale(1); }
 @media print { .tl-anim .tl-item, .tl-anim .tl-note, .tl-anim .tl-era-years, .tl-anim .tl-era-name { opacity: 1 !important; transform: none !important; } .tl-anim::after { display: none; } }
-.tl-anim::after { z-index: 0; }
 .tl-anim .tl-dot, .tl-anim .tl-era::before, .tl-anim .tl-note i { z-index: 1; }
-.tl-anim::after { left: calc(var(--gut, 0rem) + 5px); }
 
 /* Zaman çizelgesi sayfayla birlikte kayar (kendi kaydırma kutusu yok): .tl-scroll yalnızca geniş ekranda yazı sütunundan taşan bir sarmalayıcı */
 .tl-scroll { position: relative; margin: 2rem 0 1rem; }
@@ -925,8 +888,7 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .hub .player-wrapper .video-comment .comment-play-btn.cp-inline .lucide-icon { width: 100% !important; height: 100% !important; color: inherit !important; }
 
 /* Maç seçici: üç sütun aynı hizada biter (oynatıcının altındaki makale boşlukları sıfırlanır; hamle listesi sütunun dibine oturur) */
-.picker .mpa-content .cp-game { margin-bottom: 0 !important; padding-bottom: 0 !important; }
-.picker .mpa-content section { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+.picker .mpa-content .cp-game, .picker .mpa-content section { margin-bottom: 0 !important; padding-bottom: 0 !important; }
 
 /* Maç seçici: son oyunda sağ alttaki "Sıradaki oyun" kartı yerine "Sıradaki bölüm" kartı */
 @media (min-width: 56em) { .picker .mpb-info > .sec-link { margin-top: auto; } }
@@ -974,11 +936,10 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 /* "Oyuna dön" düğmesi (analiz modunda oynat/duraklat yerine) */
 
 /* Oynatıcı ayarları (tahtayı çevir, PGN indir) yorum kartının yerinde */
-.sf-player-settings { display: flex; flex-wrap: wrap; gap: .5rem; }
+.sf-player-settings { display: flex; flex-wrap: wrap; gap: .5rem; display:flex; align-items:center; gap:.55rem; justify-content:flex-end; }
 .sf-intro-settings .sf-player-settings { padding: 0; }
 
 /* Oynatıcı ayarları: orijinal araç çubuğundaki gibi simge düğmeleri (hız, çevir, indir) */
-.sf-player-settings { display: flex; align-items: center; gap: .55rem; }
 .sf-ps-btn { position: relative; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0; color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 50%; cursor: pointer; transition: border-color .15s, color .15s; }
 .sf-ps-btn:hover { border-color: var(--accent); color: var(--accent); }
 .sf-ps-btn .lucide-icon { width: 1.1rem; height: 1.1rem; }
@@ -995,7 +956,6 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 }
 
 /* Oynatıcı ayarları (hız, çevir, indir) kartın sağına yaslı */
-.sf-player-settings { justify-content: flex-end; }
 
 /* Oynatıcı ayarları kartı: içeriği kadar dar, sağa yaslı */
 .sf-intro-card.sf-intro-settings { width: fit-content; max-width: 100%; align-self: flex-end; }
