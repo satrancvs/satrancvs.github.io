@@ -1,12 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=JetBrains+Mono:wght@400;500;600&display=swap');
-
-/* Satranç simgeleri (± ∓ ⩱ ⩲ ∞ □ + − = ve ♔–♟ figürinleri) Newsreader'da yok ya da çok küçük; yazıyla aynı boya gelsin diye Noto Sans Math / Symbols 2
-   alt kümeleri (SIL OFL, yalnızca bu karakterler) büyütülerek (size-adjust) kullanılır. Yığının başına konur ki Newsreader'ın kendi ± ve + işaretlerinin yerine geçsinler. */
 @font-face { font-family:'Eval'; src:url('/fonts/noto-sans-math-eval.woff2') format('woff2'); font-display:swap; size-adjust:100%; unicode-range:U+00B1,U+2213,U+221E,U+21C6,U+2191,U+2192,U+25A1,U+2A71,U+2A72; }
 @font-face { font-family:'EvalPM'; src:url('/fonts/noto-sans-math-eval.woff2') format('woff2'); font-display:swap; size-adjust:90%; unicode-range:U+002B,U+003D,U+2212; }
 @font-face { font-family:'Figurine'; src:url('/fonts/noto-sans-symbols2-chess.woff2') format('woff2'); font-display:swap; size-adjust:110%; unicode-range:U+2654-265F; }
-/* Renk değişkenleri. Varsayılan (koyu) değerler sitenin özgün renkleridir; ana sayfa yalnızca bunları kullanır. Yazı sayfasının kök öğesi `.sk-light` sınıfını
-   alınca (Post.tsx'teki tema düğmesi) açık değerler geçerli olur. Tahta ve taşlar iki temada da aynı kalır. */
 .sk { --bg:#0E0C0A; --fg:#F1E9DC; --fg-rgb:241 233 220; --mute:#A89A88; --line:#2E2620; --accent:#C8893E; --box:#17130F; --box2:#14110E; --hover-bg:#1A1512; --hl-text:#FFF7E6; --hl-1:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M1.5%206%20C20%203.5%2045%205%2070%203.2%20S96%204.2%2099%202.5%20L98%2019.5%20C80%2021%2055%2019%2030%2021.2%20S6%2020%200.5%2021.5%20C2%2016%200%2011%201.5%206Z%27%20fill=%27%23FACC15%27%20fill-opacity=%27.42%27/%3E%3C/svg%3E"); --hl-2:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M0.5%202.5%20C25%203.5%2050%203%2075%204.5%20S95%205%2099.5%206.5%20C98%2011%2099.5%2017%2098.5%2021.5%20C70%2019%2045%2021%2020%2019.5%20S4%2020%200%2018.5%20C1.5%2012%200%207%200.5%202.5Z%27%20fill=%27%23FACC15%27%20fill-opacity=%27.42%27/%3E%3C/svg%3E"); --hl-3:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M2%205.5%20C30%202%2055%204.5%2080%202.8%20S97%203.5%2099%204%20L99.5%2018%20C75%2020.5%2050%2018.5%2025%2020.5%20S5%2019%201%2018.5%20C2.5%2013%200.5%209.5%202%205.5Z%27%20fill=%27%23FACC15%27%20fill-opacity=%27.42%27/%3E%3C/svg%3E"); }
 .sk.sk-light { --bg:#F7F1E5; --fg:#1D1812; --fg-rgb:29 24 18; --mute:#6A5D4E; --line:#DDD2BF; --accent:#94591A; --box:#EEE5D3; --box2:#F0E8D8; --hover-bg:#EBE1CE; color-scheme:light; --hl-text:#1D1812; --hl-1:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M1.5%206%20C20%203.5%2045%205%2070%203.2%20S96%204.2%2099%202.5%20L98%2019.5%20C80%2021%2055%2019%2030%2021.2%20S6%2020%200.5%2021.5%20C2%2016%200%2011%201.5%206Z%27%20fill=%27%23FFD60A%27%20fill-opacity=%27.7%27/%3E%3C/svg%3E"); --hl-2:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M0.5%202.5%20C25%203.5%2050%203%2075%204.5%20S95%205%2099.5%206.5%20C98%2011%2099.5%2017%2098.5%2021.5%20C70%2019%2045%2021%2020%2019.5%20S4%2020%200%2018.5%20C1.5%2012%200%207%200.5%202.5Z%27%20fill=%27%23FFD60A%27%20fill-opacity=%27.7%27/%3E%3C/svg%3E"); --hl-3:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M2%205.5%20C30%202%2055%204.5%2080%202.8%20S97%203.5%2099%204%20L99.5%2018%20C75%2020.5%2050%2018.5%2025%2020.5%20S5%2019%201%2018.5%20C2.5%2013%200.5%209.5%202%205.5Z%27%20fill=%27%23FFD60A%27%20fill-opacity=%27.7%27/%3E%3C/svg%3E"); }
 .sk:not(.sk-light) { color-scheme:dark; }
@@ -14,7 +9,6 @@
 .sk ::selection { background:var(--accent); color:var(--bg); }
 .f-display { font-family:'Fraunces',serif; letter-spacing:-0.04em; line-height:.9; font-weight:300; font-variation-settings:'opsz' 72; }
 .art-prose, .quote > p { font-family:'Eval','EvalPM','Figurine','Newsreader',serif; font-size:clamp(1.3125rem, 1.1rem + .6vw, 1.4375rem); line-height:1.7; font-optical-sizing:auto; font-weight:320; color:rgb(var(--fg-rgb) / .95); }
-/* Oyun başlığındaki oyuncu adları (GameSection, alıntı kutusu): metinle aynı boyutta, kalın. */
 .game-names .elo { font-size:.82em; font-weight:500; white-space:nowrap; }
 .game-names { font-family:'Eval','EvalPM','Figurine','Newsreader',serif; font-size:clamp(1.3125rem, 1.1rem + .6vw, 1.4375rem); font-weight:600; line-height:1.7; color:rgb(var(--fg-rgb) / .95); }
 .art-prose strong, .art-prose b, .quote strong, .cp-game :is(.pgn-comment, .pgn-comment-inline, .pgn-variation, .video-comment, .comment-body) :is(strong, b) { font-weight:500; }
@@ -22,7 +16,7 @@
 .btn-mono { font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.08em; text-transform:uppercase; font-weight:600; }
 .btn-mono.ghost, .cp-game .pgn-mainline { font-weight:500; }
 .mono-field { font-family:'JetBrains Mono',monospace; font-size:16px; letter-spacing:.01em; }
-.mono-field::placeholder { text-transform:uppercase; } /* yalnızca ipucu yazısı büyük harf; okurun yazdığı e-posta olduğu gibi kalır */
+.mono-field::placeholder { text-transform:uppercase; }
 .mono-note { font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.85; letter-spacing:.01em; text-transform:uppercase; }
 .f-mono { font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.2em; text-transform:uppercase; }
 .reveal { transition: transform .9s cubic-bezier(.2,.7,.1,1), opacity .9s cubic-bezier(.2,.7,.1,1); }
@@ -32,45 +26,19 @@
 @keyframes kenburns { from{transform:scale(1.15)} to{transform:scale(1)} }
 .kb { animation: kenburns 2.4s cubic-bezier(.2,.7,.1,1) both; }
 @media (prefers-reduced-motion: reduce) { .rise,.kb{animation:none} .reveal.pre{opacity:1;transform:none} }
-
-/* Makaledeki satranç diyagramları: küçük boyutta, ortalanmış, üstte/altta 1rem boşlukla (telefonda sütuna sığar). */
 .cp-game .jc-board-wrapper { width: 100%; max-width: min(100%, 400px); margin: 1rem auto; }
 .cp-game .jc-board-wrapper [class*="board-b72b1"] { margin-left: auto; margin-right: auto; }
-/* ChessPublica kutusunun yatay iç boşluğu kaldırıldı: oyun metni yazı metniyle aynı hizada başlar. */
 .cp-game .pgn-container { padding-left: 0; padding-right: 0; container-type: inline-size; }
-/* Satır içi diyagramlar (eski siteden): ana hat diyagramı 400px (dar ekranda sütunun %98,7'si: 390 px ekranda tahta 340 px); varyant içindeki diyagram daha küçük ve soluk,
-   her iç içe düzeyde bir adım daha. Bu ChessPublica sürümünde diyagram `.jc-board-wrapper`'dır (chessboard.js, kurulurken kapsayıcının
-   genişliğine göre boyutlanır; max-width bu yüzden tahtayı gerçekten küçültür). cqw, yukarıdaki container-type'a bağlıdır. */
 .cp-game .pgn-container .jc-board-wrapper { --dw: min(400px, 98.7cqw); max-width: var(--dw); }
 .cp-game .pgn-container .pgn-variation > .jc-board-wrapper { --dw: calc(min(400px, 98.7cqw) - 3rem); filter: saturate(0.7) opacity(0.85); }
 .cp-game .pgn-container .pgn-variation .pgn-variation > .jc-board-wrapper { --dw: calc(min(400px, 98.7cqw) - 6rem); filter: saturate(0.4) opacity(0.7); }
-/* Hamle kalitesi rozeti (!, ?!, ??) sabit 22px'tir ve küçülmüş diyagramı bastırır; diyagramla birlikte ölçeklenir (400px'te 22px). */
 .cp-game .jc-board-wrapper .gm-badge { width: calc(var(--dw, 400px) * 0.055); height: calc(var(--dw, 400px) * 0.055); font-size: calc(var(--dw, 400px) * 0.04); box-shadow: 0 1px calc(var(--dw, 400px) * 0.01) #00000073; }
-/* Yalnızca düz <pgn> görünümü (study/player değil): varyant metninin solunda tek, kesintisiz ince dikey çizgi. Her varyant satırı (p) blok
-   olduğu için çizgi paragraf boyunca sürer; araya giren diyagram ayrı öğe olduğundan çizgiyi böler, yanından geçmez. İç içe varyant bir kademe
-   içeri girer ve italik olur. */
-/* Hamlenin altındaki yorum 1rem kenar boşluğu + 1rem iç boşlukla başlar, üstündeki yorum ise yalnızca 1rem kenar boşluğuyla biter: hamlenin üstü ve altı eşit olsun. */
 .cp-game .pgn-container:not(pgn-study .pgn-container, pgn-player .pgn-container) .pgn-comment { margin-bottom: 2rem; }
 .cp-game .pgn-container:not(pgn-study .pgn-container, pgn-player .pgn-container) .pgn-variation > p { display: block; padding-left: 0.8em; border-left: 1px solid color-mix(in srgb, var(--mute) 55%, transparent); }
 .cp-game .pgn-container:not(pgn-study .pgn-container, pgn-player .pgn-container) .pgn-variation .pgn-variation { padding-left: 1.2em; font-style: italic; }
-/* <pgn-player> sayfada ortalanır */
 .cp-game pgn-player:not(pgn-study pgn-player) { --board-size: min(400px, calc(100vw - 3rem)); display: block; width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }
-/* Alıntı kutusunun içinde (Palavan bulmacası) telefonda kutunun yan dolgusu (1.5rem + 1px kenar) da düşülür; yoksa tahta kutudan taşıp kırpılıyordu. */
 .quote-game pgn-player:not(pgn-study pgn-player) { --board-size: min(400px, calc(100vw - 6.25rem)); }
-/* Bulmaca oynatıcıları (Timman yazısı): geniş ekranda yazı sütununa sığan iki sütun. Solda tahta ve altında hamle listesi, sağda yorum ve varyantlar (alıntı kutusundakiler hariç). */
 @media (min-width: 56em) {
-  /* Kısa yorumlar tahtanın alt kenarına hizalanır; tahtadan uzun olanlar üstten başlayıp aşağı uzar (üstte boşluk kalmaz, taşma yukarı olmaz). */
-  /* Duraklatılmış konumda (yorumsuz [D] işareti) tahtanın ortasındaki büyük oynat düğmesi sağ sütuna, sola yaslı ve tahtanın alt kenarına hizalı taşınır; varyantlar düğmenin üstünde kalır. */
-  /* Yorumun sonunda zaten bir oynat düğmesi varsa tahtanın yanındaki büyük düğme gösterilmez (tek düğme). */
-  /* Yorum satırı olmayan konumda (tahtanın yanında kalan tek oynat düğmesi) büyük yuvarlak yerine yorumlardaki küçük düğmenin boyutu. */
-  /* Yorum satırı olmayan konumda oynat düğmesi doğrudan .video-comment'in çocuğudur ve paketin kuralıyla kutunun sağ alt köşesine (sütunun en sağına) düşer: sağ sütunda sola yaslı, alta hizalı küçük düğme. */
-  /* Sütundaki içerik (tek satırlık varyant, kısa paragraf, düğme) hangi öğeyle başlarsa başlasın tahtanın alt kenarına hizalanır. */
-  /* Sütunun içeriği diyagramın dikey ortasına hizalanır (::before/::after'ın otomatik boşlukları; kutu hamle listesinin alt kenarına kadar uzandığı için alta o listenin yüksekliği kadar dolgu konur; taşarsa boşluklar sıfırlanır) ve kutu player'dan uzamaz: tahta boyunu aşınca kendi içinde kayar. */
-  /* Tek başına duran oynat düğmesi (başka içerik yok) tahtanın alt kenarına hizalanır. */
-  /* Çark (ayarlar) düğmesi: ilk hamleden önce ve tahtanın üzerindeyken görünür; oynat'a basılıp ilk hamle yapılınca ve fare tahtadan ayrılınca gizlenir (yalnızca fare olan geniş ekran). */
-  /* Sütunlardaki (sol yorum, sağ yorum ve varyantlar) metin yazı gövdesinden biraz küçük, her yerde aynı boy (19 px) ve daha sık satır aralığı (1.5). */
-  /* Satır içindeki oynat düğmesi (cp-inline) 1.5 satır aralığına sığar: kaydırılan sütunda üstten/alttan kesilmez, kısa metinde kaydırma çubuğu çıkarmaz. */
-  /* Oyun bitince çıkan tekrar (replay) düğmesi yorumun yanında değil, her zaman tahtanın sağ yanında, tahtanın alt kenarına hizalı durur (iki sütunlu düzende kutunun sol-alt köşesi). */
   .cp-game pgn-player:has(.puzzle-hint-row):not(.quote-game pgn-player, pgn-study pgn-player) {
     & { --board-size: 340px; width: 100%; max-width: none; }
     & .player-wrapper { display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 1.5rem; align-items: start; width: 100% !important; max-width: none !important; min-height: 0 !important; }
@@ -99,17 +67,7 @@
   }
   .cp-game pgn-player:has(.puzzle-hint-row):not(.quote-game pgn-player, pgn-study pgn-player) .board-wrap .play .lucide-icon { width: 1.5rem; height: 1.5rem; }
 }
-/* Yeterince geniş ekranda (sağa taşan sütuna ekranda yer kalır) tahta yazı sütununun ortasında durur, yorum sütunu sağa, sütunun dışına taşar; genişlikler aynı, yalnızca konum kayar. */
 @media (min-width: 71.5em) {
-  /* Üç sütun: hamlenin kendi yorumu tahtanın soluna (üstü tahtanın üstüyle hizalı, aşağı doğru uzar, sola yaslı), varyantlar tahtanın sağına. Yorum satırı .video-comment'e (position: relative, sağ sütunda) göre
-     tahtanın soluna konur; sütunlar yazı sütunundan sola/sağa taşar. */
-  /* Sol yorum satırı .player-wrapper'a göre konumlanır (kutu position: static): sağ sütun kayarken satır kırpılmaz. */
-  /* Varyantın içindeyken yorum zaten varyant metninde görünüyorsa sol satır gizlenir (variation-fix.ts .cp-duplicate); yukarıdaki display: flex bu kuralı ezmesin. */
-  /* Varyantın içinde gezerken sol sütundaki ana hat yorumu görünmez; varyanttan çıkılıp o yorumun konumuna dönülünce (cp-in-variation kalkınca) yeniden görünür. */
-  /* Sol sütun: tek satırlık yorum sağa (tahtaya doğru) yaslanır; oynat düğmesi metinden ayrı kendi satırına düştüyse o da sağa yaslanır (var-lead.ts sınıfları). */
-  /* Tek bir uzun varyant (var-lead.ts split): blok tahtanın iki yanına uzanan iki sütunlu kutu; ortadaki sütun aralığı tahtanın yeridir (tıklamalar tahtaya geçer). */
-  /* Sağ sütuna çok içerik düşünce varyantların ilk kısmı solda (.cp-left-stack, var-lead.ts balance): ana yorum varsa üst yarıda alta, yığın alt yarıda üste yaslı; yorum yoksa yığın tüm sütunda ortalı. */
-  /* Varyantın başı solda (var-lead.ts cutBlock, yorumda `[>]`): .cp-vc-left tahtanın soluna, varyantın kalanı sağ sütuna düşer; sol yığın gibi sütunda dikeyde ortalanır. */
   .cp-game pgn-player:has(.puzzle-hint-row):not(.quote-game pgn-player, pgn-study pgn-player) {
     & { transform: translateX(calc((100% - 340px) / 2)); }
     & .video-comment { position: static; }
@@ -137,17 +95,8 @@
     & .video-comment:has(> .comment-line):has(> .cp-left-stack) > .cp-left-stack { top: var(--cp-seam, calc(50% - 23px)); padding-top: .5rem; }
   }
 }
-/* Palavan'ın alıntı kutusundaki oynatıcılar da geniş ekranda (≥ 73em) üç sütun: kutu yazı sütunundan taşar (70rem), sol yorum | tahta | sağ yorum ve varyantlar. Kuralların
-   açıklamaları yukarıdaki Timman bloklarında; fark: tahta yazı sütununda değil, tahtanın solundaki yorum payı (280px + 3rem) .player-wrapper'ın sol dolgusuyla ayrılır. */
 @media (min-width: 73em) {
   .quote.quote-game { width: min(70rem, calc(100vw - 3rem)); max-width: none; margin-left: 50%; transform: translateX(-50%); }
-  /* Yorum satırı olmayan konumda oynat düğmesi doğrudan .video-comment'in çocuğudur ve paketin kuralıyla kutunun sağ alt köşesine (sütunun en sağına) düşer: sağ sütunda sola yaslı, alta hizalı küçük düğme. */
-  /* Sütundaki içerik (tek satırlık varyant, kısa paragraf, düğme) hangi öğeyle başlarsa başlasın tahtanın alt kenarına hizalanır. */
-  /* Sütunun içeriği diyagramın dikey ortasına hizalanır (::before/::after'ın otomatik boşlukları; kutu hamle listesinin alt kenarına kadar uzandığı için alta o listenin yüksekliği kadar dolgu konur; taşarsa boşluklar sıfırlanır) ve kutu player'dan uzamaz: tahta boyunu aşınca kendi içinde kayar. */
-  /* Tek başına duran oynat düğmesi (başka içerik yok) tahtanın alt kenarına hizalanır. */
-  /* Çark (ayarlar) düğmesi: ilk hamleden önce ve tahtanın üzerindeyken görünür; oynat'a basılıp ilk hamle yapılınca ve fare tahtadan ayrılınca gizlenir (yalnızca fare olan geniş ekran). */
-  /* Sütunlardaki (sol yorum, sağ yorum ve varyantlar) metin yazı gövdesinden biraz küçük, her yerde aynı boy (19 px) ve daha sık satır aralığı (1.5). */
-  /* Satır içindeki oynat düğmesi (cp-inline) 1.5 satır aralığına sığar: kaydırılan sütunda üstten/alttan kesilmez, kısa metinde kaydırma çubuğu çıkarmaz. */
   .quote-game pgn-player:not(pgn-study pgn-player) {
     & { --board-size: 340px; width: 100%; max-width: none; }
     & .player-wrapper { padding-left: calc(280px + 3rem); display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 1.5rem; align-items: start; width: 100% !important; max-width: none !important; min-height: 0 !important; }
@@ -174,10 +123,6 @@
       & .player-wrapper:not(:has(.video-moves :is(.white-half, .black-half).active)) .board-toolbar, & .player-container:hover .board-toolbar, & .board-toolbar:focus-within { opacity: 1; pointer-events: auto; }
     }
   }
-  /* Sol yorum satırı .player-wrapper'a göre konumlanır (kutu position: static): sağ sütun kayarken satır kırpılmaz. */
-  /* Tek bir uzun varyant (var-lead.ts split): blok tahtanın iki yanına uzanan iki sütunlu kutu; ortadaki sütun aralığı tahtanın yeridir (tıklamalar tahtaya geçer). */
-  /* Sağ sütuna çok içerik düşünce varyantların ilk kısmı solda (.cp-left-stack, var-lead.ts balance): ana yorum varsa üst yarıda alta, yığın alt yarıda üste yaslı; yorum yoksa yığın tüm sütunda ortalı. */
-  /* Varyantın başı solda (var-lead.ts cutBlock, yorumda `[>]`): .cp-vc-left tahtanın soluna, varyantın kalanı sağ sütuna düşer; sol yığın gibi sütunda dikeyde ortalanır. */
   .quote-game pgn-player:not(pgn-study pgn-player) {
     & .board-wrap .play .lucide-icon { width: 1.5rem; height: 1.5rem; }
     & .video-comment { position: static; }
@@ -204,56 +149,33 @@
     & .video-comment:has(> .comment-line):has(> .cp-left-stack) > .cp-left-stack { top: var(--cp-seam, calc(50% - 23px)); padding-top: .5rem; }
   }
 }
-/* <pgn-player> yorumu yazı gövdesiyle aynı satır aralığında (paket 1.5 verir; gövde ve <pgn> metni 1.8) */
 .cp-game .video-comment { line-height: 1.8; }
-/* Varyantlı yorumlarda sağ alta oturan oynat düğmesi metnin son satırını kapatmasın */
 .cp-game .video-comment:has(> .comment-play-btn) { padding-bottom: 3rem; }
-/* Yorumun son satırına taşınan oynat düğmesi: satır içi, metinle aynı hizada */
 .cp-game .comment-play-btn.cp-inline { position: static; display: inline-flex; vertical-align: middle; width: 2rem; height: 2rem; margin: -.5rem 0; }
-/* <pgn-player> süs ikonları: başlık simgesi, ipucu satırı simgesi, yorum balonu ve varyant oynat simgeleri. Kalanlar: ayarlar çubuğu (dişli, indir,
-   çevir, hız), tahtanın ortasındaki ve yorum sonundaki oynat düğmeleri, çözüm (anahtar) düğmesi. */
 .cp-game .video-title-emoji, .cp-game .comment-icon, .cp-game .variation-icon, .cp-game .puzzle-hint-prompt .lucide-icon, .cp-game pgn-player .comment-diagram, .cp-game .video-comment .comment-line.cp-duplicate, .cp-game .pgn-headers, .cp-game .video-title:has(.video-title-text) { display: none; }
-/* <pgn-player> yorumlarındaki [D] diyagramı: tahta zaten üstte duruyor, tekrar göstermeye gerek yok */
-/* <pgn-player> hamle listesinin altındaki kaydırma çubuğu: kırmızı yerine sitenin turuncusu */
 .cp-game .video-moves::-webkit-scrollbar-thumb { background: var(--accent); }
-/* Varyant içinde yalnızca varyant metnindeki yorumu tekrar eden yorum satırı gizlenir (bkz. variation-fix.ts) */
-/* Bulmaca konumunda tahtanın çerçevesi mavi yerine sitenin turuncusu (var(--accent), tur numaralarındaki renk) */
 .cp-game .player-container.puzzle-active .board-wrap .board-b72b1 { box-shadow: 0 0 0 3px var(--accent); }
-/* Bulmaca kenarlığı (3 px, tahtanın dışına) gelince ayarlar çarkı ve açılan içeriği de o kadar yukarı kayar; kenarlığın üstüne binmez. */
 .cp-game .player-container.puzzle-active .board-toolbar { transform: translateY(calc(-100% - 3px)); }
-/* Oyun başlığı (oyuncular, etkinlik, tarih) gösterilmez: bilgi tur başlığında (GameSection) var */
-
-/* Ana sayfa kartındaki statik diyagram (<fen>): boyutu FenDiagram.tsx verir; tahta kutunun sağına yaslıdır, altındaki bilgi satırı
-   .fen-wrap içinde yer alır. Ham FEN metni gizli, tahta kutuyu doldurur. */
 .fen-wrap { width: 100%; display: flex; flex-direction: column; }
 .fen-diagram { position: relative; width: 100%; max-width: min(400px, var(--fen-cap, 400px)); aspect-ratio: 1; }
 .fen-diagram:not(:has(.fen-shown)), .art-fen:not(:has(.jc-board)) { background: rgb(var(--fg-rgb) / .03); }
 .fen-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; }
 .fen-stage { opacity: 0; transition: opacity .35s ease; }
 .fen-stage.fen-shown { opacity: 1; }
-/* md ve üstünde (FenDiagram `fill`): tahta kutunun genişliğine kadar (en çok 515 px) büyür; kart yüksekliği tahtaya göre belirlenir. */
 @media (min-width: 768px) {
   .fen-wrap.fen-fill .fen-diagram { max-width: min(515px, var(--fen-cap, 515px)); }
 }
 .fen-diagram fen, .art-fen fen { display: none; }
-/* ChessPublica .fen-container'ı --board-size ile sınırlar ve dikey boşluk verir; burada boyutu kutu belirler. */
 .fen-diagram .fen-container { max-width: none; margin: 0; width: 100%; }
 .fen-diagram .jc-board { width: 100%; }
-
-/* Alıntı içindeki statik diyagram (<fen>): ortalı, en çok 396 px (390 px ekranda 340 px); ham FEN metni gizli, tahta kutuyu doldurur. */
 .art-fen { width: min(396px, calc(100% - 2px)); margin: 1.75rem auto; aspect-ratio: 1; position:relative; container-type:inline-size; }
-/* Yorumdaki FEN satırı = analiz konumu: varyant diyagramları gibi biraz küçük ve soluk; rozet kareye göre yüzdeyle konumlanır. */
 .art-fen-analysis { width: min(340px, calc(100% - 2px)); filter: saturate(0.7) opacity(0.85); }
 .art-fen-badge { position: absolute; z-index: 30; width: 5.5%; height: 5.5%; font-size: 4cqw; box-shadow: 0 1px .8cqw #00000073; }
 .art-fen .fen-container { max-width: none; margin: 0; width: 100%; }
 .art-fen .jc-board { width: 100%; }
-/* Üst yarı kesiti: tahta yarım yüksekliğe kırpılır, alt kenara tahta çerçevesi çizilir. */
 .art-fen-top { aspect-ratio: 2 / 1; overflow: hidden; border-bottom: 2px solid #404040; }
-/* Kırpılmış diyagramdaki oklar (At ve fil: filin gittiği kareler, atın tehdit ettikleri) çok parlaktı: boyut aynı, renk soluk. */
 .art-fen-top .board-overlay { opacity: .5; filter: saturate(.7); }
 .art-fen-top:not(:has(.jc-board)) { aspect-ratio: 2 / 1; }
-/* Diğer kesitler (Satranca ilk adım): alt yarı ve çeyrekler. Tahta (kutunun ilk çocuğu) kutudan büyük çizilir (çeyrekte 200 %) ve istenen köşeye hizalanıp taşan kısım kesilir;
-   kesilen kenarlara tahta çerçevesi çizilir. ChessPublica tahtayı çizerken kutunun genişliğinden boyutlandırdığı için kutu tam tahta genişliğindedir. */
 .art-fen-bottom-half { aspect-ratio: 2 / 1; overflow: hidden; border-top: 2px solid #404040; }
 .art-fen-bottom-half:not(:has(.jc-board)) { aspect-ratio: 2 / 1; }
 .art-fen-bottom-half > div:first-child { position: absolute; left: 0; right: 0; bottom: 0; }
@@ -267,14 +189,11 @@
 .art-fen-top-right-quarter { border-left: 2px solid #404040; border-bottom: 2px solid #404040; }
 .art-fen-bottom-left-quarter { border-right: 2px solid #404040; border-top: 2px solid #404040; }
 .art-fen-bottom-right-quarter { border-left: 2px solid #404040; border-top: 2px solid #404040; }
-/* Yan yana diyagramlar: dar ekranda sarmadan küçülürler. Altyazı (italik tek satır) diyagramın ya da sırasının hemen altında, ortalı. */
 .art-fen-row { display: flex; justify-content: center; gap: 1rem; margin: 1.75rem 0; }
 .art-fen-row > .art-fen { margin: 0; flex: 0 1 340px; width: auto; min-width: 0; }
 .art-fen-row > .art-fen-crop:is(.art-fen-top-left-quarter, .art-fen-top-right-quarter, .art-fen-bottom-left-quarter, .art-fen-bottom-right-quarter) { flex-basis: 198px; }
 .art-fen-caption { margin: -.9rem auto 2rem; max-width: 34rem; text-align: center; font-size: 1.0625rem; line-height: 1.5; font-style: italic; color: var(--mute); }
 .art-fen-row + .art-fen-caption { margin-top: -1.1rem; }
-
-/* Alıştırma kutusu (`> **ÇALIŞMA 3.1** …`), tablolar, ayraç ve bölüm sonu gezintisi (Satranca ilk adım). */
 .exercise { margin: 2rem 0; padding: 1.1rem 1.5rem; background: var(--box); border-left: 3px solid var(--accent); }
 .exercise p { margin: 0; }
 .exercise strong { color: var(--accent); letter-spacing: .04em; }
@@ -288,13 +207,7 @@
 .chapter-nav-link.next { margin-left: auto; text-align: right; }
 .chapter-nav-link .f-mono, .chapter-nav-link:hover .chapter-nav-title { color: var(--accent); }
 .chapter-nav-title { font-family: 'Fraunces', serif; font-size: 1.5rem; line-height: 1.2; }
-
-/* Oyun henüz kurulmadıysa ham PGN metni görünmesin; kutu o sırada boş bir yer tutucu olur (sayfa kaymasın) */
 .cp-game pgn, .cp-game pgn-player:not(:has(.player-wrapper)), .cp-game pgn-study:not(.cp-ready) { display: none; }
-/* <pgn-study> ham PGN metni de kurulana (ChessPublica .cp-ready ekleyene) kadar gizli: ChessPublica'nın kendi gizleme kuralı
-   (pgn-study:not(.cp-ready)) paket CSS'i inene kadar yoktur, aradaki sürede aşağıdaki .cp-game pgn-study { display: flex } ham metni gösterirdi. */
-/* Oyun kurulana kadar kutu ortalı bir "Oyun yükleniyor..." yazısı gösterir (yer tutucuda ::before, kurulmuş
-   kutuda .cp-loading); oyun gelince yazı kalkar, min-height de biter. (:has içinde :has kullanılamaz.) */
 .cp-game:not(:has(.player-wrapper, .pgn-container, .jc-board-wrapper)) {
   min-height: 36rem; background: rgb(var(--fg-rgb) / .03);
   display: flex; align-items: center; justify-content: center;
@@ -303,19 +216,12 @@
 .cp-game.cp-placeholder::before,
 .cp-loading { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
 .cp-game:has(.player-wrapper, .pgn-container, .jc-board-wrapper) .cp-loading { display: none; }
-
-/* Çapraz tablo: sabit genişlikli, okunaklı bir mono font (JetBrains Mono) ve hafif bir çerçeve. */
 .crosstable { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 13.5px; line-height: 1.75;
   letter-spacing: 0; text-transform: none; font-variant-ligatures: none; color: rgb(var(--fg-rgb) / .88);
   background: var(--box2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 1.25rem 1.5rem; tab-size: 2;
   width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }
-
-/* Fotoğraf künyeleri: sitenin mono fontu, okunur boyutta (f-mono'dan farkı: büyük harf ve geniş harf aralığı yok). */
 .credit { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; line-height: 1.9; letter-spacing: .08em; text-transform: uppercase; }
 .keep-case { text-transform: none; letter-spacing: 0; white-space: nowrap; }
-
-/* Alıntı (blockquote): koyu kutu; sol üst köşede, kutunun üst kenarına oturan sayfa renginde yuvarlak (kenarlıksız): kutunun o kısmını
-   oyar, içinde büyük altın tırnak işareti durur. Metin gövdeyle aynı yazı tipi, sola yaslı, italiksiz. Kaynak satırı (— ...) mono. */
 .quote { position: relative; margin: 4.5rem 0 3rem; padding: 3.25rem 3rem 2.5rem; background: var(--box); border: 1px solid var(--line); }
 .quote::before { content: '\201C'; position: absolute; top: -32px; left: -32px; width: 64px; height: 64px; box-sizing: border-box; padding-top: 26px; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-weight: 600; font-size: 56px; line-height: 1; color: var(--accent); pointer-events: none; }
 .quote > p + p { margin-top: 1.25rem; }
@@ -326,12 +232,9 @@
 @media (max-width: 639px) {
   .quote { margin: 4rem 0 2.5rem; padding: 3rem 1.5rem 2rem; }
   .quote::before { top: -28px; left: -16px; width: 56px; height: 56px; padding-top: 22px; font-size: 48px; }
-  /* Alıntı kutusundaki <fen> kutunun yan dolgusuna taşar: 390 px ekranda tahta 340 px (kutunun iç genişliği). */
   .quote .art-fen { width: calc(100% + 3rem); margin-left: -1.5rem; margin-right: -1.5rem; }
 }
 .cp-game mark { background: none; color: #B42318; font-weight: 600; }
-
-/* Yazı sonundaki "Devamı gelecek" bloğu: yazıdan ayrı, ortalı, iki yanında ince çizgi; bülten bağlantısı ince çerçeveli hap. */
 .to-be-continued { margin: 5rem 0 0; text-align: center; }
 .tbc-label { display: flex; align-items: center; gap: 1.25rem; color: var(--accent); margin: 0; }
 .tbc-label::before, .tbc-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
@@ -339,28 +242,21 @@
 .tbc-link { font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; font-weight: 500; display: inline-flex; align-items: center; gap: .5rem; margin-left: .35rem; padding: .35rem 1.1rem; border: 1px solid var(--accent); border-radius: 999px; color: var(--fg); text-decoration: none; transition: background .2s, color .2s; }
 .tbc-link::after { content: '\2192'; }
 .tbc-link:hover { background: var(--accent); color: var(--bg); }
-
-/* <pgn-study> ([View "study"]): her genişlikte tek sütun. Üstte tahta, altında geri/ileri düğmeleri, altında kayan hamle ve yorum listesi.
-   ChessPublica'nın iki sütunlu 90vw paneli yerine yazı sütunu kadar geniş sabit yükseklikli bir kutudur. Eski sitedeki study.css'in mobil düzeni. */
 .cp-game pgn-study {
   --frame-pad: 1rem; font-size: 100%; display: flex; flex-direction: column; width: 100%; margin: 0 auto;
   height: calc(min(90vh, 52rem) - 6rem); min-height: 32rem; padding: 0; box-sizing: border-box; overflow: hidden; color: var(--fg);
   border: 0; border-radius: 0; background: transparent; box-shadow: none;
 }
-/* Çerçeve: oyunun başlığı (oyuncular, turnuva) ile panel aynı kutuda. GameSection, study oyununa bu sınıfı verir. */
 .study-frame { --study-pad: 1rem; max-width: 44rem; margin: 1rem auto; padding: 1rem var(--study-pad) .6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--box2); }
 .study-frame > div:first-child { margin-bottom: .75rem; padding-top: 0; }
 .cp-game pgn-study > .pgn-study-mobile-title, .cp-game pgn-study > .pgn-study-resizer, .cp-game pgn-study .pgn-study-move-picker, .cp-game pgn-study .pgn-clickable-diagram { display: none; }
 .cp-game pgn-study > pgn-player {
   flex: 0 0 auto; overflow: hidden; container-type: inline-size; width: 100%; margin: 0; display: block;
-  /* Yazıdaki diyagramla aynı boy: min(400px, sütunun %98,7'si). cqw oyuncunun genişliğidir; çerçevenin 2 × (yan dolgu + 1px) payı ve yazıdaki diyagramın tahta/sarmalayıcı farkı (+3 px) ile study tahtasının iç farkı (−3,7 px) eklenir. */
 }
-/* cqw, değişkenin tanımlandığı öğeye değil üst kapsayıcıya göre çözülür; bu yüzden değişken oyuncunun içindeki sarmalayıcıda tanımlanır. */
 .cp-game pgn-study pgn-player .player-wrapper { --board-size: min(400px, calc(98.7cqw + var(--study-pad) * 1.974)); min-height:0; margin:0 auto; }
 .cp-game pgn-study > .pgn-container {
   display: block; width: 100%; flex: 1 1 0; min-height: 0; overflow-y: auto; margin: 0; padding: 0 .5rem 0 4px;
 }
-/* Şerit: tahtanın altında, üst çizgiyle ayrılmış; üstteki çerçeveye taşan negatif kenar boşlukları kalkar. */
 .cp-game pgn-study.cp-ready > .pgn-study-ribbon {
   order: 2; margin: .5rem 0 .6rem; padding: .35rem 0; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: transparent;
 }
@@ -371,38 +267,24 @@
 .cp-game pgn-study .pgn-study-ribbon-btn .lucide-icon { width: 1.3rem; height: 1.3rem; }
 .cp-game pgn-study .pgn-study-ribbon-btn[data-pgn-nav] svg { width: 1.7rem; height: 1.7rem; }
 .cp-game pgn-study .pgn-study-ribbon-toprow { justify-content: space-between; }
-/* Şeridin içindeki iki kutu (indir/çevir solda, geri/ileri sağda) */
 .cp-game pgn-study .pgn-study-settings-inline { display: contents; }
-/* Hamle listesi: koyu zemine uygun renkler (paket açık temalıdır). */
 .cp-game pgn-study .pgn-container .pgn-move-active { background: var(--accent); color: var(--bg); box-shadow: 0 0 0 2px var(--accent); }
-/* Hamle kutusu (etkin/üzerine gelinen) satır içi kutunun arka planıdır ve yazı tipinin içerik alanını kaplar; Figurine simgesinin ascent'i büyük olduğundan metin kutuda yukarı yapışık,
-   altı bol kalıyordu. Üst dolgu kutuyu yalnızca yukarı büyütür (metin ve satır yüksekliği yerinde kalır), alt kenar dokunulmaz: g, p, y kuyrukları kutudan taşmaz. */
 .cp-game pgn-study .pgn-container .pgn-move { padding-top: .3em; }
 .cp-game pgn-study .pgn-container .pgn-comment.pgn-comment-active,
 .cp-game pgn-study .pgn-container .pgn-comment-inline.pgn-comment-active { background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent); font-weight: 400; }
 .cp-game pgn-study .pgn-container { color: var(--fg); line-height: 1.8; }
 .cp-game pgn-study .pgn-container::-webkit-scrollbar { width: 6px; }
 .cp-game pgn-study .pgn-container::-webkit-scrollbar-thumb { background: var(--accent); }
-/* Yükleme yer tutucusu da aynı kutuda. */
 .cp-game .pgn-study-loading { width: 100%; height: calc(min(90vh, 52rem) - 6rem); min-height: 32rem; margin: 0 auto; padding: 0; display: flex; flex-direction: column; box-sizing: border-box; }
 .cp-game .pgn-study-loading-board { width: 100%; max-width: 400px; margin: 0 auto; }
 .cp-game .pgn-study-loading-side { color: var(--mute); }
-/* Dar ekranda panelin yan dolgusu yok: tahta yazıdaki diyagramla aynı boyda (sütunun %94'ü) sığsın; liste ve şerit kendi dolgusunu taşır. */
 @media (max-width: 640px) {
   .study-frame { --study-pad: 0px; }
   .cp-game pgn-study > .pgn-container { padding: 0 .9rem 0 .9rem; }
   .cp-game pgn-study.cp-ready > .pgn-study-ribbon { margin-left: .9rem; margin-right: .9rem; }
 }
-
-/* Kutudaki çalışma görünümü: sabit panel yüksekliği yerine tahta + şerit + en az bir paragraf gösteren kayan liste. */
-
-/* Geniş ekranda (≥ 56em) iki sütun: solda tahta ve düğme şeridi, sağda kayan hamle ve yorum listesi. Dar ekran tek sütun kalır. */
 @media (min-width: 56em) {
-  /* Çerçeve yazı sütunundan taşar (62rem, ekrana sığdığı kadar) ve ortalanır; sağdaki liste yeterince geniş kalır. */
   .study-frame { --study-pad: 1.25rem; width: min(62rem, calc(100vw - 3rem)); max-width: none; margin-left: 50%; transform: translateX(-50%); --study-board:clamp(280px, calc(100svh - 17rem), 400px); }
-  /* Çerçeve ekran yüksekliğini aşmasın ve iki sütun aynı boyda bitsin: tahtanın kenarı (--study-board) ekran yüksekliğine göre 280–400 px arasında seçilir
-     (17rem = çerçeve başlığı + dolgular + düğme şeridi + sabit üst çubuk ve kenar boşluğu); panel yüksekliği = tahta + düğme şeridi (56 px). Sağdaki liste bu yüksekliğin içinde kayar,
-     böylece sol sütun (tahta + şerit) ile sağ sütun aynı hizada biter. (Eskiden sabit 32rem: kısa pencerede çerçeve ekrandan taşıyor, sol sütun 56 px kısa kalıyordu.) */
   .study-frame :is(pgn-study, .pgn-study-loading) { height: calc(var(--study-board) + 56px); min-height: 0; }
   .study-frame pgn-study { display: grid; grid-template-columns: minmax(0, var(--study-board)) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 1.5rem; }
   .study-frame pgn-study > pgn-player { grid-column: 1; grid-row: 1; }
@@ -411,20 +293,12 @@
   .study-frame pgn-study > .pgn-container { grid-column: 2; grid-row: 1 / -1; padding: 0 .75rem 0 0; }
   .study-frame .pgn-study-loading { display: grid; grid-template-columns: minmax(0, var(--study-board)) minmax(0, 1fr); column-gap: 1.5rem; align-items: start; }
 }
-
-/* Oyun yorumundaki "### Başlık" (ArticleBody.tsx commentMarkup): makale ### başlığıyla aynı yazı tipi, yorumun içinde. */
 .cp-game .cp-heading { display: block; margin: 3rem 0 1rem; scroll-margin-top: 2rem; font-family: 'Fraunces', serif; font-weight: 300; font-variation-settings: 'opsz' 72; font-style: normal; letter-spacing: -0.04em; line-height: 1; font-size: clamp(2.25rem, 5vw, 3rem); color: var(--fg); }
-
-/* Palavan–Euwe: üstte Beyaz taraflı analiz oynatıcısı, altında Siyah taraflı bulmaca oynatıcısı (src/components/FlipGame.tsx). Bulmacanın altındaki yorumlar hamle bulundukça
-   (ya da analizdeki bir hamle denenince) açılır. */
-/* Bulmacada hamle bulundu, yorumun Play düğmesi bekleniyor: "en iyi hamleyi bulun" ipucu satırı gösterilmez. */
 .cp-game .player-container.puzzle-awaiting-play .puzzle-hint-row, .flip-stage .flip-back .video-moves { display: none; }
-/* Bulmaca beklerken bir varyant gezilirken (PuzzleMode.browsing) "en iyi hamleyi bulun" satırı ve ipucu düğmesi gizlenir; yer kaplamaya devam eder, tahtanın altı oynamaz. */
 .cp-game .player-container.puzzle-browsing .puzzle-hint-row { visibility: hidden; }
 .flip-stage { position: relative; }
 .flip-stage .flip-face { transform-origin: 50% 50%; }
 .flip-stage .flip-back { position: absolute; top: 0; left: 0; right: 0; visibility: hidden; pointer-events: none; }
-/* Bulmacada hamle listesi boş (hamleler çözülene kadar gizli, çözülünce yorum görünür) ama 38 px yer tutuyordu: ipucu satırı ile yorum arasında büyük boşluk kalıyordu. */
 .flip-stage .flip-back.is-active { position: relative; visibility: visible; pointer-events: auto; }
 .puzzle-notes { margin-top: .5rem; }
 .puzzle-notes p { margin: 0 0 1.1rem; font-size: clamp(1.3125rem, 1.1rem + .6vw, 1.4375rem); line-height: 1.7; color: rgb(var(--fg-rgb) / .95); animation: pn-in .55s cubic-bezier(.2,.7,.2,1) both; }
@@ -433,16 +307,8 @@
 @keyframes pn-in { from { opacity: 0; transform: translateY(.6rem); } to { opacity: 1; transform: none; } }
 @keyframes pn-flash { 0%, 100% { background: transparent; } 25% { background: color-mix(in srgb, var(--accent) 20%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .puzzle-notes p, .puzzle-notes .pn-line.flash { animation: none; } }
-
-/* Oynatıcının ayarlar düğmesindeki hız yazısı (0.5x, 1x, 2x): serif yerine mono. */
 .speed-label { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 600; letter-spacing: 0; line-height: 1.4; }
-
-/* Oynatıcının hamle şeridinde etkin hamlenin vurgu kutusu (.white-half.active): büyütülmüş taş simgeleri (Figurine) yazı tipinin kendi
-   yüksekliğini aştığı için kutunun üstü kesik görünüyordu; kutu dikeyde biraz genişler (satır yüksekliği/yerleşim değişmez); taş simgeli yazıda kutunun altı üstünden bol kaldığı için dolgu yukarı kaydırıldı (üst .35em, alt .05em). */
 .cp-game .white-half { padding-block: .35em .05em; }
-
-/* Yazı sayfalarında sayfa kaydırma çubuğu (Post.tsx `html.post-page` sınıfını ekler; ana sayfa varsayılan çubuğu korur): geniş, belirgin, turuncu tutamaç.
-   Chrome/Safari ::-webkit-scrollbar ile boyanır (Chrome scrollbar-color verilince onu yok sayar, bu yüzden Firefox için ayrı @supports). */
 html.post-page { --sb-track: #17130F; --sb-thumb: #C8893E; --sb-thumb-hover: #E0A258; }
 html.post-page.post-light { --sb-track: #EBE1CE; --sb-thumb: #B8741F; --sb-thumb-hover: #96590F; }
 html.post-page::-webkit-scrollbar { width: 18px; height: 18px; background: var(--sb-track); }
@@ -452,11 +318,6 @@ html.post-page::-webkit-scrollbar-thumb:hover { background: var(--sb-thumb-hover
 @supports not selector(::-webkit-scrollbar) {
   html.post-page { scrollbar-width: auto; scrollbar-color: var(--sb-thumb) var(--sb-track); }
 }
-
-/* Vurgu: markdown'da `==vurgulanacak metin==` (oyun yorumlarında da aynı yazım). Kalın harf yerine elle çizilmiş gibi, hafif açılı sarı fosforlu kalem izi;
-   `**kalın**` ise kalın kalır. Yazıda `mark`, oyun yorumlarında `ins` olarak çizilir (ArticleBody.tsx commentMarkup; ChessPublica'nın yorum süzgeci <mark>'a da izin verir
-   ama oradaki <mark> uyarı işaretidir, bu yüzden <ins> kullanılır). Her satır parçası kendi izini alır (box-decoration-break: clone); üç farklı iz biçimi (SVG, eğimli ve
-   düzensiz uçlu) art arda gelen vurgulara dağıtılır. */
 :is(.art-prose, .quote > p, .puzzle-notes) mark, .puzzle-notes ins,
 .cp-game :is(.pgn-comment, .pgn-comment-inline, .pgn-variation, .video-comment, .comment-body) ins {
   font-weight: inherit; text-decoration: none; color: var(--hl-text); padding: 0 .18em; margin: 0 -.18em;
@@ -468,60 +329,33 @@ html.post-page::-webkit-scrollbar-thumb:hover { background: var(--sb-thumb-hover
 :is(.art-prose, .quote > p, .puzzle-notes) mark:nth-of-type(3n), .puzzle-notes ins:nth-of-type(3n),
 .cp-game :is(.pgn-comment, .pgn-comment-inline, .pgn-variation, .video-comment, .comment-body) ins:nth-of-type(3n) { background-image: var(--hl-3); }
 @media print { :is(.art-prose, .quote > p) mark { background: none; font-weight: 600; } }
-/* Katmanlı (overlay) kaydırma çubuğu olan cihazlarda yerel çubuk gizlenir; yerine OverlayScrollbar.tsx çizilir (aynı turuncu tutamaç). */
 html.post-custom-sb { scrollbar-width: none; }
 html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
 .flip-stage .flip-back > p { margin: 0 0 1.75rem; text-align: center; font-family: 'Eval','EvalPM','Figurine','Newsreader',serif; font-size: clamp(1.3125rem, 1.1rem + .6vw, 1.4375rem); line-height: 1.7; font-optical-sizing: auto; font-weight: 320; color: rgb(var(--fg-rgb) / .95); }
-
-/* Varyantın başındaki yorum (var-lead.ts) varyant bloğunun hemen üstünde, varyantla aynı sütunda. */
 .cp-game .video-comment > .cp-var-lead { margin: 0 0 .25rem; }
-
-/* Varyant başı girişi + ilk hamle + o hamlenin yorumu tek cümle olarak akar (var-lead.ts, .cp-lead-inline). */
 .cp-game .variation-block.cp-lead-inline .variation-comment[data-for-mi="0"], .cp-game .variation-block.cp-lead-inline .variation-comment[data-for-mi="0"] > span { display: inline; }
 .cp-game .variation-block.cp-lead-inline .variation-comment[data-for-mi="0"]::after { content: " "; }
-
-/* Oyun yorumundaki alıntı (`> metin`, ArticleBody.tsx commentMarkup): yazıdaki alıntı kutusunun küçük hali; sol köşesinde tırnak işareti. */
 .cp-game blockquote { position: relative; display: block; margin: 1rem 0 .5rem 1rem; padding: .9rem 1rem .9rem 1.25rem; background: var(--box); border: 1px solid var(--line); border-left: 3px solid var(--accent); }
 .cp-game blockquote::before { content: '\201C'; position: absolute; top: -.35rem; left: -1rem; width: 1.9rem; height: 1.9rem; box-sizing: border-box; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding-top: .55rem; font-family: 'Fraunces', serif; font-size: 1.6rem; line-height: 1; color: var(--accent); }
 .cp-game .variation-comment.cp-inline-c, .cp-game .variation-comment.cp-inline-c > span { display: inline; }
 .cp-game .variation-comment.cp-inline-c::after { content: " "; }
-/* Sağ sütundaki alıntı (var-lead.ts moveQuotes); varyantın içinde gezerken sol yorum gibi gizlenir. */
 .cp-game .video-comment > .cp-quote-right, .cp-game .video-comment > .cp-more-right { flex: 0 0 auto; }
 .cp-game .video-comment > .cp-quote-right > blockquote { margin: .5rem 0 .75rem 1rem; }
 .cp-game .video-comment.cp-in-variation > .cp-quote-right, .cp-game pgn-study br:has(+ .cp-heading), .cp-game pgn-study br:has(+ br + .cp-heading), .cp-game .video-comment.cp-in-variation > .cp-more-right { display: none; }
-
-/* Palavan'ın bulmaca oynatıcısında (.flip-back) hamle listesi gizli: oynatıcı yalnızca tahta kadar yüksek, bu yüzden hamle listesi payı (46 px) sıfırlanır; tekrar düğmesi tahtanın alt kenarına oturur. */
 .quote-game .flip-back pgn-player .video-comment { padding-bottom: 0; }
 .quote-game .flip-back pgn-player .video-comment > .comment-play-btn.cp-replay { bottom: 0; }
 .quote-game .flip-back pgn-player .video-comment > .comment-line, .quote-game .flip-back pgn-player .video-comment > .cp-left-stack { padding-bottom: 0; }
-
-/* İnceleme görünümünde (pgn-study) yorumdaki başlıklar (### …) dar sütuna uygun: küçük boy ve boşluk (yoksa başlıktan önce çok boşluk kalıyordu). */
 .cp-game pgn-study .cp-heading { margin: 1rem 0 .5rem; font-size: 2rem; }
-/* Sağ sütuna taşınan yorum paragrafları (var-lead.ts spreadComment): yorumun devamı, sağ sütunda. */
 .cp-game .video-comment > .cp-more-right > p { margin: 0 0 .75rem; }
 .cp-game .video-comment > .cp-more-right > p:last-child { margin-bottom: .25rem; }
-
-/* Oyun sonu: son hamleden sonra gelen kısa yorum ("Beyaz terk etti.") ve sonuç (0-1) hamle satırıyla aynı satırda akar. */
 .cp-game .pgn-moves > .pgn-mainline:not(.pgn-result) + .pgn-comment:nth-last-child(2) { display: inline; margin: 0; }
 .cp-game .pgn-moves > .pgn-comment:nth-last-child(2) + .pgn-result { display: inline; margin: 0 0 0 .3em; }
-
-/* Yan yana iki varyant bloğu (inceleme görünümü ve düz metin oyunlar) arasındaki boşluk: ardışık blokların 1rem'lik kenar
-   boşlukları üst üste biner (16 px); ana hat / yorum satırı ile varyant arasındaki boşlukla (satır yüksekliği dahil ~24 px)
-   aynı olsun. */
 .cp-game .pgn-variation + .pgn-variation { margin-top: 1.5rem; }
-
-/* `[Lichess]` in a game comment (ArticleBody.tsx lichessLinks): the link (label already ALL CAPS in the source: text-transform would turn the i into Turkish İ) to the Lichess analysis board looks like an outlined mono button. */
 .cp-game a[href^="https://lichess.org/analysis/"] { display:inline-block; margin-top:.35em; padding:.45em .9em; border:1px solid currentColor; border-radius:999px; font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:500; letter-spacing:.08em; text-transform:none; text-decoration:none; line-height:1.3; }
 .cp-game a[href^="https://lichess.org/analysis/"]:hover { border-color:var(--accent, #f5a524); color:var(--accent, #f5a524); }
-
-/* Maç başlamadan: renksiz, soluk ve tıklanamaz */
-
-/* Fotoğraf sırası (art arda `![…](…)` satırları): yan yana, dar ekranda alta sarar */
 .fig-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 1.5rem 1.25rem; margin: 2.5rem 0; }
 .fig-row-item { flex: 1 1 150px; margin: 0; max-width: 300px !important; }
-
-/* ---- "Seçme: Her bir ünvan maçından bir oyun" (src/components/MatchPicker.tsx): oynatıcı + kart rafları. Açık temada da koyu kalır. ---- */
 .picker { --bg:#0E0C0A; --fg:#F1E9DC; --fg-rgb:241 233 220; --mute:#A89A88; --line:#2E2620; --accent:#C8893E; --box:#17130F; --box2:#14110E; --hover-bg:#1A1512; color-scheme: dark;
   margin: 2.5rem 0 3rem; padding: 14px 14px 1.25rem; background: var(--bg); color: var(--fg); border-radius: 22px; box-shadow: 0 0 0 1px #2E2620, 0 30px 70px -35px #000; }
 .picker :where(h4, h5) { margin: 0; }
@@ -561,7 +395,6 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .mpb-name b { display: block; font-size: 1.15rem; font-weight: 400; color: var(--fg); }
 @media (min-width: 56em) { .picker { width: auto; margin: 0; transform: none; border-radius: 0; box-shadow: none; padding: 24px max(1.5rem, calc((100% - 92rem) / 2)) 2rem; } }
 @media (max-width: 40em) { .mpa-title { flex-basis: 100%; order: 3; white-space: normal; } .mpb-card { flex-basis: 9.5rem; } }
-/* Oyunlarda yorum yok: oynatıcı tek sütunda kalmasın. Geniş ekranda iki sütun ve daha büyük tahta. */
 .picker .mpa-screen { container-type: inline-size; }
 .picker .cp-game pgn-player:not(pgn-study pgn-player) { --board-size: min(400px, calc(100cqw - 1rem)); }
 @media (min-width: 56em) {
@@ -574,8 +407,6 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .picker .cp-game pgn-player:not(pgn-study pgn-player) { --board-size: max(380px, min(760px, 100cqw - 2rem, 100svh - 15rem)) !important; transform: none !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
   .picker .cp-game pgn-player .player-container { margin-inline: auto; }
 }
-
-/* Şampiyonlar tablosu: dönem başlıkları (yatay bölücü satırlar) ve zaman çizgisi */
 .art-table tr.era td { padding: 2.4rem 1.1rem .7rem; border-bottom: 1px solid var(--accent); }
 .art-table tr.era:first-child td, .art-table tbody tr.era:first-child td { padding-top: 1.2rem; }
 .art-table .era-years { font-family: 'Fraunces', serif; font-size: 1.75rem; line-height: 1; font-weight: 400; color: var(--accent); margin-right: 1.1rem; white-space: nowrap; }
@@ -583,25 +414,17 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .art-table tr.era-note td { padding: .5rem 1.1rem; font-style: italic; color: var(--mute); font-size: 1.0625rem; border-bottom: 1px dashed var(--line); background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .art-table tr.era-note td span { font-family: 'JetBrains Mono', ui-monospace, monospace; font-style: normal; font-size: 12px; letter-spacing: .12em; color: var(--accent); margin-right: .6rem; }
 .art-table tbody tr:not(.era):not(.era-note) td:first-child { border-left: 2px solid var(--accent); }
-
-/* Üstteki oynatıcının menüsü (src/components/GameHub.tsx) */
 .hub { margin: 0 0 3.5rem; }
 .hub-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 0 0 1.5rem; }
 .hub-tabs button { height: 2.25rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
 .hub-tabs button:hover { border-color: var(--accent); }
 .hub-tabs button.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .hub .picker { margin-top: 0; }
-
-/* Dünya Şampiyonası yazısı: tahtanın sağındaki oynat/yeniden oynat düğmesi gösterilmez */
 .hub .board-wrap > .play { display: none !important; }
-
-/* Üstteki oynatıcı geniş ekranda tam genişlik (full bleed): makale sütunundan taşar. */
 @media (min-width: 56em) {
   .hub { width: 100vw; margin-left: calc(50% - 50vw); }
   html.post-page, html.post-page body { overflow-x: clip; }
 }
-
-/* Oyun seçici, tam ekrana göre: oynatıcı ekran yüksekliğine sığar, kartlar tek şeritte altta (on yıllar dikey etiketle ayrılır). */
 .picker .mpb-track { align-items: stretch; padding: .5rem .5rem .9rem; }
 .picker .mpb-row-title { writing-mode: vertical-rl; transform: rotate(180deg); flex: none; align-self: stretch; display: flex; align-items: center; justify-content: center; margin: 0 .2rem 0 .4rem !important; padding: 0 .5rem; border-right: 1px solid var(--line); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
 @media (min-width: 56em) {
@@ -611,14 +434,10 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .picker .mpb-card { flex-basis: 11.5rem; }
   .picker .cp-game pgn-player:not(pgn-study pgn-player) { --board-size: max(380px, min(860px, 100cqw - 2rem, 100svh - 29rem)) !important; }
 }
-
-/* Oyun başlığı (oyuncular + Elo, yarışma satırı) seçicide sinematik: büyük Fraunces başlık, mono yarışma satırı, sola yaslı. */
 .picker .mpa-content section > div:first-child { max-width: none; margin: 0 0 1.1rem; padding: .35rem .25rem 0; text-align: left; }
 .picker .mpa-content .game-names { font-family: 'Fraunces', serif; font-weight: 300; font-variation-settings: 'opsz' 72; font-size: clamp(1.9rem, 1.1rem + 2vw, 3.1rem); line-height: 1.06; letter-spacing: -.03em; color: var(--fg); }
 .picker .mpa-content .game-names .elo { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .3em; font-weight: 500; letter-spacing: .1em; color: var(--accent); vertical-align: .85em; margin-left: .35em; }
 .picker .mpa-content section > div:first-child > p { margin: .7rem 0 0; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--mute); }
-
-/* Seçici yeniden tasarım: sağ panelde kahraman görsel, sol çerçevede üst çubuk yok, daha kompakt başlık ve raf. */
 .mpb-hero { display: none; }
 @media (min-width: 56em) {
   .picker .mpa-bar { display: none; }
@@ -660,10 +479,7 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .picker .mpa-content section { margin-bottom: 0; padding-bottom: 0; }
   .picker .mpa-content .cp-game { padding-bottom: .25rem; }
 }
-
-/* Canlı maç ekranı yeniden tasarım: solda Stockfish analiz paneli, ortada tahta, sağda maç kartı. */
 .pk-side { padding: 1rem 1.1rem 1.1rem; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--fg) 4%, transparent); }
-/* Analiz paneli: çoklu satır listesi ve ayarlar */
 .sf-step { display: flex; align-items: center; gap: .4rem; }
 .sf-step > span { margin-right: .15rem; }
 .sf-step button { width: 1.55rem; height: 1.55rem; padding: 0; display: grid; place-items: center; font-size: 15px; line-height: 1; color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; transition: border-color .15s, background .15s; }
@@ -671,8 +487,6 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .sf-step button:focus-visible { outline: 2px solid var(--accent); }
 .sf-step button:disabled { opacity: .3; cursor: default; }
 .sf-step output { min-width: 1.6rem; text-align: center; font-size: 12px; letter-spacing: .04em; color: var(--fg); font-variant-numeric: tabular-nums; }
-
-/* Maç seçici = canlı ekranın tasarımı: solda Stockfish paneli, ortada çubuk + tahta, sağda maç kartı; altta kart şeridi. Sayfanın temasını izler. */
 .hub .picker { --bg: inherit; --fg: inherit; --fg-rgb: inherit; --mute: inherit; --line: inherit; --accent: inherit; --box: inherit; --box2: inherit; --hover-bg: inherit; color-scheme: inherit; background: transparent; box-shadow: none; }
 .picker .mpb-main { display: flex; flex-direction: column; gap: 1rem; }
 .picker .mpb-main > .pk-side { order: 1; }
@@ -698,19 +512,15 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .picker .mpa-content section { margin-bottom: 0; padding-bottom: 0; }
   .picker .mpa-content .cp-game { padding-bottom: .25rem; }
 }
-/* Şerit: yakınlık yapışması ilk kartı kenara itip çerçevesini kırpıyordu; yapışma kapalı, kenarlarda pay var. */
 .picker .mpb-track { scroll-snap-type: none; padding-left: .75rem; padding-right: .75rem; }
 .picker .mpb-card { scroll-snap-align: none; }
-/* Oyun başlığı sağ sütunda (maç seçici) */
 .picker .mpb-head { text-align: left; margin: 0 0 1rem; }
 .picker .mpb-head .game-names { margin: 0; font-family: 'Fraunces', serif; font-weight: 300; font-variation-settings: 'opsz' 72; font-size: clamp(1.6rem, 1rem + 1.4vw, 2.3rem); line-height: 1.08; letter-spacing: -.03em; color: var(--fg); }
 .picker .mpb-head .game-names .elo { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .3em; font-weight: 500; letter-spacing: .1em; color: var(--accent); vertical-align: .85em; margin-left: .35em; }
 .picker .mpb-head > p { margin: .6rem 0 0; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--mute); }
 @media (max-width: 55.99em) { .picker .mpb-head { margin-top: .4rem; } }
-/* Hamle listesi tahtanın (ve çubuğun) genişliğinde */
 .hub .player-wrapper .video-moves { width: 100% !important; max-width: 100% !important; box-sizing: border-box; }
 .hub .player-wrapper { grid-template-columns: minmax(0, 1fr) !important; column-gap: 0 !important; }
-/* Oyun başlığı görselin üzerinde ("OYUN 01/56" satırının altında) */
 @media (min-width: 56em) {
   .picker .mpb-hero::after { background: linear-gradient(to bottom, rgb(14 12 10 / .82) 0, rgb(14 12 10 / .4) 48%, rgb(14 12 10 / .86) 100%); }
   .picker .mpb-hero .mpb-head { position: absolute; left: .9rem; right: .9rem; top: 2.3rem; z-index: 1; margin: 0; }
@@ -722,7 +532,6 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .picker .mpb-hero { display: block; }
   .picker .mpb-hero > :not(.mpb-head) { display: none; }
 }
-/* Sağ sütunun en altında sıradaki oyun kartı */
 .picker .mpb-nextcard { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; align-items: center; gap: .9rem; width: 100%; margin-top: 1.2rem; padding: .45rem .8rem .45rem .45rem; text-align: left; color: var(--fg); background: color-mix(in srgb, var(--fg) 4%, transparent); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: border-color .15s, background .15s; }
 .picker .mpb-nextcard:hover, .picker .mpb-nextcard:focus-visible { border-color: var(--accent); background: var(--hover-bg); outline: none; }
 .picker .mpb-nextcard-thumb { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; background: #1b1815; }
@@ -738,7 +547,6 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .picker .mpb-nextcard { margin-top: auto; }
 }
 @media (max-width: 55.99em) { .picker .mpb-nextcard { margin-top: 1.4rem; } }
-/* Canlı ekran ve maç seçici: ayarlar düğmesi yok (oyunlar 0,5x hıza sabit) */
 .hub .board-toolbar { display: none !important; }
 @media (max-width: 55.99em) {
   .picker .mpa-content .cp-game { margin-bottom: 0; }
@@ -746,11 +554,9 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .pk-side { padding-bottom: .9rem; }
 }
 .hub-solo { margin-bottom: 2rem; }
-/* Sırası gelmemiş seçici: yer ayrılır, "Yükleniyor…" yazar */
 .picker-wait { min-height: 105rem; display: grid; place-items: start center; padding-top: 4rem; color: var(--mute); }
 .picker-wait p { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
 @media (min-width: 56em) { .picker-wait { min-height: 60rem; } }
-/* Bölümler arası kartlı bağlantı ("Sıradaki bölüm") */
 .sec-link { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; gap: .9rem; width: 100%; margin-top: 1.1rem; padding: .45rem .9rem .45rem .45rem; text-align: left; color: var(--fg); background: color-mix(in srgb, var(--fg) 4%, transparent); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: border-color .15s, background .15s; }
 .sec-link:hover, .sec-link:focus-visible { border-color: var(--accent); background: var(--hover-bg); outline: none; }
 .sec-link-thumb { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; background: #1b1815; }
@@ -760,16 +566,12 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .sec-link-arrow { font-size: 1.5rem; color: var(--accent); transition: transform .15s; }
 .sec-link:hover .sec-link-arrow { transform: translateY(3px); }
 .sec-link-wrap { max-width: 34rem; margin: 1rem auto 0; padding: 0 .5rem; }
-/* Oyuncu hakkında bilgi: oynatıcıdan sonra, yazı metni gibi; yalnızca ekrandaki oyunun oyuncusu için */
 .picker .mpb-bio-prose { max-width: 44.5rem; margin: 1.6rem auto 0; padding: 0 1rem; }
 .picker .mpb-bio-prose p { margin: 0; font-size: clamp(1.3125rem, 1.1rem + .6vw, 1.4375rem); line-height: 1.7; color: rgb(var(--fg-rgb) / .95); }
-/* Soldaki Stockfish paneli tahta sütunuyla aynı yükseklikte biter (içeriği uzunsa panel içinde kayar) */
 @media (min-width: 56em) {
   .picker .mpb-main > .pk-side { contain: size; align-self: stretch; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
 }
 .sf-step > span { min-width: 4.6rem; }
-/* Canlı ekran ve maç seçici: oyunun yorumu (ilk hamlenin kaynak bağlantıları vb.) hamle listesinin altında, tahtanın genişliğinde, normal akışta görünür;
-   Timman tarzı yan sütun / sol yorum yerleşimi bu bölümlerde kullanılmaz. */
 .hub .player-wrapper .video-comment { position: static !important; contain: none !important; display: block !important; align-self: auto !important; grid-column: 1 !important; grid-row: auto !important; width: 100% !important; max-width: 100% !important; height: auto !important; max-height: none !important; margin: .6rem 0 0 !important; padding: 0 !important; left: auto !important; right: auto !important; top: auto !important; bottom: auto !important; transform: none !important; overflow: visible !important; box-sizing: border-box; text-align: left; }
 .hub .player-wrapper .video-comment::before, .hub .player-wrapper .video-comment::after { display: none !important; }
 .hub .player-wrapper .video-comment .comment-text-block, .hub .player-wrapper .video-comment .comment-body { margin: 0 !important; position: static !important; font-size: 1.0625rem !important; line-height: 1.55 !important; color: rgb(var(--fg-rgb) / .9); }
@@ -782,8 +584,6 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .hub .player-wrapper .video-comment :is(.comment-line, .comment-text-block, .comment-body, span, p, div, strong, b, em, i) { font-size: inherit !important; line-height: inherit !important; color: inherit !important; font-family: inherit; }
 .hub .player-wrapper .video-comment a { color: var(--accent) !important; }
 .hub .player-wrapper .video-comment .comment-play-btn, .hub .player-wrapper .video-comment .comment-play-btn * { color: revert !important; }
-
-/* Dünya şampiyonları zaman çizelgesi (ChampionTimeline): sol kenarda omurga, her şampiyon bir kart, dönemler başlık, kural değişiklikleri işaret */
 .tl { position: relative; margin: 2.2rem 0 1rem; padding-left: 2.1rem; --tl-line: color-mix(in srgb, var(--accent) 38%, transparent); }
 .tl::before { content: ''; position: absolute; left: 5px; top: 1.2rem; bottom: 0; width: 2px; background: linear-gradient(to bottom, transparent, var(--tl-line) 3rem, var(--tl-line) calc(100% - 3rem), transparent); }
 .tl-era { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem 1.1rem; margin: 2.8rem 0 1.1rem -2.1rem; padding: 0 0 .6rem 2.1rem; border-bottom: 1px solid var(--accent); }
@@ -814,7 +614,6 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .tl-body > .tl-col + .tl-col { padding-left: 1.4rem; border-left: 1px solid var(--line); }
 }
 @media (max-width: 30em) { .tl { padding-left: 1.7rem; } .tl-era { margin-left: -1.7rem; padding-left: 1.7rem; } .tl-dot { left: -1.7rem; } .tl-item::before { left: -1.25rem; width: .95rem; } .tl-note i { left: calc(-1.7rem + 1px); } .tl-note p { border-radius: 14px; } }
-/* Zaman çizelgesi: geniş ekranda sütundan taşar, yıllar omurganın solunda büyük yazılır */
 .tl-gutter { display: none; }
 @media (min-width: 62em) {
   .tl { --gut: 8.2rem; width: min(64rem, calc(100vw - 6rem)); margin-left: calc(50% - min(32rem, 50vw - 3rem)); padding-left: calc(var(--gut) + 2.1rem); }
@@ -829,14 +628,10 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .tl-gutter:not(.big) { top: 1.15rem; font-size: 11px; line-height: 1.5; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
   .tl-note p { margin-left: 0; }
 }
-/* Maç başlamadan hamle listesi yer kaplamasın: üç sütun tahtanın alt kenarında biter */
-/* Zaman çizelgesi (geniş ekran): dönem yılları omurganın solunda, şampiyon yıllarıyla aynı sütunda durur ("2007 – bugün" → "2024–" üstünde); dönem adı içerikte kalır */
 @media (min-width: 62em) {
   .tl-era { min-height: 2.1rem; align-items: flex-end; }
   .tl-era-years { position: absolute; left: 0; bottom: .55rem; width: calc(var(--gut) - .7rem); text-align: right; font-size: 1.4rem; line-height: 1.1; }
 }
-
-/* Zaman çizelgesi kaydırma animasyonu (ChampionTimeline: .tl-anim yalnızca JS çalışır ve hareket azaltılmamışsa eklenir) */
 .tl-anim::after { content: ''; position: absolute; left: 5px; top: 1.2rem; width: 2px; height: calc((100% - 1.2rem) * var(--tl-p, 0)); background: var(--accent); border-radius: 2px; pointer-events: none; z-index:0; left:calc(var(--gut, 0rem) + 5px); }
 .tl-anim .tl-item, .tl-anim .tl-note { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .7s cubic-bezier(.2, .7, .2, 1), border-color .5s ease; }
 .tl-anim .tl-item.is-in, .tl-anim .tl-note.is-in { opacity: 1; transform: none; }
@@ -855,8 +650,6 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .tl-anim .tl-note.is-in i { transform: rotate(45deg) scale(1); }
 @media print { .tl-anim .tl-item, .tl-anim .tl-note, .tl-anim .tl-era-years, .tl-anim .tl-era-name { opacity: 1 !important; transform: none !important; } .tl-anim::after { display: none; } }
 .tl-anim .tl-dot, .tl-anim .tl-era::before, .tl-anim .tl-note i { z-index: 1; }
-
-/* Zaman çizelgesi sayfayla birlikte kayar (kendi kaydırma kutusu yok): .tl-scroll yalnızca geniş ekranda yazı sütunundan taşan bir sarmalayıcı */
 .tl-scroll { position: relative; margin: 2rem 0 1rem; }
 .tl-scroll .tl { margin: 0; padding-top: 1.4rem; padding-bottom: 2rem; }
 .tl-scroll .tl::before { top: 2.4rem; }
@@ -866,11 +659,8 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .tl-scroll .tl { width: auto; margin-left: 0; }
 }
 @media (max-width: 61.99em) { .tl-scroll { padding-left: 8px; margin-left: -8px; box-sizing: border-box; } }
-
-/* Maç seçici / canlı ekran: ilk hamleden ÖNCEKİ yorum (oyun henüz başlamadı) tahtanın ÜZERİNDE, tahtayı kısmen örten bir kart olarak durur; ilk hamleden sonra olağan yerine döner. */
 .hub .player-wrapper { position: relative; }
 .hub .player-wrapper:not(:has(.video-moves .active)) .video-comment:has(.comment-text-block:not(:empty)) {
-  /* şeffaf, tahtayla aynı boyda katman (konum/ölçü: --bl --bt --bw --bh, varsayılanlar yeterli); kart ortada */
   position: absolute !important; z-index: 6; left: var(--bl, 1.8rem) !important; top: var(--bt, 0) !important; right: auto !important; bottom: auto !important;
   width: var(--bw, 90%) !important; height: var(--bh, 90%) !important; margin: 0 !important; padding: 0 !important;
   display: flex !important; align-items: center; justify-content: center; pointer-events: none; background: none; border: 0;
@@ -879,39 +669,23 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
   pointer-events: auto; width: auto !important; max-width: min(88%, 30rem) !important; padding: .85rem 1.05rem !important;
   border: 1px solid rgb(var(--fg-rgb) / .2); border-left: 3px solid var(--accent); border-radius: .6rem; background: var(--bg); box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .28);
 }
-/* "Oyunu başlat" düğmesi: yorumun sonunda, metinle aynı hizada. Daire simgenin kendisinde (circle-play); düğmenin ayrıca çerçevesi/zemini yok, tek daire görünür. */
 .hub .player-wrapper .video-comment .comment-play-btn.cp-inline {
   display: inline-flex !important; align-items: center; justify-content: center; width: 1.9rem !important; height: 1.9rem !important; min-width: 0 !important; padding: 0 !important;
   margin: -.2rem 0 -.2rem .45rem !important; vertical-align: -.5rem; border: 0 !important; border-radius: 50%; background: transparent !important; color: var(--accent) !important; box-shadow: none !important; transition: color .15s, transform .15s;
 }
 .hub .player-wrapper .video-comment .comment-play-btn.cp-inline:hover { color: var(--fg) !important; transform: scale(1.08); background: transparent !important; }
 .hub .player-wrapper .video-comment .comment-play-btn.cp-inline .lucide-icon { width: 100% !important; height: 100% !important; color: inherit !important; }
-
-/* Maç seçici: üç sütun aynı hizada biter (oynatıcının altındaki makale boşlukları sıfırlanır; hamle listesi sütunun dibine oturur) */
 .picker .mpa-content .cp-game, .picker .mpa-content section { margin-bottom: 0 !important; padding-bottom: 0 !important; }
-
-/* Maç seçici: son oyunda sağ alttaki "Sıradaki oyun" kartı yerine "Sıradaki bölüm" kartı */
 @media (min-width: 56em) { .picker .mpb-info > .sec-link { margin-top: auto; } }
 @media (max-width: 55.99em) { .picker .mpb-info > .sec-link { margin-top: 1.4rem; } }
-
-/* Analiz ayarları (Derinlik/Aday) dişli simgesinin arkasında */
-
-/* "Şimdi oynatılıyor" sağ sütunun en üstünde, kartın üzerinde */
 .picker .mpb-info > .mpb-kicker { margin: 0 0 .6rem; }
-
-/* Bağlantı kartı (SectionLink) satır aralıkları: üst yazı, başlık ve alt satır için ayrı satır yüksekliği ve eşit boşluklar */
 .sec-link-text { gap: 0; line-height: 1.4; }
 .sec-link-text .f-mono { line-height: 1.2; margin-bottom: .4rem; }
 .sec-link-text b { line-height: 1.15; margin-bottom: .35rem; }
 .sec-link-text > span:not(.f-mono) { line-height: 1.4; }
-
-/* Kart şeridi (yatay slider) üç sütunun toplam eniyle aynı genişlikte: Stockfish paneli 15,5rem + 2 × 1,5rem boşluk + oynatıcı (tahta + 28px) + sağ sütun 24rem */
 @media (min-width: 56em) {
   .picker .mpb-rails { width: calc(15.5rem + 3rem + var(--live-bs) + 28px + 24rem); max-width: 100%; margin-inline: auto; padding-inline: 0; box-sizing: border-box; }
 }
-
-/* İlk hamleden önceki yorum: tahtanın üstünde değil, sol sütunda (Stockfish panelinin en altında) kart olarak durur; ilk hamleden sonra kaybolur.
-   Oynatıcıdaki kendi yorum kutusu gizlenir (düğmesi hâlâ çalışır, kart düğmesi ona tıklar). */
 .hub .picker.picker .player-wrapper:not(:has(.video-moves .active)) .video-comment:has(.comment-text-block:not(:empty)), .picker .player-wrapper:not(:has(.video-moves .active)) .video-comment { display: none !important; }
 .pk-intro { margin-top: .75rem; display: flex; flex-direction: column; flex: none; }
 .sf-intro-card { padding: .8rem .9rem; border: 1px solid rgb(var(--fg-rgb) / .2); border-left: 3px solid var(--accent); border-radius: .6rem; background: var(--bg); box-shadow: 0 .4rem 1.2rem rgb(0 0 0 / .18); }
@@ -920,61 +694,29 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .sf-intro-play { display: block; flex: none; width: 1.9rem; height: 1.9rem; margin: .5rem 0 0 auto; padding: 0; color: var(--accent); background: transparent; border: 0; cursor: pointer; transition: color .15s, transform .15s; }
 .sf-intro-play:hover { color: var(--fg); transform: scale(1.08); }
 .picker:has(.video-moves .active) .sf-intro-card:not(.sf-intro-settings) { display: none; }
-
-/* Oynat/duraklat düğmesi: ortası tahtanın altındaki hamle listesinin (movelist) yazı satırıyla aynı hizada (geniş ekran) */
-
-/* Oynat/duraklat düğmesinin solunda daha küçük bir ayarlar düğmesi: tıklayınca Derinlik/Aday ayarları yorum kartında görünür (toggle) */
 .sf-intro-btns { display: flex; align-items: center; justify-content: flex-end; gap: .6rem; margin: .5rem 0 0; }
 .sf-intro-btns .sf-intro-play { margin: 0; }
 .sf-intro-gear { display: block; flex: none; width: 1.35rem; height: 1.35rem; padding: 0; color: var(--mute); background: transparent; border: 0; cursor: pointer; transition: color .15s, transform .15s; }
 .sf-intro-gear:hover, .sf-intro-gear[aria-expanded="true"] { color: var(--accent); }
 .sf-intro-gear:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 50%; }
 .sf-intro-settings { padding: .7rem .9rem; }
-
-/* Mobil: skor ve değerlendirme etiketi yan yana ("+0.3 Eşit") */
-
-/* "Oyuna dön" düğmesi (analiz modunda oynat/duraklat yerine) */
-
-/* Oynatıcı ayarları (tahtayı çevir, PGN indir) yorum kartının yerinde */
 .sf-player-settings { display: flex; flex-wrap: wrap; gap: .5rem; display:flex; align-items:center; gap:.55rem; justify-content:flex-end; }
 .sf-intro-settings .sf-player-settings { padding: 0; }
-
-/* Oynatıcı ayarları: orijinal araç çubuğundaki gibi simge düğmeleri (hız, çevir, indir) */
 .sf-ps-btn { position: relative; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0; color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 50%; cursor: pointer; transition: border-color .15s, color .15s; }
 .sf-ps-btn:hover { border-color: var(--accent); color: var(--accent); }
 .sf-ps-btn .lucide-icon { width: 1.1rem; height: 1.1rem; }
 .sf-ps-speed { position: absolute; top: -.4rem; right: -.5rem; padding: 0 .3rem; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 9px; font-weight: 700; line-height: 1.5; color: var(--bg); background: var(--accent); border-radius: 4px; pointer-events: none; }
-
-/* Mobil (< 56em) maç seçici düzeni: Stockfish kartı diyagramın hemen üstünde; diyagramın hemen altında sağa yaslı oynat/duraklat + ayarlar düğmeleri; onların altında ilk yorum (ya da oynatıcı ayarları); en altta oyun bilgisi */
 @media (max-width: 55.99em) {
   .picker .mpb-main > .pk-side, .picker .mpb-main > .pk-side .pk-intro { display: contents; }
   .picker .mpb-main > .mpa-frame { order: 1; }
-  .picker .mpb-main > .mpa-frame .mpa-bar { display: none; } /* oyun adı zaten altta (Şimdi oynatılıyor): Stockfish kartı doğrudan diyagramın üstünde */
+  .picker .mpb-main > .mpa-frame .mpa-bar { display: none; }
   .picker .mpb-main .sf-intro-btns { order: 2; margin: 0; }
   .picker .mpb-main .sf-intro-card { order: 3; }
   .picker .mpb-main > .mpb-info { order: 4; }
 }
-
-/* Oynatıcı ayarları (hız, çevir, indir) kartın sağına yaslı */
-
-/* Oynatıcı ayarları kartı: içeriği kadar dar, sağa yaslı */
 .sf-intro-card.sf-intro-settings { width: fit-content; max-width: 100%; align-self: flex-end; }
-
-/* Yazı içindeki bağlantılar: sitenin logo turuncusu (--accent; açık temada daha koyu tonu) ve altı çizili */
 :is(.art-prose, .quote, .mpb-bio-prose, .art-table, .exercise) a:not([class]) { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: color .15s; }
 :is(.art-prose, .quote, .mpb-bio-prose, .art-table, .exercise) a:not([class]):hover { color: var(--fg); }
-
-/* En iyi devam yolu metni biraz küçük */
-
-/* Ana sayfa: Dünya Şampiyonası duyurusu (MatchBanner.tsx), ekranın altına sabit */
-
-/* Logonun sol üst köşesi: analiz açıkken kart overflow:hidden olduğundan simgenin ince çerçevesi kırpılıyordu */
-
-/* “Beklerken göz at” kartı(ları): oyun şeridinin altında ortalı */
-
-/* Ana sayfa duyuru bandı: sayaç hücreleri (gün / saat / dakika ya da saat / dakika / saniye ya da dakika / saniye) */
-
-/* Seçicinin sol sütunu (ilk hamle yorumu + oynat/ayarlar düğmeleri): çerçevesiz, sütun olarak dizilir. */
 .picker .pk-side { display: flex; flex-direction: column; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
 .picker .pk-side > * { flex-shrink: 0; }
 @media (min-width: 56em) { .picker .mpb-main > .pk-side { overflow: hidden; } .picker .pk-side .pk-intro { margin-bottom: 5px; } }
