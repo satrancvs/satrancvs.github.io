@@ -180,7 +180,7 @@ Yine hesaplamada gereken disiplini gösterememem nedeniyle kaçırılmış büy�
 [Site "Karlsruhe, Almanya"]
 [Date "06.04.2026"]
 [Round "9"]
-[White "Zhang Xiheng"]
+[White "Xiheng Zhang"]
 [Black "Tarık Selbes"]
 [Result "0-1"]
 [WhiteElo "2135"]
