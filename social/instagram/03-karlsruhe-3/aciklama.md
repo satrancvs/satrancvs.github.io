@@ -2,20 +2,22 @@
 
 FM Tarık Selbes’in Karlsruhe günlüğü tamamlandı! ♟️
 
-Üçüncü ve son bölüm “Mutlu sona doğru” yayında. Son dört tur, kaçırılan fırsatlar ve turnuvayı kapatan bir Elo hesabı.
+Üçüncü ve son bölüm “Mutlu sona doğru” yayında: son dört tur, kaçırılan fırsatlar ve turnuvayı kapatan bir Elo hesabı.
 
-Bir bulmaca: Beyaz oynar, kazanır. Konum, Karlsruhe’deki GRENKE Açık’ta FM Tarık Selbes – IM Michael Fedorovsky oyununun 19. hamlesi. Yazar kazanan hamleyi o an görmüş, ama başka bir devamı seçmiş. Siz bulabildiniz mi? Yorumlara yazın.
+“Tam bir facia! Böyle bir felaketten sonra turnuvada dağılmak işten bile değil.” Altıncı turdaki bir yenilginin ardından kendine hatırlattığı şey ise, her partinin hedefe giden yolda önemli olduğu.
 
-Cevap ve oyunun tamamı yazıda, hamlelerine tıklayarak gezebileceğiniz inceleme tahtasında.
+Dört oyunun hepsi hamlelerine tıklayarak gezebileceğiniz inceleme tahtalarında. Yazının sonunda turnuvanın pratik bilgileri de var: kalacak yer, yemek, ulaşım, maliyet.
 
 📖 Yazı biyografideki bağlantıda: satrancvs.com
 
-#satranç #satrançvs #chess #karlsruhe #grenke #satrançbulmacası #chesspuzzle
+#satranç #satrançvs #chess #karlsruhe #grenke #turnuvagünlüğü #satrançturnuvası
 
 ---
 
-**Alternatif metin (erişilebilirlik):** Beyaz’ın tarafından çizilmiş bir satranç konumu. Beyaz oynar ve kazanır sorusu. Beyaz şah g1’de, vezir c2’de, kale e1’de, filler b2 ve d3’te, at f3’te. Siyah şah g8’de, vezir d8’de, kale a8’de, fil b7’de, atlar d7 ve d5’te.
+**Alternatif metin (erişilebilir):**
+1. Karlsruhe’de bir ormanlık alanda ağaçların arasından geçen toprak yol; üzerinde “Karlsruhe günlüğü tamamlandı, üçüncü bölüm” yazıyor.
+2. Siyah zeminde alıntı: “Tam bir facia! Böyle bir felaketten sonra turnuvada dağılmak işten bile değil.” (FM Tarık Selbes)
+3. 6. ve 9. turlar arasındaki dört turun rakipleriyle listesi.
+4. Turnuvadan alınan satranç kitapları ve bir satranç takımının fotoğrafı.
 
-**Hikâye (story):** Aynı görseli hikâyeye koyun, “Bağlantı” çıkartmasıyla `https://satrancvs.com/karlsruhe-ve-yol-ayrimlari/#mutlu-sona-dogru` adresine bağlayın (gönderi altyazısındaki bağlantılar tıklanmaz, hikâyedeki çıkartma tıklanır).
-
-**Konum (FEN):** `r2q2k1/pbpn1pp1/3p3p/1P1n4/8/3B1N1P/PBQ2PP1/4R1K1 w - - 0 19` (Selbes – Fedorovsky, 19. hamle öncesi; cevap: 19. Bh7+! Kf8 20. Be4 N7f6 21. Bxf6 Qxf6 22. Rd1 ile Beyaz kazanç durumda, Siyah filin korumasız konumu belirleyici; 19... Kh8 20. Be4 N7f6 21. Qd2 de aynı sonuca götürür. Oyunda 19. Qa4?? oynandı. Varyantlar yazıda.)
+**Hikâye (story):** İlk slaytı hikâyeye koyun, “Bağlantı” çıkartmasıyla `https://satrancvs.com/karlsruhe-ve-yol-ayrimlari/#mutlu-sona-dogru` adresine bağlayın (gönderi altyazısındaki bağlantılar tıklanmaz, hikâyedeki çıkartma tıklanır).
