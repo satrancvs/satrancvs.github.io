@@ -18,4 +18,4 @@ Cevap ve oyunun tamamı yazıda, hamlelerine tıklayarak gezebileceğiniz incele
 
 **Hikâye (story):** Aynı görseli hikâyeye koyun, “Bağlantı” çıkartmasıyla `https://satrancvs.com/karlsruhe-ve-yol-ayrimlari/#mutlu-sona-dogru` adresine bağlayın (gönderi altyazısındaki bağlantılar tıklanmaz, hikâyedeki çıkartma tıklanır).
 
-**Konum (FEN):** `r2q2k1/pbpn1pp1/3p3p/1P1n4/8/3B1N1P/PBQ2PP1/4R1K1 w - - 0 19` (Selbes – Fedorovsky, 19. hamle öncesi; cevap: 19. Bh7+! Kf8 (19... Kh8 20. Be4) 20. Be4 ve Siyah’ın d5 atı açmazda kalıyor; yazıda varyantlarıyla. Oyunda 19. Qa4?? oynandı.)
+**Konum (FEN):** `r2q2k1/pbpn1pp1/3p3p/1P1n4/8/3B1N1P/PBQ2PP1/4R1K1 w - - 0 19` (Selbes – Fedorovsky, 19. hamle öncesi; cevap: 19. Bh7+! Kf8 20. Be4 N7f6 21. Bxf6 Qxf6 22. Rd1 ile Beyaz kazanç durumda, Siyah filin korumasız konumu belirleyici; 19... Kh8 20. Be4 N7f6 21. Qd2 de aynı sonuca götürür. Oyunda 19. Qa4?? oynandı. Varyantlar yazıda.)
