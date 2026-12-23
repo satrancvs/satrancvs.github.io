@@ -14,10 +14,6 @@ Dört oyunun hepsi hamlelerine tıklayarak gezebileceğiniz inceleme tahtaların
 
 ---
 
-**Alternatif metin (erişilebilir):**
-1. Karlsruhe’de bir ormanlık alanda ağaçların arasından geçen toprak yol; üzerinde “Karlsruhe günlüğü tamamlandı, üçüncü bölüm” yazıyor.
-2. Siyah zeminde alıntı: “Tam bir facia! Böyle bir felaketten sonra turnuvada dağılmak işten bile değil.” (FM Tarık Selbes)
-3. 6. ve 9. turlar arasındaki dört turun rakipleriyle listesi.
-4. Turnuvadan alınan satranç kitapları ve bir satranç takımının fotoğrafı.
+**Alternatif metin (erişilebilirlik):** Karlsruhe’de ağaçların arasından geçen bir ormanlık patika fotoğrafı; üzerinde “Karlsruhe günlüğü tamamlandı. Üçüncü ve son bölüm: Mutlu sona doğru” yazıyor.
 
-**Hikâye (story):** İlk slaytı hikâyeye koyun, “Bağlantı” çıkartmasıyla `https://satrancvs.com/karlsruhe-ve-yol-ayrimlari/#mutlu-sona-dogru` adresine bağlayın (gönderi altyazısındaki bağlantılar tıklanmaz, hikâyedeki çıkartma tıklanır).
+**Hikâye (story):** Aynı görseli hikâyeye koyun, “Bağlantı” çıkartmasıyla `https://satrancvs.com/karlsruhe-ve-yol-ayrimlari/#mutlu-sona-dogru` adresine bağlayın (gönderi altyazısındaki bağlantılar tıklanmaz, hikâyedeki çıkartma tıklanır).
