@@ -161,3 +161,9 @@ body { background: #f9fbfd; font-family: system-ui, -apple-system, 'Segoe UI', R
 .ed-gate .ed-gate-err { color: #b3261e; }
 
 body.ed-resizing iframe { pointer-events: none; } body.ed-resizing { user-select: none; cursor: col-resize; }
+
+/* Seçim vurgusu: drawSelection katmanı satır arka planlarının arkasında çizilir; opak etkin satır rengi seçimi örtüyordu. */
+.ed-cm .cm-activeLine { background: rgba(26, 115, 232, .06); }
+.ed-cm .cm-scroller .cm-selectionLayer .cm-selectionBackground { background: #c6dafc; }
+.ed-cm .cm-focused .cm-scroller .cm-selectionLayer .cm-selectionBackground, .ed-cm .cm-scroller .cm-selectionLayer .cm-selectionBackground { background: #b4d0fb; }
+.ed-cm .cm-content ::selection { background: #b4d0fb; }
