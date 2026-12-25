@@ -3,8 +3,9 @@ import { get, set } from 'idb-keyval';
 
 import type { Cmt } from './comments-core';
 export type Meta = { title?: string; dek?: string; author?: string; translator?: string; cat?: string; date?: string; slug?: string; comments?: Cmt[] };
-export type FNode = { id: string; parentId: string | null; type: 'folder' | 'file'; name: string; content: string; updatedAt: number; meta?: Meta };
-export type State = { nodes: FNode[]; openId: string | null };
+import type { Remote, Tomb } from './shared-core';
+export type FNode = { id: string; parentId: string | null; type: 'folder' | 'file'; name: string; content: string; updatedAt: number; meta?: Meta; remote?: Remote };
+export type State = { nodes: FNode[]; openId: string | null; sharedDeleted?: Tomb[] };
 
 const KEY = 'sv-editor-tree-v1';
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);

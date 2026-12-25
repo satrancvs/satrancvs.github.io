@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { redo, undo } from '@codemirror/commands';
-import { PanelLeftOpen, PanelRightOpen, AlertTriangle, CheckCircle2, Cloud, FileDown, FolderSync } from 'lucide-react';
+import { PanelLeftOpen, PanelRightOpen, AlertTriangle, CheckCircle2, Cloud, FileDown, FolderSync, Users } from 'lucide-react';
 import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarShortcut, MenubarTrigger, MenubarCheckboxItem } from '@/components/ui/menubar';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import allowList from '../../scripts/check-games.allow.json';
@@ -15,6 +15,9 @@ import { LichessError, fetchLichess } from './lichess';
 import { BLOCKS, insertAtCursor, insertBlock, linePrefix, wrap } from './md-commands';
 import { descendants, initialState, loadState, saveState, uid, type FNode, type Meta, type State } from './store';
 import { download, exportTreeZip } from './export';
+import SharedDialog from './SharedDialog';
+import { useShared } from './useShared';
+import { SHARED_ROOT, sharedPath, underShared } from './shared-core';
 import { clearLink, fsSupported, loadLink, openFolder, permission, saveFolder, saveLink, type Link } from './fs-access';
 import HistoryDialog from './HistoryDialog';
 import TitleBlock from './TitleBlock';
@@ -55,7 +58,7 @@ export default function EditorApp() {
   useEffect(() => { try { localStorage.setItem('sv-ed-follow', followPrev ? '1' : '0'); } catch { /* depolama kapalı */ } }, [followPrev]);
   const [tab, setTab] = useState<'onizleme' | 'tahta' | 'sorunlar' | 'anahat' | 'yorumlar'>('onizleme');
   const [light, setLight] = useState(false);
-  const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help' | 'hist'>(null);
+  const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help' | 'hist' | 'share'>(null);
   const [pgnText, setPgnText] = useState('');
   const [liUrl, setLiUrl] = useState('');
   const [liBusy, setLiBusy] = useState(false);
@@ -99,6 +102,13 @@ export default function EditorApp() {
   }, [!!st]); // eslint-disable-line react-hooks/exhaustive-deps
   const stRef = useRef(st);
   stRef.current = st;
+  const shared = useShared(stRef, setSt, writer, !!st);
+  // Paylaşılan dosyalar: düzenleme durunca 3 sn sonra GitHub ile eşitle.
+  useEffect(() => {
+    if (!st || !writer) return;
+    const id = window.setTimeout(() => void shared.sync(), 3000);
+    return () => window.clearTimeout(id);
+  }, [st, writer]); // eslint-disable-line react-hooks/exhaustive-deps
   const syncNow = useCallback(async () => {
     const link = linkRef.current, cur = stRef.current;
     if (!link || !cur) return;
@@ -126,7 +136,7 @@ export default function EditorApp() {
 
   const file = st?.nodes.find((n) => n.id === st.openId && n.type === 'file') ?? null;
   const content = file?.content ?? '';
-  const update = useCallback((fn: (nodes: FNode[]) => FNode[], openId?: string | null) => setSt((s) => (s ? { nodes: fn(s.nodes), openId: openId === undefined ? s.openId : openId } : s)), []);
+  const update = useCallback((fn: (nodes: FNode[]) => FNode[], openId?: string | null) => setSt((s) => (s ? { ...s, nodes: fn(s.nodes), openId: openId === undefined ? s.openId : openId } : s)), []);
   const setContent = useCallback((v: string) => update((ns) => ns.map((n) => (n.id === file?.id ? { ...n, content: v, updatedAt: Date.now() } : n))), [file?.id, update]);
   // ---- Yorumlar (meta.comments) ----
   const comments: Cmt[] = file?.meta?.comments ?? [];
@@ -207,22 +217,26 @@ export default function EditorApp() {
   };
   const renameItem = (id: string) => {
     const n = st?.nodes.find((x) => x.id === id);
+    if (id === SHARED_ROOT) return;
     const name = n && window.prompt('Yeni ad', n.name);
     if (name?.trim()) update((ns) => ns.map((x) => (x.id === id ? { ...x, name: name.trim() } : x)));
   };
   const deleteItem = (id: string) => {
     const n = st?.nodes.find((x) => x.id === id);
-    if (!n || !window.confirm(`“${n.name}” silinsin mi?${n.type === 'folder' ? ' (içindekilerle birlikte)' : ''}`)) return;
+    if (!n || n.id === SHARED_ROOT) return;
     const gone = new Set(descendants(st!.nodes, id));
+    const sharedGone = st!.nodes.filter((x) => gone.has(x.id) && x.remote);
+    if (!window.confirm(`“${n.name}” silinsin mi?${n.type === 'folder' ? ' (içindekilerle birlikte)' : ''}${sharedGone.length ? '\n\nPaylaşılan klasördeki dosyalar herkes için silinir (GitHub geçmişinde kalır).' : ''}`)) return;
     trashNodes(st!.nodes.filter((x) => gone.has(x.id)));
     setSt((s) => {
       if (!s) return s;
       const nodes = s.nodes.filter((x) => !gone.has(x.id));
-      return { nodes, openId: s.openId && gone.has(s.openId) ? nodes.find((x) => x.type === 'file')?.id ?? null : s.openId };
+      const tombs = sharedGone.filter((x) => x.remote).map((x) => ({ path: x.remote!.path, sha: x.remote!.sha, msha: x.remote!.msha }));
+      return { ...s, nodes, sharedDeleted: [...(s.sharedDeleted ?? []), ...tombs], openId: s.openId && gone.has(s.openId) ? nodes.find((x) => x.type === 'file')?.id ?? null : s.openId };
     });
   };
   const moveItem = (id: string, parentId: string | null) => {
-    if (parentId && descendants(st!.nodes, id).includes(parentId)) return;
+    if (id === SHARED_ROOT || (parentId && descendants(st!.nodes, id).includes(parentId))) return;
     update((ns) => ns.map((x) => (x.id === id ? { ...x, parentId } : x)));
   };
   const importFiles = async (files: FileList | null) => {
@@ -240,7 +254,7 @@ export default function EditorApp() {
     linkRef.current = r.link;
     saveLink(r.link);
     setFs({ name: r.link.handle.name, kind: 'ok' });
-    setSt((s) => (s ? { nodes: [...s.nodes.filter((n) => !gone.has(n.id)), ...r.nodes], openId: r.nodes.find((n) => n.type === 'file')?.id ?? null } : s));
+    setSt((s) => (s ? { ...s, nodes: [...s.nodes.filter((n) => !gone.has(n.id)), ...r.nodes], openId: r.nodes.find((n) => n.type === 'file')?.id ?? null } : s));
   };
   const saveDir = async () => {
     if (!linkRef.current) { window.alert('Önce “Bilgisayardan klasör aç” ile bir klasör açın.'); return; }
@@ -344,6 +358,7 @@ export default function EditorApp() {
                 {fsSupported && <MenubarItem onSelect={openDir}>Bilgisayardan klasör aç…</MenubarItem>}
                 {fsSupported && <MenubarItem onSelect={saveDir}>Klasöre şimdi kaydet</MenubarItem>}
                 {fsSupported && fs && <MenubarItem onSelect={unlink}>Klasör bağlantısını kes</MenubarItem>}
+                <MenubarItem onSelect={() => setDlg('share')}>Paylaşılan klasör ve GitHub anahtarı…</MenubarItem>
                 <MenubarSeparator />
                 <MenubarItem disabled={!file} onSelect={() => { setHistTab('surum'); setDlg('hist'); }}>Sürüm geçmişi…</MenubarItem>
                 <MenubarItem onSelect={() => { setHistTab('silinen'); setDlg('hist'); }}>Silinenler…</MenubarItem>
@@ -412,6 +427,10 @@ export default function EditorApp() {
             </MenubarMenu>
           </Menubar>
         </div>
+        <button className={`ed-fs ed-share-chip ${shared.status.kind === 'err' || shared.status.conflicts.length ? 'warn' : ''}`} onClick={() => setDlg('share')}
+          title={shared.status.kind === 'err' ? `Paylaşılan klasör: ${shared.status.detail}` : 'Paylaşılan klasör: durum ve GitHub anahtarı'}>
+          <Users size={15} /> Paylaşılan: {shared.status.conflicts.length ? `${shared.status.conflicts.length} çakışma` : shared.status.kind === 'syncing' ? 'eşitleniyor…' : shared.status.kind === 'err' ? 'bağlantı yok' : shared.status.unsent ? 'anahtar gerekli' : shared.status.kind === 'ok' ? 'eşit' : '…'}
+        </button>
         {fs && (
           <div className={`ed-fs ${fs.kind === 'err' ? 'bad' : fs.kind === 'conflict' || fs.kind === 'perm' ? 'warn' : ''}`}
             title={fs.kind === 'conflict' ? `Diskte başkası değiştirmiş, üzerine yazılmadı: ${fs.detail}. Editördeki hali sürüm geçmişinde saklandı.` : fs.detail ?? ''}>
@@ -442,10 +461,10 @@ export default function EditorApp() {
                 <div className="ed-resize" role="separator" aria-orientation="vertical" aria-label="Paneli yeniden boyutlandır" onPointerDown={startResize} />
             <div className="ed-right">
                   <div className="ed-rtabs">
-                    <button className={tab === 'onizleme' ? 'on' : ''} onClick={() => setTab('onizleme')}>Önizleme</button>
-                    <button className={tab === 'tahta' ? 'on' : ''} onClick={() => setTab('tahta')} disabled={!ref}>Tahta{ref ? ' •' : ''}</button>
-                    <button className={tab === 'yorumlar' ? 'on' : ''} onClick={() => setTab('yorumlar')}>Yorumlar{comments.filter((c) => !c.resolved).length ? ` (${comments.filter((c) => !c.resolved).length})` : ''}</button>
                     <button className={tab === 'anahat' ? 'on' : ''} onClick={() => setTab('anahat')}>Anahat</button>
+                    <button className={tab === 'yorumlar' ? 'on' : ''} onClick={() => setTab('yorumlar')}>Yorumlar{comments.filter((c) => !c.resolved).length ? ` (${comments.filter((c) => !c.resolved).length})` : ''}</button>
+                    <button className={tab === 'tahta' ? 'on' : ''} onClick={() => setTab('tahta')} disabled={!ref}>Tahta</button>
+                    <button className={tab === 'onizleme' ? 'on' : ''} onClick={() => setTab('onizleme')}>Önizleme</button>
                     <button className={tab === 'sorunlar' ? 'on' : ''} onClick={() => setTab('sorunlar')}>Sorunlar{problems.length ? ` (${problems.length})` : ''}</button>
                     <button className="ed-close" title="Paneli kapat" aria-label="Paneli kapat" onClick={() => setShowRight(false)}>×</button>
                   </div>
@@ -505,6 +524,7 @@ export default function EditorApp() {
           </div>
         </div>
       )}
+      <SharedDialog open={dlg === 'share'} onClose={() => setDlg(null)} status={shared.status} nameOf={(id) => { const n = st.nodes.find((x) => x.id === id); return n ? sharedPath(st.nodes, n) : id; }} onSync={() => void shared.sync()} onResolve={(id, how) => void shared.resolve(id, how)} />
       <Dialog open={dlg === 'info'} onOpenChange={(o) => !o && setDlg(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Yazı bilgisi</DialogTitle></DialogHeader>

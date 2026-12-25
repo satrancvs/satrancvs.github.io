@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Chess } from 'chess.js';
 import { FlipVertical } from 'lucide-react';
+import EnginePanel from './EnginePanel';
 import MiniBoard, { fenToMap, mapToPlacement, PIECE_BASE } from './MiniBoard';
 import type { FenRef } from './doc-chunks';
 import { analysisUrl } from './lichess';
@@ -13,6 +14,7 @@ export default function FenEditor({ fref, onReplace }: { fref: FenRef; onReplace
   const [tool, setTool] = useState<string | null>('P');
   const [flip, setFlip] = useState(false);
   const [text, setText] = useState(fref.fen);
+  const [best, setBest] = useState<[string, string] | null>(null);
   useEffect(() => setText(fref.fen), [fref.fen]);
   const parts = fref.fen.split(' ');
   const write = (fen: string, crop = fref.crop) => onReplace(fref.from, fref.to, `[FEN "${fen}"]${crop ? ` (crop: ${crop})` : ''}`);
@@ -28,7 +30,8 @@ export default function FenEditor({ fref, onReplace }: { fref: FenRef; onReplace
   return (
     <div className="ed-game">
       <div className="ed-panel-title"><b>FEN diyagramı</b><span>{ok ? 'Geçerli konum' : 'Şah/taş sayısı uyumsuz olabilir'} · <a className="ed-li" href={analysisUrl(fref.fen)} target="_blank" rel="noopener noreferrer">Lichess’te aç ↗</a></span></div>
-      <div className="ed-board-row"><MiniBoard fen={fref.fen} flip={flip} onSquare={click} size={320} /></div>
+      <div className="ed-board-row"><MiniBoard fen={fref.fen} flip={flip} arrow={best} onSquare={click} size={320} /></div>
+      <EnginePanel fen={fref.fen} onBest={setBest} />
       <div className="ed-palette">
         {['w', 'b'].map((c) => (
           <div key={c}>

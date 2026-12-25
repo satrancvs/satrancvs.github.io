@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, FlipVertical, Trash2 } from 'lucide-react';
 import MiniBoard from './MiniBoard';
+import EnginePanel from './EnginePanel';
 import { Chess } from 'chess.js';
 import { find, gameAt, lastId, nodeById, parseMovetext, playMove, removeFrom, step, writeMovetext, type Line, type PNode, type Tree } from './pgn-tree';
 import { setTag, tagValue, type GameRef } from './doc-chunks';
@@ -18,6 +19,7 @@ export default function GameEditor({ gref, onReplace }: { gref: GameRef; onRepla
   const [sel, setSel] = useState(0);
   const [flip, setFlip] = useState(false);
   const [showTags, setShowTags] = useState(false);
+  const [best, setBest] = useState<[string, string] | null>(null);
   // Ağaç yalnızca metin dışarıdan değişince yeniden okunur; kendi yazdığımız metin için aynı ağaç kullanılır.
   const cache = useRef<{ text: string; fen?: string; tree: Tree } | null>(null);
   const tree: Tree = useMemo(() => {
@@ -73,7 +75,7 @@ export default function GameEditor({ gref, onReplace }: { gref: GameRef; onRepla
     <div className="ed-game">
       <div className="ed-panel-title"><b>{title}</b><span>{status}</span></div>
       <div className="ed-board-row">
-        <MiniBoard fen={game?.fen() ?? 'start'} flip={flip} last={lastMove} onMove={play} size={320} />
+        <MiniBoard fen={game?.fen() ?? 'start'} flip={flip} last={lastMove} arrow={best} onMove={play} size={320} />
       </div>
       <div className="ed-toolbar">
         <button title="Başa" onClick={() => setSel(0)}><ChevronsLeft size={16} /></button>
@@ -85,6 +87,7 @@ export default function GameEditor({ gref, onReplace }: { gref: GameRef; onRepla
         <a className="ed-li" href={PASTE_URL} target="_blank" rel="noopener noreferrer" title="Oyunun PGN’ini panoya kopyalar ve Lichess’in yapıştırma sayfasını açar" onClick={() => { void navigator.clipboard?.writeText(`${header}\n\n${movesText}`); }}>PGN’i Lichess’e ↗</a>
         <button title="Bu hamleyi ve sonrasını sil" onClick={del} disabled={!node}><Trash2 size={16} /></button>
       </div>
+      <EnginePanel fen={game?.fen() ?? ''} onBest={setBest} />
       <div className="ed-moves">
         {!gref.moves && <p className="ed-hint">Bu oyunun hamle metni yok. Tahtada bir hamle oynayın.</p>}
         <MoveLine line={tree.root} ply={startPly(tree.fen)} sel={sel} onSel={setSel} main />
