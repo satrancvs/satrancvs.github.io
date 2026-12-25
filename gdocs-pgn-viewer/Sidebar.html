@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <?!= include('Styles') ?>
+</head>
+<body>
+  <div class="bar">
+    <button id="load" class="btn primary" type="button" title="Read the document and load the game at the cursor (or the selected text)">Load PGN</button>
+  </div>
+  <label class="follow" title="Re-reads the document every 3 seconds: loads the game under the cursor and picks up edits to it">
+    <input type="checkbox" id="follow"> Follow cursor &amp; pick up edits automatically
+  </label>
+  <select id="games" class="hidden" aria-label="Games in this document"></select>
+  <div id="msg" class="msg hidden" role="status" aria-live="polite"></div>
+
+  <div id="gameview" class="hidden">
+    <div id="ginfo" class="ginfo"></div>
+    <div class="boardwrap"><div id="board"></div></div>
+    <div id="status" class="status"></div>
+
+    <div class="nav">
+      <button id="bFirst" class="btn" type="button" title="Start of the game (Home)" aria-label="First">&#x23EE;</button>
+      <button id="bPrev" class="btn" type="button" title="Previous move (&larr;)" aria-label="Previous">&#x25C0;</button>
+      <button id="bNext" class="btn" type="button" title="Next move (&rarr;)" aria-label="Next">&#x25B6;</button>
+      <button id="bLast" class="btn" type="button" title="End of the current line (End)" aria-label="Last">&#x23ED;</button>
+      <button id="bExit" class="btn" type="button" title="Leave this variation and return to where it branches off (&uarr;)" aria-label="Exit variation">&#x2934;</button>
+      <button id="bFlip" class="btn" type="button" title="Flip the board (F)" aria-label="Flip board">&#x21C5;</button>
+    </div>
+
+    <div id="explore" class="explore hidden">
+      <span>Exploring your own moves &mdash; the document and PGN are unchanged.</span>
+      <button id="discard" class="btn" type="button">Back to game</button>
+    </div>
+    <div id="comment" class="comment hidden"></div>
+    <div id="alts" class="alts hidden"></div>
+
+    <div class="listhead">Moves
+      <label><input type="checkbox" id="showCmt" checked> comments</label>
+    </div>
+    <div id="moves" class="moves"></div>
+
+    <div class="fen"><code id="fenText"></code><button id="copyFen" class="btn" type="button">Copy FEN</button></div>
+    <div class="help"><kbd>&larr;</kbd><kbd>&rarr;</kbd> step &nbsp; <kbd>Home</kbd><kbd>End</kbd> jump &nbsp; <kbd>&uarr;</kbd> exit variation &nbsp; <kbd>&darr;</kbd> enter variation &nbsp; <kbd>F</kbd> flip. Click a piece, then a square, to try your own moves.</div>
+  </div>
+
+  <div id="promo" class="promo hidden"><div>Promote to<div class="row"></div><button id="promoCancel" class="btn" type="button" style="margin-top:8px">Cancel</button></div></div>
+
+  <?!= include('ChessJs') ?>
+  <?!= include('Pgn') ?>
+  <?!= include('Board') ?>
+  <?!= include('App') ?>
+</body>
+</html>

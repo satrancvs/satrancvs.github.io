@@ -7,10 +7,21 @@ import { HighlightStyle, syntaxHighlighting, bracketMatching } from '@codemirror
 import { tags as t } from '@lezer/highlight';
 import { linter, lintGutter, type Diagnostic } from '@codemirror/lint';
 import { search, searchKeymap, openSearchPanel } from '@codemirror/search';
-import { checkMarkdown } from '@/lib/check-markdown.js';
+import { checkGame } from '@/lib/check-markdown.js';
 import { chunksWithPos } from './doc-chunks';
+import { cmtRanges, commentsExtension, setCmts } from './comments-ext';
+import { reanchor, type CRange, type Cmt } from './comments-core';
 
-export type Problem = { from: number; to: number; message: string; severity: 'error' | 'warning' };
+/** `fix`: tek tıkla düzeltme; `was` = değiştirilecek aralığın lint anındaki metni (belge bu arada değiştiyse uygulanmaz). */
+export type Fix = { label: string; from: number; to: number; insert: string; was: string };
+export type Problem = { from: number; to: number; message: string; severity: 'error' | 'warning'; fix?: Fix };
+
+export function applyFix(view: EditorView | null, fix: Fix): boolean {
+  if (!view || fix.to > view.state.doc.length || view.state.sliceDoc(fix.from, fix.to) !== fix.was) return false;
+  view.dispatch({ changes: { from: fix.from, to: fix.to, insert: fix.insert }, selection: { anchor: fix.from + fix.insert.length }, scrollIntoView: true });
+  view.focus();
+  return true;
+}
 export type CodeEditorHandle = { view: () => EditorView | null; openSearch: () => void };
 
 const hl = HighlightStyle.define([
@@ -59,41 +70,53 @@ const pgnPlugin = ViewPlugin.fromClass(class {
   update(u: ViewUpdate) { if (u.docChanged) this.decorations = decos(u.view); }
 }, { decorations: (v) => v.decorations });
 
-/** Belgeyi oyun oyun denetler (scripts/check-games.mjs ile aynı kural çekirdeği); her uyarı ilgili oyunun hamle metnine bağlanır. */
+/**
+ * Belgeyi oyun oyun denetler (scripts/check-games.mjs ile aynı kural çekirdeği: `checkGame`).
+ * Her uyarı, sorunun olduğu hamleye/yoruma bağlanır (tüm oyuna değil); mümkünse bir düzeltme önerisi taşır.
+ */
 export function lintDoc(doc: string, allow: unknown[] = []): Problem[] {
   const out: Problem[] = [];
   const cs = chunksWithPos(doc);
-  const seen = new Set<string>();
+  const gameMoves: { white?: string; black?: string; date?: string }[] = [];
+  const allowed = (run: string) => (allow as { file: string; run: string }[]).some((a) => a.file === 'yazı.md' && a.run === run);
   for (let i = 0; i < cs.length; i++) {
     const h = cs[i];
-    if (!/^\[Event\s/.test(h.text.trim())) continue;
+    if (!/^\s*\[Event\s/.test(h.text)) continue;
     const mv = cs[i + 1] && /^\s*(\d+\s*\.|\{)/.test(cs[i + 1].text) ? cs[i + 1] : null;
     if (mv) i++;
-    const r = checkMarkdown(mv ? `${h.text}\n\n${mv.text}` : h.text, 'yazı.md', allow as never[]);
-    const from = (mv ?? h).from;
-    const to = (mv ?? h).to;
-    const strip = (m: string) => m.replace(/^yazı\.md: [^:]*: /, '');
-    r.errors.forEach((e: string) => { const k = `e${from}${e}`; if (!seen.has(k)) { seen.add(k); out.push({ from, to, message: strip(e), severity: 'error' }); } });
-    r.unmarked.forEach((e: string) => out.push({ from, to, message: strip(e), severity: 'warning' }));
+    const r = checkGame(h.text.trim(), mv ? mv.text : null, { file: 'yazı.md', gameMoves, allowed });
+    const lead = h.text.length - h.text.trimStart().length;
+    for (const d of r.diags as { where: 'header' | 'moves'; sev: 'error' | 'warning'; message: string; from: number; to: number; fix?: Omit<Fix, 'was'> }[]) {
+      const base = d.where === 'header' ? h.from + lead : (mv as NonNullable<typeof mv>).from;
+      const at = (n: number) => Math.min(base + n, doc.length);
+      const fix = d.fix ? { ...d.fix, from: at(d.fix.from), to: at(d.fix.to), was: doc.slice(at(d.fix.from), at(d.fix.to)) } : undefined;
+      out.push({ from: at(d.from), to: Math.max(at(d.to), at(d.from) + 1), message: d.message, severity: d.sev, fix });
+    }
   }
   return out;
 }
 
 const CodeEditor = forwardRef<CodeEditorHandle, {
-  value: string; onChange: (v: string) => void; onCursor: (pos: number) => void; onProblems: (p: Problem[]) => void; allow: unknown[]; docKey: string;
-}>(function CodeEditor({ value, onChange, onCursor, onProblems, allow, docKey }, ref) {
+  value: string; onChange: (v: string) => void; onCursor: (pos: number) => void; onProblems: (p: Problem[]) => void; allow: unknown[]; docKey: string; spellcheck?: boolean;
+  comments?: Cmt[]; activeComment?: string | null; onRanges?: (r: CRange[]) => void; onCommentClick?: (id: string) => void;
+}>(function CodeEditor({ value, onChange, onCursor, onProblems, allow, docKey, spellcheck, comments = [], activeComment = null, onRanges, onCommentClick }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
-  const cb = useRef({ onChange, onCursor, onProblems, allow });
-  cb.current = { onChange, onCursor, onProblems, allow };
+  const cb = useRef({ onChange, onCursor, onProblems, allow, spell: !!spellcheck, comments, activeComment, onRanges, onCommentClick });
+  cb.current = { onChange, onCursor, onProblems, allow, spell: !!spellcheck, comments, activeComment, onRanges, onCommentClick };
   const lang = useRef(new Compartment());
+  const spell = useRef(new Compartment());
+  const spellAttrs = (on: boolean) => EditorView.contentAttributes.of({ spellcheck: on ? 'true' : 'false', lang: 'tr', autocorrect: 'off', autocapitalize: 'off' });
   useImperativeHandle(ref, () => ({ view: () => view.current, openSearch: () => view.current && openSearchPanel(view.current) }));
 
   useEffect(() => {
     const lintSource = linter((v) => {
       const probs = lintDoc(v.state.doc.toString(), cb.current.allow);
       cb.current.onProblems(probs);
-      return probs.map((p): Diagnostic => ({ from: Math.min(p.from, v.state.doc.length), to: Math.min(p.to, v.state.doc.length), severity: p.severity, message: p.message }));
+      return probs.map((p): Diagnostic => ({
+        from: Math.min(p.from, v.state.doc.length), to: Math.min(p.to, v.state.doc.length), severity: p.severity, message: p.message,
+        actions: p.fix ? [{ name: p.fix.label, apply: (view) => { applyFix(view, p.fix!); } }] : undefined,
+      }));
     }, { delay: 600 });
     const state = EditorState.create({
       doc: value,
@@ -101,17 +124,38 @@ const CodeEditor = forwardRef<CodeEditorHandle, {
         lineNumbers(), history(), drawSelection(), highlightActiveLine(), bracketMatching(), search({ top: true }), lintGutter(), lintSource, pgnPlugin,
         keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap, indentWithTab]),
         lang.current.of(markdown()),
+        spell.current.of(spellAttrs(cb.current.spell)),
+        commentsExtension((id) => cb.current.onCommentClick?.(id)),
         syntaxHighlighting(hl),
         EditorView.lineWrapping,
         EditorView.updateListener.of((u) => {
-          if (u.docChanged) cb.current.onChange(u.state.doc.toString());
+          if (u.docChanged) { cb.current.onChange(u.state.doc.toString()); if (cb.current.comments.length) cb.current.onRanges?.(cmtRanges(u.state)); }
           if (u.selectionSet || u.docChanged) cb.current.onCursor(u.state.selection.main.head);
         }),
       ],
     });
     view.current = new EditorView({ state, parent: host.current! });
+    syncComments();
     return () => view.current?.destroy();
   }, [docKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Yorum aralıklarını eşitle: bilinenlerin konumu editörden (kaymış hali), yenilerinki kayıttan + alıntıdan bulunur.
+  const syncComments = () => {
+    const v = view.current;
+    if (!v) return;
+    const cur = new Map(cmtRanges(v.state).map((r) => [r.id, r]));
+    const doc = v.state.doc.toString();
+    const items = cb.current.comments.map((c) => {
+      const k = cur.get(c.id);
+      const r = k ?? reanchor(doc, c) ?? { from: -1, to: -1 };
+      return { id: c.id, from: r.from, to: r.to, resolved: !!c.resolved };
+    });
+    v.dispatch({ effects: setCmts.of({ items, active: cb.current.activeComment }) });
+    const moved = items.some((i) => { const c = cb.current.comments.find((x) => x.id === i.id)!; return c.from !== i.from || c.to !== i.to; });
+    if (moved) cb.current.onRanges?.(items.map(({ id, from, to }) => ({ id, from, to })));
+  };
+  useEffect(syncComments, [comments, activeComment]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { view.current?.dispatch({ effects: spell.current.reconfigure(spellAttrs(!!spellcheck)) }); }, [spellcheck]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Belge dışarıdan değiştiyse (ör. oyun düzenleyici yazdı) editörü eşitle.
   useEffect(() => {

@@ -53,7 +53,7 @@ const typo = (a: Article): Article => ({
   title: toTypography(a.title),
   dek: a.dek && toTypography(a.dek),
   excerpt: a.excerpt && toTypography(a.excerpt),
-  body: a.body.map(toTypography),
+  body: (a.body ?? []).map(toTypography),
 });
 
 // "Satranca ilk adım" bölümleri: src/content/satranca-ilk-adim/<ad>.md, adres `satranca-ilk-adim/<ad>` (index.md kitabın sunuş sayfasıdır).
@@ -64,7 +64,12 @@ const bookChunks = (a: Article) => {
   return md ? splitArticle(md).chunks : undefined;
 };
 
-export const ARTICLES: Article[] = (data as Article[]).map((a) => { const chunks = CHUNKS[a.id] ?? bookChunks(a); return typo(chunks ? { ...a, chunks } : a); });
+// Yeni yazılar: `src/content/<id>.md` adlı dosya, `articles.json`'daki `id` ile eşleşirse otomatik bulunur (CHUNKS'a kayıt gerekmez).
+// /editor/ "Siteye aktar" dosyayı bu adla üretir. Yukarıdaki CHUNKS tablosu, dosya adı id'den farklı olan eski yazılar içindir.
+const CONTENT_MD = import.meta.glob('@/content/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const contentChunks = (a: Article) => { const md = CONTENT_MD[`/src/content/${a.id}.md`]; return md ? splitArticle(md).chunks : undefined; };
+
+export const ARTICLES: Article[] = (data as Article[]).map((a) => { const chunks = CHUNKS[a.id] ?? bookChunks(a) ?? contentChunks(a); return typo(chunks ? { ...a, chunks } : a); });
 
 // `draft`: henüz yayımlanmamış yazı. Yalnızca ana sayfadaki "Öne çıkanlar" kartında görünür (tıklanmaz); sayfası, sitemap kaydı, listesi ve
 // bildirimi yoktur. Yazı hazır olunca `draft` kaldırılır.

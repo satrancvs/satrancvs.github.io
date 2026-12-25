@@ -4,6 +4,7 @@ import MiniBoard from './MiniBoard';
 import { Chess } from 'chess.js';
 import { find, gameAt, lastId, nodeById, parseMovetext, playMove, removeFrom, step, writeMovetext, type Line, type PNode, type Tree } from './pgn-tree';
 import { setTag, tagValue, type GameRef } from './doc-chunks';
+import { PASTE_URL, analysisUrl } from './lichess';
 
 const SUF = ['!', '?', '!!', '??', '!?', '?!'];
 const EVAL = ['=', '∞', '⩲', '⩱', '±', '∓', '+-', '-+', '□'];
@@ -49,13 +50,14 @@ export default function GameEditor({ gref, onReplace }: { gref: GameRef; onRepla
   };
   const toggleSuf = (s: string) => edit((n) => { n.suf = n.suf === s ? '' : s; });
   const toggleMark = (s: string) => edit((n) => { n.marks = n.marks.includes(s) ? n.marks.filter((x) => x !== s) : [...n.marks.filter((x) => !EVAL.includes(x)), s]; });
-  const setComment = (raw: string) => {
-    const v = raw.replace(/[{}]/g, '');
-    if (node) { node.comments = v.trim() ? [v] : []; commit(tree); }
-    else { tree.root.lead = v.trim() ? [v] : []; commit(tree); }
+  const setComment = (input: string) => {
+    const v = input.replace(/[{}]/g, '');
+    const raw = v.trim() ? ` ${v.trim()} ` : '';
+    if (node) { node.comments = raw ? [raw] : []; if (node.seq) node.seq = node.seq.filter((x) => x !== 'c' || raw); commit(tree); }
+    else { tree.root.lead = raw ? [raw] : []; commit(tree); }
   };
   const del = () => { if (node) { const id = removeFrom(tree, sel); commit(tree, id); } };
-  const comment = node ? node.comments.join('\n\n') : tree.root.lead.filter((x) => !/^\[/.test(x)).join('\n\n');
+  const comment = node ? node.comments.map((c) => c.trim()).join('\n\n') : tree.root.lead.map((c) => c.trim()).filter((x) => !/^\[/.test(x)).join('\n\n');
   const addMarker = (m: string) => {
     const cur = comment;
     setComment(cur ? `${cur} ${m}` : m);
@@ -79,6 +81,8 @@ export default function GameEditor({ gref, onReplace }: { gref: GameRef; onRepla
         <button title="İleri" onClick={() => setSel(step(tree, sel, 1))}><ChevronRight size={16} /></button>
         <button title="Sona" onClick={() => setSel(lastId(tree))}><ChevronsRight size={16} /></button>
         <button title="Tahtayı çevir" onClick={() => setFlip(!flip)}><FlipVertical size={16} /></button>
+        {game && <a className="ed-li" href={analysisUrl(game.fen())} target="_blank" rel="noopener noreferrer" title="Bu konumu Lichess analiz tahtasında aç">Lichess’te aç ↗</a>}
+        <a className="ed-li" href={PASTE_URL} target="_blank" rel="noopener noreferrer" title="Oyunun PGN’ini panoya kopyalar ve Lichess’in yapıştırma sayfasını açar" onClick={() => { void navigator.clipboard?.writeText(`${header}\n\n${movesText}`); }}>PGN’i Lichess’e ↗</a>
         <button title="Bu hamleyi ve sonrasını sil" onClick={del} disabled={!node}><Trash2 size={16} /></button>
       </div>
       <div className="ed-moves">
@@ -126,7 +130,7 @@ function MoveLine({ line, ply, sel, onSel, main }: { line: Line; ply: number; se
   let needNum = true;
   return (
     <span className={main ? 'ml-main' : 'ml-var'}>
-      {line.lead.filter((c) => !/^\[/.test(c)).map((c, i) => <em key={i} className="ml-c">{c.slice(0, 60)}</em>)}
+      {line.lead.map((c) => c.trim()).filter((c) => !/^\[/.test(c)).map((c, i) => <em key={i} className="ml-c">{c.slice(0, 60)}</em>)}
       {line.nodes.map((n, i) => {
         const p = ply + i;
         const num = p % 2 === 0 ? `${p / 2 + 1}.` : needNum || i === 0 ? `${(p - 1) / 2 + 1}...` : '';
@@ -135,7 +139,7 @@ function MoveLine({ line, ply, sel, onSel, main }: { line: Line; ply: number; se
           <span key={n.id}>
             {num && <span className="ml-n">{num}</span>}
             <button className={`ml-m ${n.id === sel ? 'on' : ''}`} onClick={() => onSel(n.id)}>{n.san}{n.suf}{n.marks.length ? ` ${n.marks.join(' ')}` : ''}</button>
-            {n.comments.length > 0 && <em className="ml-c" title={n.comments.join('\n\n')}> 💬 </em>}
+            {n.comments.length > 0 && <em className="ml-c" title={n.comments.map((c) => c.trim()).join('\n\n')}> 💬 </em>}
             {n.vars.map((v, k) => <span key={k} className="ml-v">(<MoveLine line={v} ply={p} sel={sel} onSel={onSel} />)</span>)}
           </span>
         );

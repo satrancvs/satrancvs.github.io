@@ -1,7 +1,8 @@
 // Yazı dosyaları ve klasörleri tarayıcıda (IndexedDB) tutulur. Tek bir ağaç nesnesi, otomatik kayıt.
 import { get, set } from 'idb-keyval';
 
-export type Meta = { title?: string; dek?: string; author?: string; translator?: string; cat?: string; date?: string; slug?: string };
+import type { Cmt } from './comments-core';
+export type Meta = { title?: string; dek?: string; author?: string; translator?: string; cat?: string; date?: string; slug?: string; comments?: Cmt[] };
 export type FNode = { id: string; parentId: string | null; type: 'folder' | 'file'; name: string; content: string; updatedAt: number; meta?: Meta };
 export type State = { nodes: FNode[]; openId: string | null };
 

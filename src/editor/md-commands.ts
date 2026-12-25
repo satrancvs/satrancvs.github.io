@@ -50,7 +50,6 @@ export function insertAtCursor(view: EditorView, text: string) {
 
 export const BLOCKS = {
   fen: '[FEN "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"]',
-  fenHalf: '[FEN "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"] (crop: top-half)',
   game: '[Event "Etkinlik"]\n[Site "Yer"]\n[Date "2026.01.01"]\n[White "Beyaz"]\n[Black "Siyah"]\n[Result "*"]\n\n1. e4 e5 *',
   player: '[Event "Etkinlik"]\n[Site "Yer"]\n[Date "2026.01.01"]\n[White "Beyaz"]\n[Black "Siyah"]\n[Result "*"]\n[View "player"]\n\n1. e4 e5 *',
   study: '[Event "Etkinlik"]\n[Site "Yer"]\n[Date "2026.01.01"]\n[White "Beyaz"]\n[Black "Siyah"]\n[Result "*"]\n[View "study"]\n\n1. e4 e5 *',

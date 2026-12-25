@@ -1,21 +1,28 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { redo, undo } from '@codemirror/commands';
-import { PanelLeftOpen, AlertTriangle, CheckCircle2, Cloud, FileDown } from 'lucide-react';
+import { PanelLeftOpen, PanelRightOpen, AlertTriangle, CheckCircle2, Cloud, FileDown, FolderSync } from 'lucide-react';
 import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarShortcut, MenubarTrigger, MenubarCheckboxItem } from '@/components/ui/menubar';
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import allowList from '../../scripts/check-games.allow.json';
-import CodeEditor, { type CodeEditorHandle, type Problem } from './CodeEditor';
+import CodeEditor, { applyFix, type CodeEditorHandle, type Problem } from './CodeEditor';
 import FileTree from './FileTree';
 import Preview from './Preview';
 import GameEditor from './GameEditor';
 import FenEditor from './FenEditor';
 import Ribbon, { type Actions } from './Ribbon';
-import { refAt } from './doc-chunks';
+import { outlineOf, refAt } from './doc-chunks';
+import { LichessError, fetchLichess } from './lichess';
 import { BLOCKS, insertAtCursor, insertBlock, linePrefix, wrap } from './md-commands';
 import { descendants, initialState, loadState, saveState, uid, type FNode, type Meta, type State } from './store';
 import { download, exportTreeZip, exportZip } from './export';
-import { fsSupported, openFolder, saveFolder } from './fs-access';
+import { clearLink, fsSupported, loadLink, openFolder, permission, saveFolder, saveLink, type Link } from './fs-access';
+import HistoryDialog from './HistoryDialog';
+import { cmtRanges } from './comments-ext';
+import CommentsPanel, { type Draft } from './CommentsPanel';
+import { applyRanges, newId, reanchor, type CRange, type Cmt } from './comments-core';
+import { recordAuto, snapshot, trashNodes, untrash, type TrashItem } from './history';
+import type { Snap } from './history-core';
+import { useWriterLock } from './useWriterLock';
 import './editor.css';
 
 const CATS = ['Satranç dersleri', 'Satranç tarihi', 'Turnuva günlüğü', 'Analizli oyun', 'Açılış dosyası', 'Özel dosya', 'Söyleşi', 'Literatür inceleme'];
@@ -23,29 +30,82 @@ const CATS = ['Satranç dersleri', 'Satranç tarihi', 'Turnuva günlüğü', 'An
 export default function EditorApp() {
   const [st, setSt] = useState<State | null>(null);
   const [save, setSave] = useState<'ok' | 'dirty' | 'err'>('ok');
+  const [savedAt, setSavedAt] = useState<number | null>(null);
   const [cursor, setCursor] = useState(0);
   const [problems, setProblems] = useState<Problem[]>([]);
   const flag = (k: string, d: boolean) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch { return d; } };
-  const [showTree, setShowTree] = useState(() => flag('sv-ed-tree', true));
+  const [showTree, setShowTree] = useState(() => flag('sv-ed-drawer-tree', false));
   const [ribbonOpen, setRibbonOpen] = useState(() => flag('sv-ed-ribbon', true));
-  useEffect(() => { try { localStorage.setItem('sv-ed-tree', showTree ? '1' : '0'); localStorage.setItem('sv-ed-ribbon', ribbonOpen ? '1' : '0'); } catch { /* depolama kapalı */ } }, [showTree, ribbonOpen]);
-  const [showRight, setShowRight] = useState(true);
-  const [tab, setTab] = useState<'onizleme' | 'tahta' | 'sorunlar'>('onizleme');
+  useEffect(() => { try { localStorage.setItem('sv-ed-drawer-tree', showTree ? '1' : '0'); localStorage.setItem('sv-ed-ribbon', ribbonOpen ? '1' : '0'); } catch { /* depolama kapalı */ } }, [showTree, ribbonOpen]);
+  const [showRight, setShowRight] = useState(() => flag('sv-ed-drawer-right', false));
+  useEffect(() => { try { localStorage.setItem('sv-ed-drawer-right', showRight ? '1' : '0'); } catch { /* depolama kapalı */ } }, [showRight]);
+  const [followPrev, setFollowPrev] = useState(() => flag('sv-ed-follow', true));
+  useEffect(() => { try { localStorage.setItem('sv-ed-follow', followPrev ? '1' : '0'); } catch { /* depolama kapalı */ } }, [followPrev]);
+  const [tab, setTab] = useState<'onizleme' | 'tahta' | 'sorunlar' | 'anahat' | 'yorumlar'>('onizleme');
   const [light, setLight] = useState(false);
-  const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help'>(null);
+  const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help' | 'hist'>(null);
   const [pgnText, setPgnText] = useState('');
+  const [liUrl, setLiUrl] = useState('');
+  const [liBusy, setLiBusy] = useState(false);
+  const [liErr, setLiErr] = useState('');
+  const [spell, setSpell] = useState(() => flag('sv-ed-spell', false));
+  useEffect(() => { try { localStorage.setItem('sv-ed-spell', spell ? '1' : '0'); } catch { /* depolama kapalı */ } }, [spell]);
+  const getFromLichess = async () => {
+    setLiBusy(true); setLiErr('');
+    try { setPgnText(await fetchLichess(liUrl)); }
+    catch (e) { setLiErr(e instanceof LichessError ? e.message : 'Beklenmeyen bir hata oluştu.'); }
+    finally { setLiBusy(false); }
+  };
   const editor = useRef<CodeEditorHandle>(null);
-  const fsRef = useRef<{ handle: Parameters<typeof saveFolder>[0]; rootId: string } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const lock = useWriterLock();
+  const writer = lock.state === 'writer';
+  // Bağlı bilgisayar klasörü (otomatik kayıt): durum çubuğunda gösterilir.
+  const linkRef = useRef<Link | null>(null);
+  const [fs, setFs] = useState<null | { name: string; kind: 'ok' | 'perm' | 'saving' | 'err' | 'conflict'; detail?: string }>(null);
+  const [persisted, setPersisted] = useState<boolean | null>(null);
+  const [histTab, setHistTab] = useState<'surum' | 'silinen'>('surum');
 
   useEffect(() => { loadState().then(setSt); }, []);
-  // Otomatik kayıt (IndexedDB).
+  // Tarayıcının depolamayı kendiliğinden silmesini engellemek için kalıcı depolama iste.
+  useEffect(() => { navigator.storage?.persist?.().then(setPersisted).catch(() => setPersisted(false)); }, []);
+  // Otomatik kayıt (IndexedDB) + sürüm geçmişi. Yalnızca "yazar" sekme kaydeder.
   useEffect(() => {
-    if (!st) return;
+    if (!st || !writer) return;
     setSave('dirty');
-    const id = window.setTimeout(() => saveState(st).then(() => setSave('ok')).catch(() => setSave('err')), 500);
+    const id = window.setTimeout(() => saveState(st).then(() => { setSave('ok'); setSavedAt(Date.now()); recordAuto(st.nodes); }).catch(() => setSave('err')), 500);
     return () => window.clearTimeout(id);
-  }, [st]);
+  }, [st, writer]);
+  // Önceki oturumdan bağlı klasör varsa yeniden bağla (izin için tıklama gerekebilir).
+  useEffect(() => {
+    if (!st || linkRef.current) return;
+    loadLink().then(async (l) => {
+      if (!l || !st.nodes.some((n) => n.id === l.rootId)) return;
+      linkRef.current = l;
+      setFs({ name: l.handle.name, kind: (await permission(l.handle)) ? 'ok' : 'perm' });
+    });
+  }, [!!st]); // eslint-disable-line react-hooks/exhaustive-deps
+  const stRef = useRef(st);
+  stRef.current = st;
+  const syncNow = useCallback(async () => {
+    const link = linkRef.current, cur = stRef.current;
+    if (!link || !cur) return;
+    if (!(await permission(link.handle))) { setFs({ name: link.handle.name, kind: 'perm' }); return; }
+    setFs({ name: link.handle.name, kind: 'saving' });
+    const r = await saveFolder(link, cur.nodes);
+    saveLink(link);
+    if (r.error) setFs({ name: link.handle.name, kind: 'err', detail: r.error });
+    else if (r.conflicts.length) {
+      // Editördeki hali sürüm olarak sakla; diskteki dosyaya dokunulmadı.
+      cur.nodes.filter((n) => r.conflictIds.includes(n.id)).forEach((n) => snapshot(n, 'conflict'));
+      setFs({ name: link.handle.name, kind: 'conflict', detail: r.conflicts.join(', ') });
+    } else setFs({ name: link.handle.name, kind: 'ok', detail: r.written.length ? `${r.written.length} dosya yazıldı` : undefined });
+  }, []);
+  useEffect(() => {
+    if (!st || !writer || !linkRef.current) return;
+    const id = window.setTimeout(syncNow, 2000);
+    return () => window.clearTimeout(id);
+  }, [st, writer, syncNow]);
   useEffect(() => {
     const h = (e: BeforeUnloadEvent) => { if (save === 'dirty') { e.preventDefault(); e.returnValue = ''; } };
     window.addEventListener('beforeunload', h);
@@ -56,6 +116,58 @@ export default function EditorApp() {
   const content = file?.content ?? '';
   const update = useCallback((fn: (nodes: FNode[]) => FNode[], openId?: string | null) => setSt((s) => (s ? { nodes: fn(s.nodes), openId: openId === undefined ? s.openId : openId } : s)), []);
   const setContent = useCallback((v: string) => update((ns) => ns.map((n) => (n.id === file?.id ? { ...n, content: v, updatedAt: Date.now() } : n))), [file?.id, update]);
+  // ---- Yorumlar (meta.comments) ----
+  const comments: Cmt[] = file?.meta?.comments ?? [];
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [activeCmt, setActiveCmt] = useState<string | null>(null);
+  const rangeTimer = useRef(0);
+  useEffect(() => { setDraft(null); setActiveCmt(null); }, [st?.openId]);
+  const patchComments = useCallback((fid: string, fn: (c: Cmt[]) => Cmt[]) => setSt((s) => {
+    if (!s) return s;
+    let changed = false;
+    const nodes = s.nodes.map((n) => {
+      if (n.id !== fid) return n;
+      const cur = n.meta?.comments ?? [];
+      const next = fn(cur);
+      if (next === cur) return n;
+      changed = true;
+      return { ...n, meta: { ...n.meta, comments: next } };
+    });
+    return changed ? { ...s, nodes } : s;
+  }), []);
+  const onRanges = (r: CRange[]) => {
+    const fid = file?.id;
+    if (!fid) return;
+    window.clearTimeout(rangeTimer.current);
+    rangeTimer.current = window.setTimeout(() => patchComments(fid, (c) => applyRanges(c, r)), 700);
+  };
+  const openComments = () => { setShowRight(true); setTab('yorumlar'); };
+  const startComment = () => {
+    const v = V();
+    if (!v) return;
+    let { from, to } = v.state.selection.main;
+    if (from === to) { const w = v.state.wordAt(from); if (!w) { window.alert('Önce yorum yapmak istediğiniz metni seçin.'); return; } from = w.from; to = w.to; }
+    setDraft({ from, to, quote: v.state.sliceDoc(from, to) });
+    openComments();
+  };
+  const submitDraft = (text: string) => {
+    if (!draft || !file) return;
+    const doc = V()?.state.doc.toString() ?? content;
+    const at = reanchor(doc, draft) ?? { from: draft.from, to: draft.to };
+    const c: Cmt = { id: newId(), from: at.from, to: at.to, quote: draft.quote, text, time: Date.now() };
+    patchComments(file.id, (l) => [...l, c]);
+    setDraft(null); setActiveCmt(c.id);
+  };
+  const selectComment = (id: string) => {
+    setActiveCmt(id);
+    const c = comments.find((x) => x.id === id);
+    const v = V();
+    const live = v && cmtRanges(v.state).find((r) => r.id === id);   // editörün bildiği (kaymış) konum
+    if (c && v && live && live.from >= 0) { v.dispatch({ selection: { anchor: Math.min(live.from, v.state.doc.length) }, scrollIntoView: true }); }
+  };
+  const clickComment = (id: string) => { setActiveCmt(id); openComments(); window.setTimeout(() => document.getElementById(`cmt-${id}`)?.scrollIntoView({ block: 'nearest' }), 60); };
+  const editComments = (fn: (l: Cmt[]) => Cmt[]) => file && patchComments(file.id, fn);
+
   const setMeta = (m: Meta) => update((ns) => ns.map((n) => (n.id === file?.id ? { ...n, meta: { ...n.meta, ...m } } : n)));
 
   const ref = useMemo(() => refAt(content, cursor), [content, cursor]);
@@ -90,6 +202,7 @@ export default function EditorApp() {
     const n = st?.nodes.find((x) => x.id === id);
     if (!n || !window.confirm(`“${n.name}” silinsin mi?${n.type === 'folder' ? ' (içindekilerle birlikte)' : ''}`)) return;
     const gone = new Set(descendants(st!.nodes, id));
+    trashNodes(st!.nodes.filter((x) => gone.has(x.id)));
     setSt((s) => {
       if (!s) return s;
       const nodes = s.nodes.filter((x) => !gone.has(x.id));
@@ -109,14 +222,34 @@ export default function EditorApp() {
   const openDir = async () => {
     const r = await openFolder();
     if (!r) return;
-    fsRef.current = { handle: r.handle, rootId: r.rootId };
-    update((ns) => [...ns, ...r.nodes], r.nodes.find((n) => n.type === 'file')?.id ?? null);
+    const old = linkRef.current;
+    if (old && !window.confirm('Önceki bağlı klasör ağaçtan çıkarılır (diskteki dosyalara dokunulmaz). Devam?')) return;
+    const gone = new Set(old ? descendants(st!.nodes, old.rootId) : []);
+    linkRef.current = r.link;
+    saveLink(r.link);
+    setFs({ name: r.link.handle.name, kind: 'ok' });
+    setSt((s) => (s ? { nodes: [...s.nodes.filter((n) => !gone.has(n.id)), ...r.nodes], openId: r.nodes.find((n) => n.type === 'file')?.id ?? null } : s));
   };
   const saveDir = async () => {
-    if (!fsRef.current || !st) { window.alert('Önce “Bilgisayardan klasör aç” ile bir klasör açın.'); return; }
-    const scope = descendants(st.nodes, fsRef.current.rootId);
-    await saveFolder(fsRef.current.handle, fsRef.current.rootId, st.nodes.filter((n) => scope.includes(n.id)));
-    setSave('ok');
+    if (!linkRef.current) { window.alert('Önce “Bilgisayardan klasör aç” ile bir klasör açın.'); return; }
+    await syncNow();
+  };
+  const reconnect = async () => {
+    const l = linkRef.current;
+    if (l && (await permission(l.handle, true))) { setFs({ name: l.handle.name, kind: 'ok' }); update((n) => n); }
+  };
+  const unlink = () => { linkRef.current = null; clearLink(); setFs(null); };
+  const restoreSnap = (sn: Snap) => {
+    if (!file) return;
+    snapshot(file, 'restore');
+    update((ns) => ns.map((n) => (n.id === file.id ? { ...n, content: sn.content, meta: sn.meta, updatedAt: Date.now() } : n)));
+  };
+  const restoreTrash = (it: TrashItem) => {
+    untrash(it.t);
+    const ids = new Set(it.nodes.map((n) => n.id));
+    const exist = new Set(st!.nodes.map((n) => n.id));
+    const back = it.nodes.filter((n) => !exist.has(n.id)).map((n) => (n.parentId && !ids.has(n.parentId) && !exist.has(n.parentId) ? { ...n, parentId: null } : n));
+    update((ns) => [...ns, ...back], back.find((n) => n.type === 'file')?.id);
   };
 
   const a: Actions = {
@@ -125,10 +258,11 @@ export default function EditorApp() {
     h3: withView((v) => linePrefix(v, '### ')), h4: withView((v) => linePrefix(v, '#### ')), ul: withView((v) => linePrefix(v, '- ')), ol: withView((v) => linePrefix(v, '1. ')), quoteLine: withView((v) => linePrefix(v, '> ')),
     link: withView((v) => { const url = window.prompt('Adres', 'https://'); if (url) wrap(v, '[', `](${url})`, 'bağlantı metni'); }),
     insQuote: withView((v) => insertBlock(v, BLOCKS.quote)), insExercise: withView((v) => insertBlock(v, BLOCKS.exercise)), insImage: withView((v) => insertBlock(v, BLOCKS.image)), insMore: withView((v) => insertBlock(v, BLOCKS.more)),
-    insFen: withView((v) => insertBlock(v, BLOCKS.fen)), insFenHalf: withView((v) => insertBlock(v, BLOCKS.fenHalf)),
+    insFen: withView((v) => insertBlock(v, BLOCKS.fen)),
     insGame: withView((v) => insertBlock(v, BLOCKS.game)), insPlayer: withView((v) => insertBlock(v, BLOCKS.player)), insStudy: withView((v) => insertBlock(v, BLOCKS.study)),
     insD: withView((v) => insertAtCursor(v, ' [D] ')), insP: withView((v) => insertAtCursor(v, ' [P] ')),
-    pastePgn: () => { setPgnText(''); setDlg('pgn'); },
+    addComment: () => startComment(),
+    pastePgn: () => { setPgnText(''); setLiUrl(''); setLiErr(''); setDlg('pgn'); },
     problems: () => { setShowRight(true); setTab('sorunlar'); },
     toggleTree: () => setShowTree((x) => !x), togglePreview: () => setShowRight((x) => !x), toggleTheme: () => setLight((x) => !x),
     exportZip: () => { if (file) exportZip(file); },
@@ -153,24 +287,33 @@ export default function EditorApp() {
     v.focus();
   };
 
+  // [D] / [P] yalnızca bir oyunun hamle metnindeki { yorum } içinde anlamlıdır.
+  const inComment = useMemo(() => {
+    if (!ref || ref.kind !== 'game' || !ref.moves || cursor < ref.moves.from || cursor > ref.moves.to) return false;
+    const before = content.slice(ref.moves.from, cursor);
+    return (before.match(/\{/g) || []).length > (before.match(/\}/g) || []).length;
+  }, [ref, content, cursor]);
+  const outline = useMemo(() => outlineOf(content), [content]);
+  const curOutline = outline.reduce((acc, o, i) => (o.from <= cursor ? i : acc), -1);
   const words = content.trim() ? content.trim().split(/\s+/).length : 0;
   const errs = problems.filter((p) => p.severity === 'error').length;
   const warns = problems.length - errs;
 
   if (!st) return <div className="ed-loading">Yükleniyor…</div>;
 
-  const treePanel = showTree && (
+  const treeDrawer = showTree && (
     <>
-      <ResizablePanel id="tree" order={1} defaultSize={17} minSize={11} maxSize={32}>
-        <FileTree nodes={st.nodes} openId={st.openId} onOpen={(id) => update((n) => n, id)} onNew={newItem} onCollapse={() => setShowTree(false)} onRename={renameItem} onDelete={deleteItem} onMove={moveItem} />
-      </ResizablePanel>
-      <ResizableHandle withHandle />
+      <div className="ed-backdrop" onClick={() => setShowTree(false)} />
+      <aside className="ed-drawer left" aria-label="Yazılar" onKeyDown={(e) => { if (e.key === 'Escape') setShowTree(false); }}>
+        <FileTree nodes={st.nodes} openId={st.openId} onOpen={(id) => { update((n) => n, id); setShowTree(false); }} onNew={newItem} onCollapse={() => setShowTree(false)} onRename={renameItem} onDelete={deleteItem} onMove={moveItem} />
+      </aside>
     </>
   );
 
   return (
     <div className="ed-root" onKeyDown={(e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveState(st).then(() => setSave('ok')); }
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (writer) { saveState(st).then(() => { setSave('ok'); setSavedAt(Date.now()); }); if (file) snapshot(file, 'manual'); syncNow(); } }
+      if ((e.ctrlKey || e.metaKey) && e.altKey && e.code === 'KeyM') { e.preventDefault(); startComment(); }
       if ((e.ctrlKey || e.metaKey) && e.key === 'b') { e.preventDefault(); a.bold(); }
       if ((e.ctrlKey || e.metaKey) && e.key === 'i') { e.preventDefault(); a.italic(); }
     }}>
@@ -188,7 +331,11 @@ export default function EditorApp() {
                 <MenubarSeparator />
                 <MenubarItem onSelect={() => fileInput.current?.click()}>İçe aktar (.md)…</MenubarItem>
                 {fsSupported && <MenubarItem onSelect={openDir}>Bilgisayardan klasör aç…</MenubarItem>}
-                {fsSupported && <MenubarItem onSelect={saveDir}>Açılan klasöre kaydet</MenubarItem>}
+                {fsSupported && <MenubarItem onSelect={saveDir}>Klasöre şimdi kaydet</MenubarItem>}
+                {fsSupported && fs && <MenubarItem onSelect={unlink}>Klasör bağlantısını kes</MenubarItem>}
+                <MenubarSeparator />
+                <MenubarItem disabled={!file} onSelect={() => { setHistTab('surum'); setDlg('hist'); }}>Sürüm geçmişi…</MenubarItem>
+                <MenubarItem onSelect={() => { setHistTab('silinen'); setDlg('hist'); }}>Silinenler…</MenubarItem>
                 <MenubarSeparator />
                 <MenubarItem disabled={!file} onSelect={() => file && download(file.name, file.content)}>İndir (.md)</MenubarItem>
                 <MenubarItem onSelect={() => exportTreeZip(st.nodes)}>Tümünü indir (.zip)</MenubarItem>
@@ -210,6 +357,8 @@ export default function EditorApp() {
               <MenubarContent>
                 <MenubarCheckboxItem checked={showTree} onCheckedChange={setShowTree}>Dosya paneli</MenubarCheckboxItem>
                 <MenubarCheckboxItem checked={showRight} onCheckedChange={setShowRight}>Önizleme / tahta paneli</MenubarCheckboxItem>
+                <MenubarCheckboxItem checked={followPrev} onCheckedChange={setFollowPrev}>Önizleme imleci izlesin</MenubarCheckboxItem>
+                <MenubarCheckboxItem checked={spell} onCheckedChange={setSpell}>Yazım denetimi (Türkçe)</MenubarCheckboxItem>
                 <MenubarCheckboxItem checked={light} onCheckedChange={setLight}>Açık tema önizleme</MenubarCheckboxItem>
               </MenubarContent>
             </MenubarMenu>
@@ -223,8 +372,10 @@ export default function EditorApp() {
                 <MenubarSeparator />
                 <MenubarItem onSelect={a.insFen}>FEN diyagramı</MenubarItem>
                 <MenubarItem onSelect={a.insGame}>Oyun (PGN)</MenubarItem>
-                <MenubarItem onSelect={a.pastePgn}>PGN yapıştır…</MenubarItem>
+                <MenubarItem onSelect={a.pastePgn}>PGN yapıştır / Lichess’ten al…</MenubarItem>
                 <MenubarItem onSelect={a.insMore}>“Devamı gelecek”</MenubarItem>
+                <MenubarSeparator />
+                <MenubarItem onSelect={a.addComment}>Yorum ekle <MenubarShortcut>Ctrl+Alt+M</MenubarShortcut></MenubarItem>
               </MenubarContent>
             </MenubarMenu>
             <MenubarMenu>
@@ -249,56 +400,79 @@ export default function EditorApp() {
             </MenubarMenu>
           </Menubar>
         </div>
-        <div className="ed-save" title={save === 'err' ? 'Tarayıcı depolaması kullanılamıyor: yazıyı .md olarak indirin' : ''}>
-          <Cloud size={15} /> {save === 'ok' ? 'Tarayıcıda kaydedildi' : save === 'dirty' ? 'Kaydediliyor…' : 'Kaydedilemedi!'}
+        {fs && (
+          <div className={`ed-fs ${fs.kind === 'err' ? 'bad' : fs.kind === 'conflict' || fs.kind === 'perm' ? 'warn' : ''}`}
+            title={fs.kind === 'conflict' ? `Diskte başkası değiştirmiş, üzerine yazılmadı: ${fs.detail}. Editördeki hali sürüm geçmişinde saklandı.` : fs.detail ?? ''}>
+            <FolderSync size={15} /> {fs.name}: {fs.kind === 'ok' ? 'kaydedildi' : fs.kind === 'saving' ? 'yazılıyor…' : fs.kind === 'perm' ? 'izin gerekli' : fs.kind === 'conflict' ? 'diskte değişiklik var, yazılmadı' : 'yazılamadı'}
+            {fs.kind === 'perm' && <button className="ed-fsbtn" onClick={reconnect}>Yeniden bağlan</button>}
+          </div>
+        )}
+        <div className="ed-save" title={save === 'err' ? 'Tarayıcı depolaması kullanılamıyor: yazıyı .md olarak indirin' : persisted === false ? 'Tarayıcı depolamayı gerekirse silebilir: yedek için klasör bağlayın ya da Dosya → Tümünü indir' : 'Tarayıcı depolaması kalıcı'}>
+          <Cloud size={15} /> {save === 'ok' ? `Tarayıcıda kaydedildi${savedAt ? ' · ' + new Date(savedAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : ''}` : save === 'dirty' ? 'Kaydediliyor…' : 'Kaydedilemedi!'}
         </div>
         <button className="ed-export" disabled={!file} onClick={() => file && exportZip(file)}><FileDown size={15} /> Siteye aktar</button>
       </header>
-      <Ribbon a={a} flags={{ preview: showRight, tree: showTree, light }} collapsed={!ribbonOpen} onToggle={() => setRibbonOpen((x) => !x)} />
+      <Ribbon a={a} flags={{ preview: showRight, tree: showTree, light, inComment }} collapsed={!ribbonOpen} onToggle={() => setRibbonOpen((x) => !x)} />
       <div className="ed-main">
         {!showTree && <button className="ed-rail" title="Yazılar panelini aç" aria-label="Yazılar panelini aç" onClick={() => setShowTree(true)}><PanelLeftOpen size={18} /></button>}
-        <ResizablePanelGroup direction="horizontal">
-          {treePanel}
-          <ResizablePanel id="page" order={2} defaultSize={showRight ? 45 : 83} minSize={25}>
-            <div className="ed-desk">
+        <div className="ed-desk">
               {file ? (
                 <div className="ed-page">
-                  <CodeEditor ref={editor} docKey={file.id} value={content} onChange={setContent} onCursor={setCursor} onProblems={setProblems} allow={allowList as unknown[]} />
+                  <CodeEditor ref={editor} spellcheck={spell} comments={comments} activeComment={activeCmt} onRanges={onRanges} onCommentClick={clickComment} docKey={file.id} value={content} onChange={setContent} onCursor={setCursor} onProblems={setProblems} allow={allowList as unknown[]} />
                 </div>
               ) : <div className="ed-empty">Soldan bir yazı seçin ya da yenisini oluşturun.</div>}
             </div>
-          </ResizablePanel>
-          {showRight && (
-            <>
-              <ResizableHandle withHandle />
-              <ResizablePanel id="right" order={3} defaultSize={38} minSize={22}>
+        {!showRight && <button className="ed-rail right" title="Önizleme, tahta, anahat ve sorunlar panelini aç" aria-label="Sağ paneli aç" onClick={() => setShowRight(true)}><PanelRightOpen size={18} /></button>}
+        {treeDrawer}
+        {showRight && (
+          <aside className="ed-drawer right" aria-label="Önizleme ve araçlar" onKeyDown={(e) => { if (e.key === 'Escape') setShowRight(false); }}>
                 <div className="ed-right">
                   <div className="ed-rtabs">
                     <button className={tab === 'onizleme' ? 'on' : ''} onClick={() => setTab('onizleme')}>Önizleme</button>
                     <button className={tab === 'tahta' ? 'on' : ''} onClick={() => setTab('tahta')} disabled={!ref}>Tahta{ref ? ' •' : ''}</button>
+                    <button className={tab === 'yorumlar' ? 'on' : ''} onClick={() => setTab('yorumlar')}>Yorumlar{comments.filter((c) => !c.resolved).length ? ` (${comments.filter((c) => !c.resolved).length})` : ''}</button>
+                    <button className={tab === 'anahat' ? 'on' : ''} onClick={() => setTab('anahat')}>Anahat</button>
                     <button className={tab === 'sorunlar' ? 'on' : ''} onClick={() => setTab('sorunlar')}>Sorunlar{problems.length ? ` (${problems.length})` : ''}</button>
+                    <button className="ed-close" title="Paneli kapat" aria-label="Paneli kapat" onClick={() => setShowRight(false)}>×</button>
                   </div>
                   <div className="ed-rbody">
                     {/* Önizleme sekme değişince yeniden kurulmasın diye gizlenir, kaldırılmaz. */}
-                    <div style={{ display: tab === 'onizleme' ? 'block' : 'none', height: '100%' }}><Preview md={content} meta={file?.meta} light={light} /></div>
+                    <div style={{ display: tab === 'onizleme' ? 'block' : 'none', height: '100%' }}><Preview md={content} meta={file?.meta} light={light} cursor={cursor} follow={followPrev && tab === 'onizleme'} /></div>
                     {tab === 'tahta' && ref?.kind === 'game' && <GameEditor gref={ref} onReplace={replace} />}
                     {tab === 'tahta' && ref?.kind === 'fen' && <FenEditor fref={ref} onReplace={replace} />}
+                    {tab === 'yorumlar' && (
+                      <CommentsPanel comments={comments} draft={draft} activeId={activeCmt} onSubmitDraft={submitDraft} onCancelDraft={() => setDraft(null)} onSelect={selectComment}
+                        onReply={(id, text) => editComments((l) => l.map((c) => (c.id === id ? { ...c, replies: [...(c.replies ?? []), { id: newId(), text, time: Date.now() }] } : c)))}
+                        onResolve={(id, resolved) => editComments((l) => l.map((c) => (c.id === id ? { ...c, resolved } : c)))}
+                        onDelete={(id) => { editComments((l) => l.filter((c) => c.id !== id)); if (activeCmt === id) setActiveCmt(null); }} />
+                    )}
+                    {tab === 'anahat' && (
+                      <div className="ed-outline">
+                        {outline.length === 0 && <p className="ok">Henüz başlık (###) ya da oyun yok.</p>}
+                        {outline.map((o, i) => (
+                          <button key={i} className={`${o.kind}${i === curOutline ? ' cur' : ''}`} style={{ paddingLeft: 10 + (o.kind === 'heading' ? (o.level - 1) * 14 : 28) }} onClick={() => jump({ from: o.from, to: o.to, message: '', severity: 'warning' })}>
+                            {o.kind === 'game' ? '♞ ' : ''}{o.title}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     {tab === 'sorunlar' && (
                       <div className="ed-problems">
                         {problems.length === 0 && <p className="ok"><CheckCircle2 size={16} /> Oyunlarda sorun bulunmadı.</p>}
                         {problems.map((p, i) => (
-                          <button key={i} className={p.severity} onClick={() => jump(p)}>
-                            <AlertTriangle size={14} /> <span>{p.message}</span>
-                          </button>
+                          <div key={i} className="ed-prow">
+                            <button className={p.severity} onClick={() => jump(p)}>
+                              <AlertTriangle size={14} /> <span>{p.message}</span>
+                            </button>
+                            {p.fix && <button className="ed-fsbtn" title="Tek tıkla düzelt" onClick={() => { if (!applyFix(V(), p.fix!)) window.alert('Metin bu arada değişti; sorun listesi yenilenince tekrar deneyin.'); }}>{p.fix.label}</button>}
+                          </div>
                         ))}
                       </div>
                     )}
                   </div>
                 </div>
-              </ResizablePanel>
-            </>
-          )}
-        </ResizablePanelGroup>
+          </aside>
+        )}
       </div>
       <footer className="ed-status">
         <span>{words} sözcük</span>
@@ -306,6 +480,17 @@ export default function EditorApp() {
         <span>{file ? file.meta?.title || file.name : ''}</span>
       </footer>
 
+      <HistoryDialog open={dlg === 'hist'} onClose={() => setDlg(null)} file={file} tab={histTab} onTab={setHistTab} onRestore={restoreSnap}
+        onSnapshot={() => file && snapshot(file, 'manual')} onUntrash={restoreTrash} />
+      {lock.state === 'blocked' && (
+        <div className="ed-lock" role="alertdialog" aria-modal="true">
+          <div>
+            <p><b>Editör başka bir sekmede açık.</b></p>
+            <p>İki sekme aynı kayda yazarsa biri ötekinin değişikliklerini siler. Bu sekmede yazmak için buraya geçebilirsiniz; öteki sekme salt-okunur kalır ve kaydetmez. (Bu sekmede görünen yazılar eski olabilir; geçişte son kayıt yeniden yüklenir.)</p>
+            <button className="ed-btn" onClick={() => loadState().then((s) => { setSt(s); lock.takeOver(); })}>Bu sekmede devam et</button>
+          </div>
+        </div>
+      )}
       <Dialog open={dlg === 'info'} onOpenChange={(o) => !o && setDlg(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Yazı bilgisi</DialogTitle></DialogHeader>
@@ -320,7 +505,12 @@ export default function EditorApp() {
       </Dialog>
       <Dialog open={dlg === 'pgn'} onOpenChange={(o) => !o && setDlg(null)}>
         <DialogContent>
-          <DialogHeader><DialogTitle>PGN yapıştır</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>PGN yapıştır ya da Lichess’ten al</DialogTitle></DialogHeader>
+          <div className="ed-li-row">
+            <input value={liUrl} onChange={(e) => setLiUrl(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && liUrl.trim() && !liBusy) void getFromLichess(); }} placeholder="Lichess oyun, Study ya da Study bölümü bağlantısı" aria-label="Lichess bağlantısı" />
+            <button className="ed-btn" disabled={!liUrl.trim() || liBusy} onClick={getFromLichess}>{liBusy ? 'Alınıyor…' : 'Getir'}</button>
+          </div>
+          {liErr && <p className="ed-li-err" role="alert">{liErr}</p>}
           <textarea className="ed-pgn" rows={12} value={pgnText} onChange={(e) => setPgnText(e.target.value)} placeholder={'[Event "…"]\n[White "…"]\n[Black "…"]\n\n1. e4 e5 …'} />
           <DialogFooter><button className="ed-btn" onClick={insertPgn}>Ekle</button></DialogFooter>
         </DialogContent>

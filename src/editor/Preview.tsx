@@ -3,10 +3,11 @@ import { MemoryRouter } from 'react-router-dom';
 import Markdown from 'markdown-to-jsx';
 import ArticleBody, { splitArticle } from '@/components/ArticleBody';
 import { toTypography } from '@/lib/curly.js';
+import { anchorAt, keyOf } from './doc-chunks';
 import type { Meta } from './store';
 
 /** Sitedeki yazı sayfasının aynısı: ArticleBody + site.css. Değişiklikten ~0,8 sn sonra yeniden kurulur (ChessPublica DOM'u değiştirdiği için bölüm baştan çizilir). */
-export default function Preview({ md, meta, light }: { md: string; meta?: Meta; light: boolean }) {
+export default function Preview({ md, meta, light, cursor = 0, follow = false }: { md: string; meta?: Meta; light: boolean; cursor?: number; follow?: boolean }) {
   const [state, setState] = useState({ md, v: 0 });
   const wrap = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -18,6 +19,25 @@ export default function Preview({ md, meta, light }: { md: string; meta?: Meta; 
     }, 800);
     return () => window.clearTimeout(id);
   }, [md]); // eslint-disable-line react-hooks/exhaustive-deps
+  // İmleç izleme: imlecin bulunduğu paragraf/başlık/oyun önizlemede görünür değilse oraya kaydırır (görünürse dokunmaz).
+  useEffect(() => {
+    if (!follow) return;
+    const id = window.setTimeout(() => {
+      const box = wrap.current;
+      if (!box || box.offsetParent === null) return;
+      const a = anchorAt(md, cursor);
+      if (!a) return;
+      const sel = a.kind === 'game' ? '.game-names' : a.kind === 'heading' ? 'h1, h2, h3, h4, h5' : 'p, li, blockquote, td, figcaption';
+      const el = Array.from(box.querySelectorAll<HTMLElement>(sel)).find((e) => keyOf(e.textContent ?? '').includes(a.key));
+      if (!el) return;
+      const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+      if (r.top >= b.top + b.height * 0.12 && r.bottom <= b.bottom - b.height * 0.2) return;
+      box.scrollTo({ top: box.scrollTop + (r.top - b.top) - b.height * 0.3, behavior: 'smooth' });
+      el.classList.add('ed-flash');
+      window.setTimeout(() => el.classList.remove('ed-flash'), 1100);
+    }, 250);
+    return () => window.clearTimeout(id);
+  }, [cursor, follow, state.v]); // eslint-disable-line react-hooks/exhaustive-deps
   const chunks = splitArticle(state.md).chunks;
   const cat = meta?.cat;
   return (
