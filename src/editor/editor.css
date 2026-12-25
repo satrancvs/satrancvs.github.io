@@ -146,7 +146,7 @@ body { background: #f9fbfd; font-family: system-ui, -apple-system, 'Segoe UI', R
 /* Sayfa üstü: başlık / dek / künye (meta). */
 .ed-head { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #eceff4; }
 .ed-head input, .ed-head textarea { width: 100%; border: 0; outline: 0; background: transparent; font: inherit; color: #202124; padding: 2px 0; box-sizing: border-box; resize: none; }
-.ed-head .ed-doc-title { font-size: 34px; line-height: 1.2; font-weight: 700; font-family: Georgia, 'Times New Roman', serif; }
+.ed-head .ed-doc-title { font-size: 34px; line-height: 1.2; font-weight: 700; font-family: Georgia, 'Times New Roman', serif; overflow: hidden; overflow-wrap: break-word; }
 .ed-head .ed-doc-dek { font-size: 18px; line-height: 1.5; color: #4a4d52; font-family: Georgia, 'Times New Roman', serif; margin-top: 6px; overflow: hidden; }
 .ed-head ::placeholder { color: #b4b8bf; }
 .ed-byline { display: flex; gap: 10px; align-items: center; margin-top: 10px; font-size: 13px; } .ed-byline input { width: auto; flex: 1; min-width: 0; border-bottom: 1px dashed #dadce0; color: #5f6368; }

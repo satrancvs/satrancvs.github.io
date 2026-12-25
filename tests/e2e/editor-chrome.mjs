@@ -36,6 +36,9 @@ assert.equal(h1, 'Deneme Başlığı'); console.log('ok   title and dek typed on
 await page.waitForTimeout(1500);   // otomatik kayıt ~0,5 sn gecikmeli
 await page.reload(); await page.waitForSelector('.ed-doc-title');
 assert.equal(await page.inputValue('.ed-doc-title'), 'Deneme Başlığı'); assert.equal(await page.inputValue('.ed-doc-dek'), 'Bu bir dek cümlesidir.'); console.log('ok   title and dek are saved');
+{ const box = () => page.$eval('.ed-doc-title', (e) => ({ h: e.clientHeight, sh: e.scrollHeight, sw: e.scrollWidth, w: e.clientWidth })); const one = await box();
+  await page.fill('.ed-doc-title', 'Mar del Plata, 1982: Jan Timman ve uzun bir zaferin ayrıntılı anatomisi üzerine notlar'); await page.waitForTimeout(100); const b = await box();
+  assert.ok(b.h > one.h * 1.5 && b.sh <= b.h && b.sw <= b.w, JSON.stringify(b)); await page.fill('.ed-doc-title', 'Deneme Başlığı'); console.log('ok   a long title wraps instead of scrolling'); }
 // sekmeler tek satır
 if (!(await page.$('.ed-dock'))) await page.click('.ed-rail.right');
 const rows = await page.$$eval('.ed-rtabs button', (bs) => bs.map((b) => Math.round(b.getBoundingClientRect().height)));
