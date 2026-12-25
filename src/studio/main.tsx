@@ -5,4 +5,4 @@ import '../editor/editor.css';
 import Gate from '../editor/Gate';
 import StudioApp from './StudioApp';
 
-createRoot(document.getElementById('root')!).render(<Gate name="Paylaşım stüdyosu"><StudioApp /></Gate>);
+createRoot(document.getElementById('root')!).render(<Gate name="Stüdyo"><StudioApp /></Gate>);

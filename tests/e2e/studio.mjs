@@ -31,6 +31,8 @@ const px = (n) => page.$eval(`.st-strip > button:nth-of-type(${n}) canvas`, (c) 
 await page.click('.st-strip > button:nth-of-type(2)'); await page.click('.st-theme button:has-text("Açık")'); await page.waitForTimeout(700); assert.deepEqual([await lit(1), await lit(2), await lit(3)], [false, true, false]);
 await page.reload(); await ready(page); assert.ok(await lit(2) && !(await lit(1))); await page.click('.st-strip > button:nth-of-type(2)');
 await page.click('.st-theme button:has-text("Tümüne uygula")'); await page.waitForTimeout(900); for (const n of [1, 2, 3, 4, 5, 6]) assert.ok(await lit(n), `slide ${n} light`);
+{ const q = await page.$eval('.st-stage canvas', (c) => { const g = c.getContext('2d'); const y = c.height - 128; return [[11, 11], [33, 11], [11, 33], [33, 33]].map(([a, b]) => [...g.getImageData(96 + a, y + b, 1, 1).data].slice(0, 3)); });
+  assert.deepEqual(q, [[200, 137, 62], [14, 12, 10], [14, 12, 10], [241, 233, 220]], 'logo colours are the same on light'); }
 if (SHOTS) { const z = await zipOf(page); for (const f of Object.keys(z)) if (f.endsWith('.png')) fs.writeFileSync(`${SHOTS}/light-${f}`, z[f]); await page.screenshot({ path: `${SHOTS}/ui-light.png` });
   await page.click('.st-tabs button:has-text("Story")'); await ready(page); await page.click('.st-theme button:has-text("Açık")'); await page.click('.st-theme button:has-text("Tümüne uygula")'); await page.waitForTimeout(500); const y = await zipOf(page); for (const f of Object.keys(y)) if (f.endsWith('.png')) fs.writeFileSync(`${SHOTS}/light-${f}`, y[f]); }
 console.log('ok   light theme per slide, saved, and applied to all');
