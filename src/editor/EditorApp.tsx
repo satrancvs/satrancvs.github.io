@@ -44,8 +44,9 @@ export default function EditorApp() {
   const startResize = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     const startX = e.clientX, start = rw;
+    document.body.classList.add('ed-resizing');   // iframe (önizleme) sürükleme olaylarını yutmasın
     const move = (ev: PointerEvent) => setRw(Math.min(900, Math.max(320, start + (startX - ev.clientX))));
-    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); setRw((w) => { try { localStorage.setItem('sv-ed-rw', String(w)); } catch { /* depolama kapalı */ } return w; }); };
+    const up = () => { document.body.classList.remove('ed-resizing'); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); setRw((w) => { try { localStorage.setItem('sv-ed-rw', String(w)); } catch { /* depolama kapalı */ } return w; }); };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
   };
   const [showRight, setShowRight] = useState(() => flag('sv-ed-drawer-right', false));
