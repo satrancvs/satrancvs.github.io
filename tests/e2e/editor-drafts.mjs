@@ -1,0 +1,23 @@
+// Sitedeki yayınlanmamış yazılar sol panelde listelenir; tıklayınca yerel kopya olarak açılır (üst bilgisiyle), ikinci tıklama aynı kopyayı açar.
+import assert from 'node:assert/strict';
+import { chromium } from './_auth.mjs';
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
+const page = await (await browser.newContext({ viewport: { width: 1400, height: 850 } })).newPage();
+const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+await page.route('https://api.github.com/**', (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
+await page.goto(process.env.EDITOR_URL || 'http://localhost:4173/editor/'); await page.waitForSelector('.cm-content');
+await page.click('.ed-rail:not(.right)'); await page.waitForSelector('.ed-drafts');
+const names = await page.$$eval('.ed-drafts .ed-draft span', (s) => s.map((x) => x.textContent));
+assert.ok(names.some((n) => /Philidor/.test(n)) && names.some((n) => /Müntehâ/.test(n)) && names.length >= 8, names.join(' | '));
+console.log(`ok   ${names.length} unpublished articles listed (taslak + book chapters)`);
+await page.click('.ed-drafts .ed-draft:has-text("Philidor")');
+await page.waitForFunction(() => document.querySelector('.ed-doc-title')?.value.includes('Philidor'));
+const len = (await page.$eval('.cm-content', (e) => e.textContent)).length;
+assert.ok(len > 500, 'content loaded: ' + len); console.log(`ok   click opens a local copy with title and body (visible part: ${len} chars)`);
+await page.click('.ed-rail:not(.right)');
+await page.waitForSelector('.ed-row:has-text("Site taslakları")');
+assert.equal(await page.$$eval('.ed-row:has-text("buyuk-philidor")', (r) => r.length), 1);
+await page.click('.ed-drafts .ed-draft:has-text("Philidor")');
+await page.click('.ed-rail:not(.right)'); await page.waitForSelector('.ed-tree');
+assert.equal(await page.$$eval('.ed-row:has-text("buyuk-philidor")', (r) => r.length), 1); console.log('ok   opening again reuses the same copy (no duplicate)');
+assert.deepEqual(errors, []); await browser.close(); console.log('\n3 passed');
