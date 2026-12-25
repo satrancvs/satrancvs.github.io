@@ -3685,11 +3685,18 @@ window.Chess = module.exports.Chess;
 
   /* ------------------------------------------------------------ segmenting */
 
+  /*
+   * A game WITHOUT a header block is only recognised when its first line is real
+   * movetext: starts with "1." / "1 " (White's first move, never "1..."), has at
+   * least two moves and nothing that is not PGN.  Prose such as
+   * "after 1... c5 the Sicilian arises" or "1.e4 is a good move" is not a game.
+   */
   function lineLooksLikeMovetextStart(l) {
-    return /^\s*\d+\s*\.{0,3}\s*\S/.test(l) && (function () {
-      var t = []; var w = l.trim().replace(/^(\d+)\s*(\.*)\s*/, '$1$2 ').split(/\s+/); classify(w[0], 0, t); if (w[1] && t.every(function (x) { return x.t !== 'num' || true; })) classify(w[1], 0, t);
-      return t.some(function (x) { return x.t === 'move'; });
-    })();
+    if (!/^\s*1\s*\.?(?![.\d])\s*[^\s.]/.test(l)) return false;
+    var toks = tokenize(l);
+    if (!toks.length || (toks[0].t === 'num' && (toks[0].n !== 1 || toks[0].black))) return false;
+    if (toks.some(function (x) { return x.t === 'junk'; })) return false;
+    return toks.filter(function (x) { return x.t === 'move'; }).length >= 2;
   }
 
   /*
@@ -3846,7 +3853,7 @@ window.Chess = module.exports.Chess;
       var firstNum = toks.filter(function (x) { return x.t === 'num'; })[0];
       var firstMove = toks.filter(function (x) { return x.t === 'move'; })[0];
       if (firstNum && firstMove && firstNum.pos < firstMove.pos && (firstNum.n > 1 || firstNum.black)) {
-        errors.push({ msg: 'The move list starts at move ' + firstNum.n + (firstNum.black ? '...' : '.') + ' but there is no [FEN "..."] header giving the position it starts from, so the board position cannot be known. ' +
+        errors.push({ msg: 'The move list starts at move ' + firstNum.n + (firstNum.black ? '...' : '.') + ' ("' + norm(hd.rest).trim().slice(0, 40).replace(/\s+/g, ' ') + '...") but there is no [FEN "..."] header giving the position it starts from, so the board position cannot be known. ' +
           'Select the whole game (including its header lines) or put the cursor inside it.', level: 'error', fatal: true });
         game.main = newLine(START_FEN);
         return game;

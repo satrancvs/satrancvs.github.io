@@ -97,6 +97,12 @@ t('mid-game movetext without FEN is rejected, never shown from the wrong positio
   assert.equal(ok.errors.filter((e) => e.fatal).length, 0);
   assert.equal(ok.main.nodes[0].moveNo, 40);
 });
+t('prose that mentions moves is not mistaken for a game', () => {
+  const prose = 'The Sicilian arises after\n1... c5 and Black fights for d4.\n\nWhite can also play 1.e4 e5 here, which is the open game.\n1.e4 is the most popular move.\n\n1. d4 d5 2. c4 e6 *';
+  const gs = P.findGames(prose);
+  assert.equal(gs.length, 1, gs.map((g) => g.text).join(' | '));
+  assert.match(gs[0].text, /^1\. d4/);
+});
 t('headerless selection', () => {
   const g = P.findGames('1. d4 d5 2. c4 e6 1/2-1/2');
   assert.equal(g.length, 1);
