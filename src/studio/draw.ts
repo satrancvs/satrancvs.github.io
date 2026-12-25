@@ -13,7 +13,12 @@ export const BOX: Record<Format, { H: number; top: number; foot: number; right: 
   story: { H: 1920, top: 280, foot: 1920 - 294, right: M, sticker: 170 },
   reel: { H: 1920, top: 280, foot: 1920 - 424, right: 184, sticker: 0 },
 };
-const C = { bg: '#0E0C0A', fg: '#F1E9DC', mute: '#A89A88', line: '#2E2620', accent: '#C8893E', light: '#f0d9b5', dark: '#b58863' };
+// Renkler sitedeki koyu/açık temayla aynıdır (`.sk`, `.sk-light`); her slaydın teması ayrıdır (`light`). `brand`: logodaki turuncu, iki temada da aynı.
+const DARK = { bg: '#0E0C0A', rgb: '14,12,10', fg: '#F1E9DC', mute: '#A89A88', dim: '#8d8172', line: '#2E2620', accent: '#C8893E', brand: '#C8893E' };
+const LIGHT: typeof DARK = { bg: '#F7F1E5', rgb: '247,241,229', fg: '#1D1812', mute: '#6A5D4E', dim: '#6A5D4E', line: '#DDD2BF', accent: '#94591A', brand: '#C8893E' };
+type Theme = typeof DARK;
+const themeOf = (s: Slide): Theme => (s.light ? LIGHT : DARK);
+const SQ = { light: '#f0d9b5', dark: '#b58863' };
 const META = imageMeta as Record<string, { w: number; h: number; kind: 'h' | 'v' | 's'; color?: boolean }>;
 export const kindOf = (src: string) => META[src]?.kind;
 
@@ -72,7 +77,7 @@ function fit(c: Ctx, text: string, f: Font, maxW: number, maxH: number, min: num
     size = Math.max(min, size - 2);
   }
 }
-function paint(c: Ctx, b: Block, x: number, y: number, color = C.fg) {
+function paint(C: Theme, c: Ctx, b: Block, x: number, y: number, color = C.fg) {
   const lh = b.f.size * (b.f.lh ?? 1.1); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
   setFont(c, b.f); const sp = c.measureText(' ').width;
   b.lines.forEach((l, i) => {
@@ -109,21 +114,21 @@ function cover(c: Ctx, img: HTMLCanvasElement | HTMLImageElement, s: Slide, x: n
   const [iw, ih] = dims(img); const k = Math.max(w / iw, h / ih) * s.zoom; const sw = w / k; const sh = h / k;
   c.imageSmoothingQuality = 'high'; c.drawImage(img, (iw - sw) * s.fx, (ih - sh) * s.fy, sw, sh, x, y, w, h);
 }
-const fade = (c: Ctx, y0: number, y1: number, a0: number, a1: number) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, `rgba(14,12,10,${a0})`); g.addColorStop(1, `rgba(14,12,10,${a1})`); c.fillStyle = g; c.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); };
+const fade = (C: Theme, c: Ctx, y0: number, y1: number, a0: number, a1: number) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, `rgba(${C.rgb},${a0})`); g.addColorStop(1, `rgba(${C.rgb},${a1})`); c.fillStyle = g; c.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); };
 
 // ---- Ortak parçalar ----
-function logo(c: Ctx, x: number, y: number, s: number) {
-  c.fillStyle = C.accent; c.fillRect(x, y, s / 2, s / 2); c.fillStyle = C.fg; c.fillRect(x + s / 2, y + s / 2, s / 2, s / 2);
+function logo(C: Theme, c: Ctx, x: number, y: number, s: number) {
+  c.fillStyle = C.brand; c.fillRect(x, y, s / 2, s / 2); c.fillStyle = C.fg; c.fillRect(x + s / 2, y + s / 2, s / 2, s / 2);
   c.strokeStyle = C.fg; c.lineWidth = 1.5; c.strokeRect(x, y, s, s);
 }
-function motif(c: Ctx) {
+function motif(C: Theme, c: Ctx) {
   const q = 144;
-  for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) if ((r + k) % 2 === 0) { c.fillStyle = r % 2 ? C.fg : C.accent; c.globalAlpha = 0.9; c.fillRect(W + M - (4 - k) * q, -M + r * q, q, q); }
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) if ((r + k) % 2 === 0) { c.fillStyle = r % 2 ? C.fg : C.brand; c.globalAlpha = 0.9; c.fillRect(W + M - (4 - k) * q, -M + r * q, q, q); }
   c.globalAlpha = 1;
 }
-function foot(c: Ctx, f: Format, i: number, n: number, last: boolean) {
+function foot(C: Theme, c: Ctx, f: Format, i: number, n: number, last: boolean) {
   const y = BOX[f].foot; const r = W - BOX[f].right; c.fillStyle = C.line; c.fillRect(M, y - 32, r - M, 1.5);
-  logo(c, M, y, 44); const w = mono(c, 'SATRANÇ', M + 64, y + 30, C.fg); mono(c, 'VS.', M + 64 + w + 20, y + 30, C.accent);
+  logo(C, c, M, y, 44); const w = mono(c, 'SATRANÇ', M + 64, y + 30, C.fg); mono(c, 'VS.', M + 64 + w + 20, y + 30, C.accent);
   const handle = f !== 'post' || last || n < 2;
   mono(c, handle ? '@SATRANCVS' : i === 0 ? 'KAYDIR →' : `${i + 1} / ${n}`, r, y + 30, handle || i === 0 ? C.accent : C.mute, true);
 }
@@ -154,9 +159,9 @@ function board(c: Ctx, s: BoardView, set: Map<string, Img>, x: number, y: number
   c.imageSmoothingQuality = 'high';
   for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
     const [px, py] = [x + f * q, y + r * q]; const [bf, br] = s.flip ? [7 - f, 7 - r] : [f, r]; const lite = (r + f) % 2 === 0;
-    c.fillStyle = lite ? C.light : C.dark; c.fillRect(px, py, q + 0.5, q + 0.5);
+    c.fillStyle = lite ? SQ.light : SQ.dark; c.fillRect(px, py, q + 0.5, q + 0.5);
     if (last.includes(br * 8 + bf)) { c.fillStyle = 'rgba(200,137,62,.45)'; c.fillRect(px, py, q, q); }
-    c.font = `500 ${q * 0.17}px system-ui, sans-serif`; (c as Ctx & { letterSpacing: string }).letterSpacing = '0px'; c.fillStyle = lite ? C.dark : C.light; c.textBaseline = 'alphabetic';
+    c.font = `500 ${q * 0.17}px system-ui, sans-serif`; (c as Ctx & { letterSpacing: string }).letterSpacing = '0px'; c.fillStyle = lite ? SQ.dark : SQ.light; c.textBaseline = 'alphabetic';
     if (f === 0) { c.textAlign = 'left'; c.fillText(String(8 - br), px + q * 0.05, py + q * 0.2); }
     if (r === 7) { c.textAlign = 'right'; c.fillText(FILES[bf], px + q * 0.95, py + q * 0.94); }
   }
@@ -182,7 +187,7 @@ const layer = (H: number) => { const k = document.createElement('canvas'); k.wid
 const ease = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 
 async function layers(s: Slide, i: number, n: number, format: Format): Promise<Layers> {
-  await loadFonts();
+  await loadFonts(); const C = themeOf(s);
   const { H, top, foot: fy, right, sticker } = BOX[format]; const tall = H > 1500;
   const chrome = layer(H); const content = layer(H); const k = chrome.getContext('2d')!; const c = content.getContext('2d')!;
   const out: Layers = { chrome, content };
@@ -198,20 +203,20 @@ async function layers(s: Slide, i: number, n: number, format: Format): Promise<L
     let ty = bottom - 44 - extra - text.h; const wide = iw > ih;
     if (small) {
       const y0 = top + 58; const bh = Math.min(ty - 60 - y0, 760); const bw = Math.min(cw, bh * (iw / ih)); const x = s.kind === 'kapak' ? M : M + (cw - bw) / 2;
-      cover(c, img, s, x, y0, bw, bh); if (s.kind === 'kapak') { k.save(); k.beginPath(); k.rect(x + bw + 48, 0, W, H); k.clip(); motif(k); k.restore(); }
+      cover(c, img, s, x, y0, bw, bh); if (s.kind === 'kapak') { k.save(); k.beginPath(); k.rect(x + bw + 48, 0, W, H); k.clip(); motif(C, k); k.restore(); }
     } else {
       // Dikey biçimde yatay fotoğraf en çok 980 px yüksekliğe büyütülür (dosyalar 800 px; daha fazlası bulanıklaşır).
       overPhoto = true; let ph = Math.min(ty + (wide ? 0 : 120), Math.max(wide ? 780 : 0, ty - 36));
       if (tall && wide) { ph = Math.min(ph, 980); ty = Math.max(ph + 20, ty - Math.max(0, ty - ph - 20) / 2); }
       out.back = (g, grow) => { g.save(); g.beginPath(); g.rect(0, 0, W, ph); g.clip(); cover(g, img, { ...s, zoom: s.zoom * grow }, 0, 0, W, ph); g.restore(); };
-      fade(k, 0, top + 112, 0.78, 0); fade(k, ph - (wide ? 190 : 340), ph + 1, 0, 1);
+      if (!s.light) fade(C, k, 0, top + 112, 0.78, 0); fade(C, k, ph - (wide ? 190 : 340), ph + 1, 0, 1);
     }
-    paint(c, text, M, ty);
+    paint(C, c, text, M, ty);
     if (src) mono(c, s.source, M, ty + text.h + 48, C.mute);
-    if (credit) paint(c, credit, M, bottom - 22 - credit.h, '#8d8172');
+    if (credit) paint(C, c, credit, M, bottom - 22 - credit.h, C.dim);
   } else if (s.kind === 'kapak') {
-    motif(k); const t = fit(c, s.title, DISP(136), cw, H * (tall ? 0.42 : 0.52), 48); const y0 = Math.max(400, top + 90); const y = y0 + (bottom - y0 - t.h - 80) / 2;
-    paint(c, t, M, y); mono(c, s.source, M, y + t.h + 72, C.mute);
+    motif(C, k); const t = fit(c, s.title, DISP(136), cw, H * (tall ? 0.42 : 0.52), 48); const y0 = Math.max(400, top + 90); const y = y0 + (bottom - y0 - t.h - 80) / 2;
+    paint(C, c, t, M, y); mono(c, s.source, M, y + t.h + 72, C.mute);
   } else if (s.kind === 'konum' || s.kind === 'oyun') {
     const set = await loadPieces(); const play = s.kind === 'oyun' && s.line.length > 1;
     const heads = (play ? [s.title, ...s.line.slice(1).map((p) => `*${figurine(p.san ?? '')}*`)] : [s.title]).map((t) => fit(c, t, DISP(tall ? 92 : 76), cw, tall ? 200 : 170, 36));
@@ -219,13 +224,13 @@ async function layers(s: Slide, i: number, n: number, format: Format): Promise<L
     const src = s.source ? fit(c, s.source, { ...MONO, size: 22, track: 0.04, lh: 1.5 }, cw, 64, 14) : null; const sh = src ? src.h + 28 : 0; const y0 = top + 50;
     const size = Math.min(cw, bottom - 40 - sh - (y0 + th + 36)); const spare = Math.max(0, bottom - 40 - sh - size - (y0 + th + 36)) / 2.4;
     const ty = y0 + spare; const y = ty + th + 36; const x = M + (cw - size) / 2;
-    if (src) paint(c, src, M, y + size + 28, C.mute);
+    if (src) paint(C, c, src, M, y + size + 28, C.mute);
     const view = { flip: s.flip, arrows: s.arrows, last: s.last, fen: s.fen };
-    if (!play) { paint(c, heads[0], M, ty); board(c, view, set, x, y, size); }
+    if (!play) { paint(C, c, heads[0], M, ty); board(c, view, set, x, y, size); }
     else out.play = (g, t) => {
       // 0…sec: soru ve geri sayım çizgisi; sonra her `moveSec`'te bir hamle (taş 0,4 sn'de kayar).
       const after = t - s.sec; const m = after < 0 ? 0 : Math.min(s.line.length - 1, Math.floor(after / s.moveSec) + 1);
-      paint(g, heads[m], M, ty + (th - heads[m].h));
+      paint(C, g, heads[m], M, ty + (th - heads[m].h));
       const run = m ? (after - (m - 1) * s.moveSec) / Math.min(0.4, s.moveSec * 0.6) : 1;
       const mv = m ? (s.line[m].last ?? ['', '']).join('') : s.last;
       if (m && run < 1) board(g, { ...view, arrows: '', fen: s.line[m - 1].fen, last: mv }, set, x, y, size, ease(run));
@@ -236,18 +241,19 @@ async function layers(s: Slide, i: number, n: number, format: Format): Promise<L
     c.fillStyle = C.accent; setFont(c, { family: 'Fraunces', weight: 300, size: 300 }); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('“', M - 14, top + 282);
     const src = s.source ? fit(c, `— ${s.source}`, { family: 'JetBrains Mono', weight: 400, size: 22, track: 0.02, lh: 1.6 }, cw, 150, 16) : null; const y0 = top + 212;
     const room = bottom - 60 - y0 - (src ? src.h + 48 : 0); const t = fit(c, s.title, { ...PROSE(tall ? 74 : 68), lh: 1.3 }, cw, room, 26); const y = y0 + Math.max(0, (room - t.h) / 2.6);
-    paint(c, t, M, y); if (src) paint(c, src, M, y + t.h + 48, C.mute);
+    paint(C, c, t, M, y); if (src) paint(C, c, src, M, y + t.h + 48, C.mute);
   } else {
     const y0 = top + 52; const t = fit(c, s.title, s.kind === 'kapanis' ? DISP(124) : { ...DISP(92), track: -0.005, lh: 1.14 }, cw, (bottom - y0) * (s.body ? 0.42 : 0.8), 34);
     const b = s.body ? fit(c, s.body, PROSE(46), cw, (bottom - y0) * 0.35, 26) : null; const bt = s.button; const src = s.kind === 'kapanis' && s.source;
     const total = t.h + (b ? 56 + b.h : 0) + (src ? 62 : 0) + (bt ? 150 : 0); let y = y0 + Math.max(0, (bottom - y0 - 40 - total) / 2);
-    paint(c, t, M, y); y += t.h; if (b) { y += 56; paint(c, b, M, y, 'rgba(241,233,220,.95)'); y += b.h; }
+    paint(C, c, t, M, y); y += t.h; if (b) { y += 56; paint(C, c, b, M, y, C.fg); y += b.h; }
     if (src) { y += 62; mono(c, s.source, M, y, C.mute); }
     if (bt) { const f: Font = { family: 'JetBrains Mono', weight: 600, size: 26, track: 0.08 }; setFont(c, f); const w = c.measureText(bt).width; y += 60; c.fillStyle = C.accent; c.fillRect(M, y, w + 86, 88); mono(c, bt, M + 44, y + 54, C.bg, false, f); }
   }
-  if (overPhoto && tall && s.label) { setFont(k, MONO); k.fillStyle = 'rgba(14,12,10,.78)'; k.fillRect(M - 20, top - 40, k.measureText(s.label).width + 36, 64); }
+  // Etiketin zemini: dikey biçimlerde ve (fotoğrafın üstü karartılmadığı için) açık temada.
+  if (overPhoto && (tall || s.light) && s.label) { setFont(k, MONO); k.fillStyle = `rgba(${C.rgb},${s.light ? 0.9 : 0.78})`; k.fillRect(M - 20, top - 40, k.measureText(s.label).width + 36, 64); }
   mono(k, s.label, M, top, overPhoto ? C.fg : C.accent);
-  foot(k, format, i, n, s.kind === 'kapanis');
+  foot(C, k, format, i, n, s.kind === 'kapanis');
   return out;
 }
 
@@ -255,7 +261,7 @@ async function layers(s: Slide, i: number, n: number, format: Format): Promise<L
 export async function drawSlide(cv: HTMLCanvasElement, s: Slide, i: number, n: number, format: Format = 'post') {
   const l = await layers(s, i, n, format);
   cv.width = W; cv.height = BOX[format].H; const c = cv.getContext('2d')!;
-  c.fillStyle = C.bg; c.fillRect(0, 0, W, cv.height); l.back?.(c, 1); c.drawImage(l.chrome, 0, 0); c.drawImage(l.content, 0, 0); l.play?.(c, 0);
+  c.fillStyle = themeOf(s).bg; c.fillRect(0, 0, W, cv.height); l.back?.(c, 1); c.drawImage(l.chrome, 0, 0); c.drawImage(l.content, 0, 0); l.play?.(c, 0);
 }
 
 export async function slideBlob(s: Slide, i: number, n: number, format: Format = 'post'): Promise<Blob> {
@@ -264,8 +270,9 @@ export async function slideBlob(s: Slide, i: number, n: number, format: Format =
 }
 
 /** Yalnızca önizlemede: hikâyede bağlantı çıkartmasının konacağı boş yer (PNG'ye girmez). */
-export function stickerGuide(c: Ctx) {
-  const { foot: y, sticker } = BOX.story; c.save(); c.strokeStyle = 'rgba(200,137,62,.8)'; c.setLineDash([12, 10]); c.lineWidth = 3; c.strokeRect(M, y - 32 - sticker + 22, W - 2 * M, sticker - 44); c.restore();
+export function stickerGuide(c: Ctx, s: Slide) {
+  const C = themeOf(s);
+  const { foot: y, sticker } = BOX.story; c.save(); c.strokeStyle = C.accent; c.setLineDash([12, 10]); c.lineWidth = 3; c.strokeRect(M, y - 32 - sticker + 22, W - 2 * M, sticker - 44); c.restore();
   mono(c, 'BAĞLANTI ÇIKARTMASI BURAYA', M + 40, y - 32 - sticker / 2 + 8, C.accent);
 }
 
@@ -283,7 +290,7 @@ export async function prepareReel(slides: Slide[]): Promise<Reel> {
       const l = ls[i]; const lt = t - starts[i]; const left = durs[i] - lt;
       // İlk kare kapak görseli olarak da kullanılır: açılışta karartma/belirme yok. Son sahne kararmadan biter.
       const inn = i === 0 ? 1 : ease(lt / 0.5); const outn = i === ls.length - 1 ? 1 : ease(left / 0.3); const a = Math.min(inn, outn);
-      c.globalAlpha = 1; c.fillStyle = C.bg; c.fillRect(0, 0, W, H);
+      c.globalAlpha = 1; c.fillStyle = themeOf(slides[i]).bg; c.fillRect(0, 0, W, H);
       c.globalAlpha = a; l.back?.(c, 1 + 0.07 * (lt / durs[i]));
       c.globalAlpha = 1; c.drawImage(l.chrome, 0, 0);
       c.save(); c.globalAlpha = a; c.translate(0, (1 - inn) * 36); c.drawImage(l.content, 0, 0); l.play?.(c, lt); c.restore();

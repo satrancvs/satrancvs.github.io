@@ -27,6 +27,13 @@ await page.click('.st-strip > button:nth-of-type(4)'); const fen = () => page.$$
 const f0 = await fen(); await page.click('.st-ply button[aria-label="Sonraki hamle"]'); assert.notEqual(await fen(), f0); console.log('ok   stepping changes the position');
 await page.selectOption('.st-add', 'metin'); assert.equal(await page.$$eval('.st-strip > button', (b) => b.length), 7);
 await page.click('.st-tools button:has-text("Sil")'); assert.equal(await page.$$eval('.st-strip > button', (b) => b.length), 6); console.log('ok   add / delete');
+const px = (n) => page.$eval(`.st-strip > button:nth-of-type(${n}) canvas`, (c) => [...c.getContext('2d').getImageData(3, c.height - 4, 1, 1).data].slice(0, 3)); const lit = async (n) => (await px(n))[0] > 200;
+await page.click('.st-strip > button:nth-of-type(2)'); await page.click('.st-theme button:has-text("Açık")'); await page.waitForTimeout(700); assert.deepEqual([await lit(1), await lit(2), await lit(3)], [false, true, false]);
+await page.reload(); await ready(page); assert.ok(await lit(2) && !(await lit(1))); await page.click('.st-strip > button:nth-of-type(2)');
+await page.click('.st-theme button:has-text("Tümüne uygula")'); await page.waitForTimeout(900); for (const n of [1, 2, 3, 4, 5, 6]) assert.ok(await lit(n), `slide ${n} light`);
+if (SHOTS) { const z = await zipOf(page); for (const f of Object.keys(z)) if (f.endsWith('.png')) fs.writeFileSync(`${SHOTS}/light-${f}`, z[f]); await page.screenshot({ path: `${SHOTS}/ui-light.png` });
+  await page.click('.st-tabs button:has-text("Story")'); await ready(page); await page.click('.st-theme button:has-text("Açık")'); await page.click('.st-theme button:has-text("Tümüne uygula")'); await page.waitForTimeout(500); const y = await zipOf(page); for (const f of Object.keys(y)) if (f.endsWith('.png')) fs.writeFileSync(`${SHOTS}/light-${f}`, y[f]); }
+console.log('ok   light theme per slide, saved, and applied to all');
 await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(200);
 assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal overflow on a phone'); if (SHOTS) await page.screenshot({ path: `${SHOTS}/ui-phone.png`, fullPage: true });
 await browser.close(); console.log('passed');

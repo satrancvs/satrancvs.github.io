@@ -26,7 +26,7 @@ function Canvas({ s, i, n, f, w = 1080, guide, onError }: { s: Slide; i: number;
   useEffect(() => {
     const me = ++run.current; const t = setTimeout(async () => {
       const cv = document.createElement('canvas');
-      try { await drawSlide(cv, s, i, n, f); if (guide) stickerGuide(cv.getContext('2d')!); } catch (e) { onError?.(String(e)); return; }
+      try { await drawSlide(cv, s, i, n, f); if (guide) stickerGuide(cv.getContext('2d')!, s); } catch (e) { onError?.(String(e)); return; }
       const el = ref.current; if (me !== run.current || !el) return;
       el.width = w; el.height = Math.round((cv.height * w) / cv.width); const x = el.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, el.width, el.height); el.dataset.ready = '1';
     }, 60);
@@ -165,7 +165,7 @@ export default function StudioApp() {
   const move = (d: number) => setSlides((l) => { const x = [...l]; const [s] = x.splice(at, 1); x.splice(at + d, 0, s); return x; });
   const add = (kind: Kind) => {
     if (!m) return; const base = AUTO[format](a, m).find((s) => s.kind === kind) ?? AUTO.post(a, m).find((s) => s.kind === kind);
-    const s = base ?? blank(kind, { label: 'YAZIDAN', title: 'Metin' }); setSlides((l) => [...l.slice(0, at + 1), s, ...l.slice(at + 1)]); setSel(s.id);
+    const s = base ?? blank(kind, { label: 'YAZIDAN', title: 'Metin' }); s.light = !!cur.light; setSlides((l) => [...l.slice(0, at + 1), s, ...l.slice(at + 1)]); setSel(s.id);
   };
   const del = () => { const next = slides[at + 1] ?? slides[at - 1]; setSlides((l) => l.filter((s) => s.id !== cur.id)); setSel(next.id); };
   const reset = () => { if (!m || !confirm('Bu yazı için yaptığınız değişiklikler silinip post, story ve reel yeniden üretilsin mi?')) return; const sl = make(a, m); setSets(sl); setText(caption(a, sl[format], m)); setSel(''); };
@@ -219,6 +219,8 @@ export default function StudioApp() {
         </section>
         <aside className="st-side">
           <h2>{at + 1}. {UNIT[format]} · {KIND_NAME[cur.kind]}</h2>
+          <div className="st-theme"><div className="st-tabs" role="group" aria-label="Tema">{[false, true].map((light) => <button key={String(light)} aria-pressed={!!cur.light === light} className={!!cur.light === light ? 'on' : ''} onClick={() => set({ light })}>{light ? 'Açık' : 'Koyu'}</button>)}</div>
+            <button disabled={slides.every((s) => !!s.light === !!cur.light)} onClick={() => setSlides((l) => l.map((s) => ({ ...s, light: !!cur.light })))}>Tümüne uygula</button></div>
           <Inspector key={cur.id} s={cur} m={m} f={format} set={set} />
           <h2>Gönderi açıklaması</h2>
           <div className="st-form"><textarea aria-label="Gönderi açıklaması" rows={12} value={text} onChange={(e) => setText(e.target.value)} />
