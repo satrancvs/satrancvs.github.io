@@ -1,0 +1,32 @@
+// Tahta sekmesi: sekme adı "Tahta" (nokta yok), Stockfish anahtarı çözümleme üretir, kapatınca durur, konum değişince yeniden çözümler.
+import assert from 'node:assert/strict';
+import { chromium } from './_auth.mjs';
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
+const page = await (await browser.newContext({ viewport: { width: 1500, height: 900 } })).newPage();
+const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+await page.goto(process.env.EDITOR_URL || 'http://localhost:4173/editor/'); await page.waitForSelector('.cm-content');
+await page.click('.cm-content'); await page.keyboard.press('Control+a');
+await page.keyboard.insertText('[Event "T"]\n[White "A"]\n[Black "B"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6\n');
+await page.keyboard.press('Control+Home'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');
+await page.click('.ed-rail.right');
+const tab = await page.$eval('.ed-rtabs button:nth-child(2)', (b) => b.textContent);
+assert.equal(tab, 'Tahta'); console.log('ok   tab is just "Tahta"');
+await page.click('.ed-rtabs >> text=Tahta'); await page.waitForSelector('.ed-engine');
+assert.equal(await page.$('.ed-sflines'), null); console.log('ok   engine off by default (nothing loaded)');
+await page.click('.ed-switch');
+await page.waitForFunction(() => document.querySelectorAll('.ed-sflines li').length === 3 && /derinlik (\d+)/.test(document.querySelector('.ed-sfdepth')?.textContent || '') && +document.querySelector('.ed-sfdepth').textContent.match(/\d+/)[0] >= 8, null, { timeout: 60000 });
+const lines = await page.$$eval('.ed-sflines li', (l) => l.map((x) => x.textContent));
+console.log('ok   3 lines at depth ≥ 8:', lines[0]);
+assert.ok(await page.$('.ed-arrow')); console.log('ok   best-move arrow drawn on the board');
+// konum değişince yeniden çözümler: bir hamle ileri
+const before = lines[0];
+await page.click('.ed-toolbar button[title="Başa"]');
+await page.waitForFunction((b) => document.querySelector('.ed-sflines li')?.textContent !== b, before, { timeout: 30000 });
+console.log('ok   position change → new analysis:', await page.$eval('.ed-sflines li', (x) => x.textContent));
+await page.reload(); await page.waitForSelector('.cm-content');
+await page.click('.cm-content'); await page.keyboard.press('Control+Home'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');
+await page.click('.ed-rail.right').catch(() => {}); await page.click('.ed-rtabs >> text=Tahta').catch(() => {});
+assert.equal(await page.$eval('.ed-switch input', (i) => i.checked), true); console.log('ok   toggle state remembered');
+await page.click('.ed-switch'); await page.waitForTimeout(300);
+assert.equal(await page.$('.ed-sflines'), null); assert.equal(await page.$('.ed-arrow'), null); console.log('ok   off → lines and arrow removed');
+assert.deepEqual(errors, []); await browser.close(); console.log('\n6 passed');

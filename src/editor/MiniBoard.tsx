@@ -7,8 +7,8 @@ const FILES = 'abcdefgh';
 export type Piece = { type: string; color: 'w' | 'b' };
 
 /** Basit etkileşimli tahta: tıkla-tıkla ya da sürükle-bırak. `setup` kipinde kare tıklamaları dışarı verilir (konum düzenleme). */
-export default function MiniBoard({ fen, flip, last, onMove, onSquare, size = 360 }: {
-  fen: string; flip?: boolean; last?: [string, string] | null; size?: number;
+export default function MiniBoard({ fen, flip, last, arrow, onMove, onSquare, size = 360 }: {
+  fen: string; flip?: boolean; last?: [string, string] | null; arrow?: [string, string] | null; size?: number;
   onMove?: (from: string, to: string, promotion?: string) => void;
   onSquare?: (sq: string) => void;
 }) {
@@ -54,6 +54,16 @@ export default function MiniBoard({ fen, flip, last, onMove, onSquare, size = 36
           </div>
         );
       }))}
+      {arrow && (() => {
+        const xy = (sq: string) => { const c = FILES.indexOf(sq[0]), r = 8 - +sq[1]; return [((flip ? 7 - c : c) + .5) * 12.5, ((flip ? 7 - r : r) + .5) * 12.5]; };
+        const [x1, y1] = xy(arrow[0]), [x2, y2] = xy(arrow[1]);
+        return (
+          <svg className="ed-arrow" viewBox="0 0 100 100" aria-hidden>
+            <defs><marker id="ed-ah" markerWidth="4" markerHeight="4" refX="2.4" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4 z" fill="#e8820c" /></marker></defs>
+            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#e8820c" strokeWidth="2.2" strokeLinecap="round" opacity=".75" markerEnd="url(#ed-ah)" />
+          </svg>
+        );
+      })()}
       {promo && (
         <div className="ed-promo">
           {['q', 'r', 'b', 'n'].map((t) => (

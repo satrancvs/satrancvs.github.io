@@ -167,3 +167,17 @@ body.ed-resizing iframe { pointer-events: none; } body.ed-resizing { user-select
 .ed-cm .cm-scroller .cm-selectionLayer .cm-selectionBackground { background: #c6dafc; }
 .ed-cm .cm-focused .cm-scroller .cm-selectionLayer .cm-selectionBackground, .ed-cm .cm-scroller .cm-selectionLayer .cm-selectionBackground { background: #b4d0fb; }
 .ed-cm .cm-content ::selection { background: #b4d0fb; }
+
+/* Stockfish çözümlemesi (Tahta sekmesi) */
+.ed-arrow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.ed-engine { margin: 8px 0; padding: 8px 10px; border: 1px solid #e3e8ef; border-radius: 8px; background: #fafbfd; }
+.ed-switch { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; } .ed-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.ed-knob { width: 32px; height: 18px; border-radius: 9px; background: #c4c9d4; position: relative; transition: background .15s; flex: none; }
+.ed-knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.ed-switch input:checked + .ed-knob { background: #1a73e8; } .ed-switch input:checked + .ed-knob::after { transform: translateX(14px); } .ed-switch input:focus-visible + .ed-knob { outline: 2px solid #1a73e8; outline-offset: 2px; }
+.ed-sfdepth { margin-left: auto; font-size: 11px; color: #777; }
+.ed-sfbody { margin-top: 8px; }
+.ed-evalbar { position: relative; height: 18px; border-radius: 4px; background: #2b2b2b; overflow: hidden; border: 1px solid #999; } .ed-evalbar i { position: absolute; inset: 0 auto 0 0; background: #f4f4f4; transition: width .25s; }
+.ed-evalbar span { position: absolute; right: 6px; top: 0; line-height: 16px; font-size: 11px; font-weight: 700; color: #fff; mix-blend-mode: difference; }
+.ed-sflines { list-style: none; margin: 8px 0 0; padding: 0; font-size: 12.5px; } .ed-sflines li { display: flex; gap: 8px; padding: 2px 0; line-height: 1.5; }
+.ed-sflines b { flex: none; min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; } .ed-sflines b.w { color: #1a1a1a; } .ed-sflines b.b { color: #a33; } .ed-sflines span { color: #333; }
