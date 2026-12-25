@@ -442,10 +442,10 @@ export default function EditorApp() {
                 <div className="ed-resize" role="separator" aria-orientation="vertical" aria-label="Paneli yeniden boyutlandır" onPointerDown={startResize} />
             <div className="ed-right">
                   <div className="ed-rtabs">
-                    <button className={tab === 'onizleme' ? 'on' : ''} onClick={() => setTab('onizleme')}>Önizleme</button>
-                    <button className={tab === 'tahta' ? 'on' : ''} onClick={() => setTab('tahta')} disabled={!ref}>Tahta</button>
-                    <button className={tab === 'yorumlar' ? 'on' : ''} onClick={() => setTab('yorumlar')}>Yorumlar{comments.filter((c) => !c.resolved).length ? ` (${comments.filter((c) => !c.resolved).length})` : ''}</button>
                     <button className={tab === 'anahat' ? 'on' : ''} onClick={() => setTab('anahat')}>Anahat</button>
+                    <button className={tab === 'yorumlar' ? 'on' : ''} onClick={() => setTab('yorumlar')}>Yorumlar{comments.filter((c) => !c.resolved).length ? ` (${comments.filter((c) => !c.resolved).length})` : ''}</button>
+                    <button className={tab === 'tahta' ? 'on' : ''} onClick={() => setTab('tahta')} disabled={!ref}>Tahta</button>
+                    <button className={tab === 'onizleme' ? 'on' : ''} onClick={() => setTab('onizleme')}>Önizleme</button>
                     <button className={tab === 'sorunlar' ? 'on' : ''} onClick={() => setTab('sorunlar')}>Sorunlar{problems.length ? ` (${problems.length})` : ''}</button>
                     <button className="ed-close" title="Paneli kapat" aria-label="Paneli kapat" onClick={() => setShowRight(false)}>×</button>
                   </div>

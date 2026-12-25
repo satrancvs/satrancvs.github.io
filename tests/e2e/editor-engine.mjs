@@ -9,7 +9,7 @@ await page.click('.cm-content'); await page.keyboard.press('Control+a');
 await page.keyboard.insertText('[Event "T"]\n[White "A"]\n[Black "B"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6\n');
 await page.keyboard.press('Control+Home'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');
 await page.click('.ed-rail.right');
-const tab = await page.$eval('.ed-rtabs button:nth-child(2)', (b) => b.textContent);
+const tab = await page.$eval('.ed-rtabs button:nth-child(3)', (b) => b.textContent);
 assert.equal(tab, 'Tahta'); console.log('ok   tab is just "Tahta"');
 await page.click('.ed-rtabs >> text=Tahta'); await page.waitForSelector('.ed-engine');
 assert.equal(await page.$('.ed-sflines'), null); console.log('ok   engine off by default (nothing loaded)');
