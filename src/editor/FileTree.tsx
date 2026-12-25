@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { PanelLeftClose, ChevronDown, ChevronRight, FilePlus2, FileText, Folder, FolderOpen, FolderPlus, Pencil, Trash2 } from 'lucide-react';
+import { Cloud as CloudIcon } from 'lucide-react';
 import { childrenOf, type FNode } from './store';
+import { SHARED_ROOT } from './shared-core';
 
 type Props = {
   nodes: FNode[]; openId: string | null; onOpen: (id: string) => void;
@@ -16,12 +18,13 @@ export default function FileTree(p: Props) {
   const row = (n: FNode, depth: number): JSX.Element => {
     const isFolder = n.type === 'folder';
     const closed = collapsed.has(n.id);
+    const isRoot = n.id === SHARED_ROOT;
     return (
       <div key={n.id}>
         <div
           className={`ed-row${p.openId === n.id ? ' on' : ''}${over === n.id ? ' over' : ''}${target === n.id ? ' tgt' : ''}`}
           style={{ paddingLeft: 8 + depth * 14 }}
-          draggable
+          draggable={!isRoot}
           onDragStart={(e) => e.dataTransfer.setData('text/node', n.id)}
           onDragOver={(e) => { if (isFolder) { e.preventDefault(); setOver(n.id); } }}
           onDragLeave={() => setOver(null)}
@@ -29,12 +32,12 @@ export default function FileTree(p: Props) {
           onClick={() => { if (isFolder) { toggle(n.id); setTarget(n.id); } else { p.onOpen(n.id); setTarget(n.parentId); } }}
         >
           {isFolder ? (closed ? <ChevronRight size={14} /> : <ChevronDown size={14} />) : <span style={{ width: 14 }} />}
-          {isFolder ? (closed ? <Folder size={15} /> : <FolderOpen size={15} />) : <FileText size={15} />}
+          {isRoot ? <CloudIcon size={15} /> : isFolder ? (closed ? <Folder size={15} /> : <FolderOpen size={15} />) : <FileText size={15} />}
           <span className="nm">{n.name}</span>
-          <span className="acts">
+          {isRoot ? <span className="acts" /> : <span className="acts">
             <button title="Yeniden adlandır" onClick={(e) => { e.stopPropagation(); p.onRename(n.id); }}><Pencil size={13} /></button>
             <button title="Sil" onClick={(e) => { e.stopPropagation(); p.onDelete(n.id); }}><Trash2 size={13} /></button>
-          </span>
+          </span>}
         </div>
         {isFolder && !closed && childrenOf(p.nodes, n.id).map((c) => row(c, depth + 1))}
       </div>
