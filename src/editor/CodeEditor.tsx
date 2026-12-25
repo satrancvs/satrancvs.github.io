@@ -9,6 +9,8 @@ import { linter, lintGutter, type Diagnostic } from '@codemirror/lint';
 import { search, searchKeymap, openSearchPanel } from '@codemirror/search';
 import { checkGame } from '@/lib/check-markdown.js';
 import { chunksWithPos } from './doc-chunks';
+import { cmtRanges, commentsExtension, setCmts } from './comments-ext';
+import { reanchor, type CRange, type Cmt } from './comments-core';
 
 /** `fix`: tek tıkla düzeltme; `was` = değiştirilecek aralığın lint anındaki metni (belge bu arada değiştiyse uygulanmaz). */
 export type Fix = { label: string; from: number; to: number; insert: string; was: string };
@@ -96,11 +98,12 @@ export function lintDoc(doc: string, allow: unknown[] = []): Problem[] {
 
 const CodeEditor = forwardRef<CodeEditorHandle, {
   value: string; onChange: (v: string) => void; onCursor: (pos: number) => void; onProblems: (p: Problem[]) => void; allow: unknown[]; docKey: string; spellcheck?: boolean;
-}>(function CodeEditor({ value, onChange, onCursor, onProblems, allow, docKey, spellcheck }, ref) {
+  comments?: Cmt[]; activeComment?: string | null; onRanges?: (r: CRange[]) => void; onCommentClick?: (id: string) => void;
+}>(function CodeEditor({ value, onChange, onCursor, onProblems, allow, docKey, spellcheck, comments = [], activeComment = null, onRanges, onCommentClick }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
-  const cb = useRef({ onChange, onCursor, onProblems, allow, spell: !!spellcheck });
-  cb.current = { onChange, onCursor, onProblems, allow, spell: !!spellcheck };
+  const cb = useRef({ onChange, onCursor, onProblems, allow, spell: !!spellcheck, comments, activeComment, onRanges, onCommentClick });
+  cb.current = { onChange, onCursor, onProblems, allow, spell: !!spellcheck, comments, activeComment, onRanges, onCommentClick };
   const lang = useRef(new Compartment());
   const spell = useRef(new Compartment());
   const spellAttrs = (on: boolean) => EditorView.contentAttributes.of({ spellcheck: on ? 'true' : 'false', lang: 'tr', autocorrect: 'off', autocapitalize: 'off' });
@@ -122,18 +125,36 @@ const CodeEditor = forwardRef<CodeEditorHandle, {
         keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap, indentWithTab]),
         lang.current.of(markdown()),
         spell.current.of(spellAttrs(cb.current.spell)),
+        commentsExtension((id) => cb.current.onCommentClick?.(id)),
         syntaxHighlighting(hl),
         EditorView.lineWrapping,
         EditorView.updateListener.of((u) => {
-          if (u.docChanged) cb.current.onChange(u.state.doc.toString());
+          if (u.docChanged) { cb.current.onChange(u.state.doc.toString()); if (cb.current.comments.length) cb.current.onRanges?.(cmtRanges(u.state)); }
           if (u.selectionSet || u.docChanged) cb.current.onCursor(u.state.selection.main.head);
         }),
       ],
     });
     view.current = new EditorView({ state, parent: host.current! });
+    syncComments();
     return () => view.current?.destroy();
   }, [docKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Yorum aralıklarını eşitle: bilinenlerin konumu editörden (kaymış hali), yenilerinki kayıttan + alıntıdan bulunur.
+  const syncComments = () => {
+    const v = view.current;
+    if (!v) return;
+    const cur = new Map(cmtRanges(v.state).map((r) => [r.id, r]));
+    const doc = v.state.doc.toString();
+    const items = cb.current.comments.map((c) => {
+      const k = cur.get(c.id);
+      const r = k ?? reanchor(doc, c) ?? { from: -1, to: -1 };
+      return { id: c.id, from: r.from, to: r.to, resolved: !!c.resolved };
+    });
+    v.dispatch({ effects: setCmts.of({ items, active: cb.current.activeComment }) });
+    const moved = items.some((i) => { const c = cb.current.comments.find((x) => x.id === i.id)!; return c.from !== i.from || c.to !== i.to; });
+    if (moved) cb.current.onRanges?.(items.map(({ id, from, to }) => ({ id, from, to })));
+  };
+  useEffect(syncComments, [comments, activeComment]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { view.current?.dispatch({ effects: spell.current.reconfigure(spellAttrs(!!spellcheck)) }); }, [spellcheck]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Belge dışarıdan değiştiyse (ör. oyun düzenleyici yazdı) editörü eşitle.

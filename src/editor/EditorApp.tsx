@@ -17,6 +17,9 @@ import { descendants, initialState, loadState, saveState, uid, type FNode, type 
 import { download, exportTreeZip, exportZip } from './export';
 import { clearLink, fsSupported, loadLink, openFolder, permission, saveFolder, saveLink, type Link } from './fs-access';
 import HistoryDialog from './HistoryDialog';
+import { cmtRanges } from './comments-ext';
+import CommentsPanel, { type Draft } from './CommentsPanel';
+import { applyRanges, newId, reanchor, type CRange, type Cmt } from './comments-core';
 import { recordAuto, snapshot, trashNodes, untrash, type TrashItem } from './history';
 import type { Snap } from './history-core';
 import { useWriterLock } from './useWriterLock';
@@ -27,6 +30,7 @@ const CATS = ['Satranç dersleri', 'Satranç tarihi', 'Turnuva günlüğü', 'An
 export default function EditorApp() {
   const [st, setSt] = useState<State | null>(null);
   const [save, setSave] = useState<'ok' | 'dirty' | 'err'>('ok');
+  const [savedAt, setSavedAt] = useState<number | null>(null);
   const [cursor, setCursor] = useState(0);
   const [problems, setProblems] = useState<Problem[]>([]);
   const flag = (k: string, d: boolean) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch { return d; } };
@@ -37,7 +41,7 @@ export default function EditorApp() {
   useEffect(() => { try { localStorage.setItem('sv-ed-drawer-right', showRight ? '1' : '0'); } catch { /* depolama kapalı */ } }, [showRight]);
   const [followPrev, setFollowPrev] = useState(() => flag('sv-ed-follow', true));
   useEffect(() => { try { localStorage.setItem('sv-ed-follow', followPrev ? '1' : '0'); } catch { /* depolama kapalı */ } }, [followPrev]);
-  const [tab, setTab] = useState<'onizleme' | 'tahta' | 'sorunlar' | 'anahat'>('onizleme');
+  const [tab, setTab] = useState<'onizleme' | 'tahta' | 'sorunlar' | 'anahat' | 'yorumlar'>('onizleme');
   const [light, setLight] = useState(false);
   const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help' | 'hist'>(null);
   const [pgnText, setPgnText] = useState('');
@@ -69,7 +73,7 @@ export default function EditorApp() {
   useEffect(() => {
     if (!st || !writer) return;
     setSave('dirty');
-    const id = window.setTimeout(() => saveState(st).then(() => { setSave('ok'); recordAuto(st.nodes); }).catch(() => setSave('err')), 500);
+    const id = window.setTimeout(() => saveState(st).then(() => { setSave('ok'); setSavedAt(Date.now()); recordAuto(st.nodes); }).catch(() => setSave('err')), 500);
     return () => window.clearTimeout(id);
   }, [st, writer]);
   // Önceki oturumdan bağlı klasör varsa yeniden bağla (izin için tıklama gerekebilir).
@@ -112,6 +116,58 @@ export default function EditorApp() {
   const content = file?.content ?? '';
   const update = useCallback((fn: (nodes: FNode[]) => FNode[], openId?: string | null) => setSt((s) => (s ? { nodes: fn(s.nodes), openId: openId === undefined ? s.openId : openId } : s)), []);
   const setContent = useCallback((v: string) => update((ns) => ns.map((n) => (n.id === file?.id ? { ...n, content: v, updatedAt: Date.now() } : n))), [file?.id, update]);
+  // ---- Yorumlar (meta.comments) ----
+  const comments: Cmt[] = file?.meta?.comments ?? [];
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [activeCmt, setActiveCmt] = useState<string | null>(null);
+  const rangeTimer = useRef(0);
+  useEffect(() => { setDraft(null); setActiveCmt(null); }, [st?.openId]);
+  const patchComments = useCallback((fid: string, fn: (c: Cmt[]) => Cmt[]) => setSt((s) => {
+    if (!s) return s;
+    let changed = false;
+    const nodes = s.nodes.map((n) => {
+      if (n.id !== fid) return n;
+      const cur = n.meta?.comments ?? [];
+      const next = fn(cur);
+      if (next === cur) return n;
+      changed = true;
+      return { ...n, meta: { ...n.meta, comments: next } };
+    });
+    return changed ? { ...s, nodes } : s;
+  }), []);
+  const onRanges = (r: CRange[]) => {
+    const fid = file?.id;
+    if (!fid) return;
+    window.clearTimeout(rangeTimer.current);
+    rangeTimer.current = window.setTimeout(() => patchComments(fid, (c) => applyRanges(c, r)), 700);
+  };
+  const openComments = () => { setShowRight(true); setTab('yorumlar'); };
+  const startComment = () => {
+    const v = V();
+    if (!v) return;
+    let { from, to } = v.state.selection.main;
+    if (from === to) { const w = v.state.wordAt(from); if (!w) { window.alert('Önce yorum yapmak istediğiniz metni seçin.'); return; } from = w.from; to = w.to; }
+    setDraft({ from, to, quote: v.state.sliceDoc(from, to) });
+    openComments();
+  };
+  const submitDraft = (text: string) => {
+    if (!draft || !file) return;
+    const doc = V()?.state.doc.toString() ?? content;
+    const at = reanchor(doc, draft) ?? { from: draft.from, to: draft.to };
+    const c: Cmt = { id: newId(), from: at.from, to: at.to, quote: draft.quote, text, time: Date.now() };
+    patchComments(file.id, (l) => [...l, c]);
+    setDraft(null); setActiveCmt(c.id);
+  };
+  const selectComment = (id: string) => {
+    setActiveCmt(id);
+    const c = comments.find((x) => x.id === id);
+    const v = V();
+    const live = v && cmtRanges(v.state).find((r) => r.id === id);   // editörün bildiği (kaymış) konum
+    if (c && v && live && live.from >= 0) { v.dispatch({ selection: { anchor: Math.min(live.from, v.state.doc.length) }, scrollIntoView: true }); }
+  };
+  const clickComment = (id: string) => { setActiveCmt(id); openComments(); window.setTimeout(() => document.getElementById(`cmt-${id}`)?.scrollIntoView({ block: 'nearest' }), 60); };
+  const editComments = (fn: (l: Cmt[]) => Cmt[]) => file && patchComments(file.id, fn);
+
   const setMeta = (m: Meta) => update((ns) => ns.map((n) => (n.id === file?.id ? { ...n, meta: { ...n.meta, ...m } } : n)));
 
   const ref = useMemo(() => refAt(content, cursor), [content, cursor]);
@@ -205,6 +261,7 @@ export default function EditorApp() {
     insFen: withView((v) => insertBlock(v, BLOCKS.fen)),
     insGame: withView((v) => insertBlock(v, BLOCKS.game)), insPlayer: withView((v) => insertBlock(v, BLOCKS.player)), insStudy: withView((v) => insertBlock(v, BLOCKS.study)),
     insD: withView((v) => insertAtCursor(v, ' [D] ')), insP: withView((v) => insertAtCursor(v, ' [P] ')),
+    addComment: () => startComment(),
     pastePgn: () => { setPgnText(''); setLiUrl(''); setLiErr(''); setDlg('pgn'); },
     problems: () => { setShowRight(true); setTab('sorunlar'); },
     toggleTree: () => setShowTree((x) => !x), togglePreview: () => setShowRight((x) => !x), toggleTheme: () => setLight((x) => !x),
@@ -255,7 +312,8 @@ export default function EditorApp() {
 
   return (
     <div className="ed-root" onKeyDown={(e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (writer) { saveState(st).then(() => setSave('ok')); if (file) snapshot(file, 'manual'); syncNow(); } }
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (writer) { saveState(st).then(() => { setSave('ok'); setSavedAt(Date.now()); }); if (file) snapshot(file, 'manual'); syncNow(); } }
+      if ((e.ctrlKey || e.metaKey) && e.altKey && e.code === 'KeyM') { e.preventDefault(); startComment(); }
       if ((e.ctrlKey || e.metaKey) && e.key === 'b') { e.preventDefault(); a.bold(); }
       if ((e.ctrlKey || e.metaKey) && e.key === 'i') { e.preventDefault(); a.italic(); }
     }}>
@@ -316,6 +374,8 @@ export default function EditorApp() {
                 <MenubarItem onSelect={a.insGame}>Oyun (PGN)</MenubarItem>
                 <MenubarItem onSelect={a.pastePgn}>PGN yapıştır / Lichess’ten al…</MenubarItem>
                 <MenubarItem onSelect={a.insMore}>“Devamı gelecek”</MenubarItem>
+                <MenubarSeparator />
+                <MenubarItem onSelect={a.addComment}>Yorum ekle <MenubarShortcut>Ctrl+Alt+M</MenubarShortcut></MenubarItem>
               </MenubarContent>
             </MenubarMenu>
             <MenubarMenu>
@@ -348,7 +408,7 @@ export default function EditorApp() {
           </div>
         )}
         <div className="ed-save" title={save === 'err' ? 'Tarayıcı depolaması kullanılamıyor: yazıyı .md olarak indirin' : persisted === false ? 'Tarayıcı depolamayı gerekirse silebilir: yedek için klasör bağlayın ya da Dosya → Tümünü indir' : 'Tarayıcı depolaması kalıcı'}>
-          <Cloud size={15} /> {save === 'ok' ? 'Tarayıcıda kaydedildi' : save === 'dirty' ? 'Kaydediliyor…' : 'Kaydedilemedi!'}
+          <Cloud size={15} /> {save === 'ok' ? `Tarayıcıda kaydedildi${savedAt ? ' · ' + new Date(savedAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : ''}` : save === 'dirty' ? 'Kaydediliyor…' : 'Kaydedilemedi!'}
         </div>
         <button className="ed-export" disabled={!file} onClick={() => file && exportZip(file)}><FileDown size={15} /> Siteye aktar</button>
       </header>
@@ -358,7 +418,7 @@ export default function EditorApp() {
         <div className="ed-desk">
               {file ? (
                 <div className="ed-page">
-                  <CodeEditor ref={editor} spellcheck={spell} docKey={file.id} value={content} onChange={setContent} onCursor={setCursor} onProblems={setProblems} allow={allowList as unknown[]} />
+                  <CodeEditor ref={editor} spellcheck={spell} comments={comments} activeComment={activeCmt} onRanges={onRanges} onCommentClick={clickComment} docKey={file.id} value={content} onChange={setContent} onCursor={setCursor} onProblems={setProblems} allow={allowList as unknown[]} />
                 </div>
               ) : <div className="ed-empty">Soldan bir yazı seçin ya da yenisini oluşturun.</div>}
             </div>
@@ -370,6 +430,7 @@ export default function EditorApp() {
                   <div className="ed-rtabs">
                     <button className={tab === 'onizleme' ? 'on' : ''} onClick={() => setTab('onizleme')}>Önizleme</button>
                     <button className={tab === 'tahta' ? 'on' : ''} onClick={() => setTab('tahta')} disabled={!ref}>Tahta{ref ? ' •' : ''}</button>
+                    <button className={tab === 'yorumlar' ? 'on' : ''} onClick={() => setTab('yorumlar')}>Yorumlar{comments.filter((c) => !c.resolved).length ? ` (${comments.filter((c) => !c.resolved).length})` : ''}</button>
                     <button className={tab === 'anahat' ? 'on' : ''} onClick={() => setTab('anahat')}>Anahat</button>
                     <button className={tab === 'sorunlar' ? 'on' : ''} onClick={() => setTab('sorunlar')}>Sorunlar{problems.length ? ` (${problems.length})` : ''}</button>
                     <button className="ed-close" title="Paneli kapat" aria-label="Paneli kapat" onClick={() => setShowRight(false)}>×</button>
@@ -379,6 +440,12 @@ export default function EditorApp() {
                     <div style={{ display: tab === 'onizleme' ? 'block' : 'none', height: '100%' }}><Preview md={content} meta={file?.meta} light={light} cursor={cursor} follow={followPrev && tab === 'onizleme'} /></div>
                     {tab === 'tahta' && ref?.kind === 'game' && <GameEditor gref={ref} onReplace={replace} />}
                     {tab === 'tahta' && ref?.kind === 'fen' && <FenEditor fref={ref} onReplace={replace} />}
+                    {tab === 'yorumlar' && (
+                      <CommentsPanel comments={comments} draft={draft} activeId={activeCmt} onSubmitDraft={submitDraft} onCancelDraft={() => setDraft(null)} onSelect={selectComment}
+                        onReply={(id, text) => editComments((l) => l.map((c) => (c.id === id ? { ...c, replies: [...(c.replies ?? []), { id: newId(), text, time: Date.now() }] } : c)))}
+                        onResolve={(id, resolved) => editComments((l) => l.map((c) => (c.id === id ? { ...c, resolved } : c)))}
+                        onDelete={(id) => { editComments((l) => l.filter((c) => c.id !== id)); if (activeCmt === id) setActiveCmt(null); }} />
+                    )}
                     {tab === 'anahat' && (
                       <div className="ed-outline">
                         {outline.length === 0 && <p className="ok">Henüz başlık (###) ya da oyun yok.</p>}

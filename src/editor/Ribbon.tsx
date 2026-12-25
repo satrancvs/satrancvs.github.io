@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bold, Code2, Eye, Heading2, Heading3, Highlighter, Image as ImageIcon, Italic, Link2, List, ListOrdered, Moon, PanelLeft, Quote, Redo2, Sun, Undo2, Grid2x2, Square, Ellipsis, ChevronUp, ChevronDown, Swords, Puzzle, PlayCircle, BookOpen, Dumbbell, AlertCircle, FileText } from 'lucide-react';
+import { Bold, Code2, Eye, Heading2, Heading3, Highlighter, Image as ImageIcon, Italic, Link2, List, ListOrdered, Moon, PanelLeft, Quote, Redo2, Sun, Undo2, Grid2x2, MessageSquarePlus, Square, Ellipsis, ChevronUp, ChevronDown, Swords, Puzzle, PlayCircle, BookOpen, Dumbbell, AlertCircle, FileText } from 'lucide-react';
 
 export type Actions = Record<string, () => void>;
 
@@ -47,6 +47,7 @@ export default function Ribbon({ a, flags, collapsed, onToggle }: { a: Actions; 
             <Btn icon={<ImageIcon size={s} />} label="Fotoğraf" onClick={a.insImage} />
             <Btn icon={<Ellipsis size={s} />} label="Devamı gelecek" onClick={a.insMore} />
           </Group>
+          <Group name="Yorum"><Btn icon={<MessageSquarePlus size={s} />} label="Yorum ekle" onClick={a.addComment} /></Group>
           <Group name="Satranç"><Btn icon={<Grid2x2 size={s} />} label="FEN diyagramı" onClick={a.insFen} /><Btn icon={<Swords size={s} />} label="Oyun" onClick={a.insGame} /></Group>
         </>)}
         {tab === 'satranc' && (<>
