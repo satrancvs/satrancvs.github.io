@@ -135,7 +135,7 @@ export default defineConfig(() => {
     build: {
       rollupOptions: {
         // İkinci sayfa: yazı editörü (dist/editor/index.html → satrancvs.com/editor/). Ana siteden bağlantı verilmez, noindex.
-        input: { main: path.resolve(__dirname, 'index.html'), editor: path.resolve(__dirname, 'editor/index.html') },
+        input: { main: path.resolve(__dirname, 'index.html'), editor: path.resolve(__dirname, 'editor/index.html'), editorPreview: path.resolve(__dirname, 'editor/preview.html') },
         output: {
           manualChunks: {
             // Vendor chunks

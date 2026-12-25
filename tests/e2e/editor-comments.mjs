@@ -1,7 +1,6 @@
 // Yorumlar: ekleme, konumun metinle kayması, yeniden yükleme, yanıt/çözme/silme.
-import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-const { chromium } = createRequire(import.meta.url)('playwright');
+import { chromium } from './_auth.mjs';
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
 const ctx = await browser.newContext({ viewport: { width: 1500, height: 800 } });
 const page = await ctx.newPage();

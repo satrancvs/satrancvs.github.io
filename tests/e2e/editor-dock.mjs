@@ -1,7 +1,6 @@
 // Sağ panel sayfanın yanına yerleşir: editörle çakışmaz, sürüklenince boyutlanır.
-import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-const { chromium } = createRequire(import.meta.url)('playwright');
+import { chromium } from './_auth.mjs';
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
 const page = await (await browser.newContext({ viewport: { width: 1400, height: 800 } })).newPage();
 const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
