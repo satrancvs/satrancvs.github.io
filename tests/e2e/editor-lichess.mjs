@@ -1,7 +1,6 @@
 // Tarayıcı testi: Lichess'ten al (ağ taklit edilir), Lichess'te aç bağlantıları, Anahat, yazım denetimi.
-import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-const { chromium } = createRequire(import.meta.url)('playwright');
+import { chromium } from './_auth.mjs';
 const URL_ = process.env.EDITOR_URL || 'http://localhost:4173/editor/';
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
 const page = await (await browser.newContext({ viewport: { width: 1500, height: 800 } })).newPage();

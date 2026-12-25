@@ -65,7 +65,7 @@ const bookChunks = (a: Article) => {
 };
 
 // Yeni yazılar: `src/content/<id>.md` adlı dosya, `articles.json`'daki `id` ile eşleşirse otomatik bulunur (CHUNKS'a kayıt gerekmez).
-// /editor/ "Siteye aktar" dosyayı bu adla üretir. Yukarıdaki CHUNKS tablosu, dosya adı id'den farklı olan eski yazılar içindir.
+// /editor/ İndir ile gelen dosyayı `src/content/<id>.md` olarak koymak yeterlidir. Yukarıdaki CHUNKS tablosu, dosya adı id'den farklı olan eski yazılar içindir.
 const CONTENT_MD = import.meta.glob('@/content/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const contentChunks = (a: Article) => { const md = CONTENT_MD[`/src/content/${a.id}.md`]; return md ? splitArticle(md).chunks : undefined; };
 

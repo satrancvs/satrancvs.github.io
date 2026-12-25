@@ -1,8 +1,7 @@
 // Tarayıcı testi: hata konumu + tek tıkla düzeltme + önizleme imleç izleme.
 //   pnpm build && pnpm preview &   sonra:   node tests/e2e/editor-lint-preview.mjs
-import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-const { chromium } = createRequire(import.meta.url)('playwright');
+import { chromium } from './_auth.mjs';
 const URL_ = process.env.EDITOR_URL || 'http://localhost:4173/editor/';
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
 const ctx = await browser.newContext({ viewport: { width: 1500, height: 800 } });
@@ -74,7 +73,8 @@ console.log('     remaining problems:', JSON.stringify(remaining));
 await page.click('.ed-rtabs >> text=Önizleme');
 // imleci bir metne götür: Ctrl+F ile ara, Enter ile seç, Esc ile paneli kapat (imleç eşleşmede kalır)
 const goTo = async (t) => { await page.click('.cm-content'); await page.keyboard.press('Control+Home'); await page.keyboard.press('Control+f'); await page.keyboard.type(t); await page.keyboard.press('Enter'); await page.keyboard.press('Escape'); };
-const scrollTop = () => page.$eval('.ed-preview', (e) => e.scrollTop);
+const pf = () => page.frames().find((f) => f.url().includes('preview.html'));
+const scrollTop = () => pf().evaluate(() => document.querySelector('.ed-preview').scrollTop);
 await page.waitForTimeout(1500);
 await page.click('.cm-content'); await page.keyboard.press('Control+Home');   // imleç başa: önizleme de başa dönmeli
 await page.waitForTimeout(1500);
@@ -83,7 +83,7 @@ await goTo('Hedef paragraf metni');
 await page.waitForTimeout(1500);
 const st = await scrollTop();
 assert.ok(st > 300, 'önizleme kaymadı: ' + st);
-const visible = await page.evaluate(() => {
+const visible = await pf().evaluate(() => {
   const box = document.querySelector('.ed-preview').getBoundingClientRect();
   const el = [...document.querySelectorAll('.ed-preview p')].find((p) => p.textContent.includes('önizlemenin buraya kayması'));
   const r = el.getBoundingClientRect();

@@ -1,8 +1,7 @@
 // Tarayıcı testi (Playwright): iki sekme koruması, sürüm geçmişi, silinenler.
 //   pnpm build && pnpm preview &   sonra:   node tests/e2e/editor-safety.mjs   (CHROMIUM_PATH=/opt/pw-browsers/chromium)
-import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-const { chromium } = createRequire(import.meta.url)('playwright');
+import { chromium } from './_auth.mjs';
 const URL_ = process.env.EDITOR_URL || 'http://localhost:4173/editor/';
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
 const ctx = await browser.newContext({ viewport: { width: 1400, height: 850 } });

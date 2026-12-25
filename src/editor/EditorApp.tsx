@@ -14,9 +14,11 @@ import { outlineOf, refAt } from './doc-chunks';
 import { LichessError, fetchLichess } from './lichess';
 import { BLOCKS, insertAtCursor, insertBlock, linePrefix, wrap } from './md-commands';
 import { descendants, initialState, loadState, saveState, uid, type FNode, type Meta, type State } from './store';
-import { download, exportTreeZip, exportZip } from './export';
+import { download, exportTreeZip } from './export';
 import { clearLink, fsSupported, loadLink, openFolder, permission, saveFolder, saveLink, type Link } from './fs-access';
 import HistoryDialog from './HistoryDialog';
+import TitleBlock from './TitleBlock';
+import { lock as lockEditor } from './Gate';
 import { cmtRanges } from './comments-ext';
 import CommentsPanel, { type Draft } from './CommentsPanel';
 import { applyRanges, newId, reanchor, type CRange, type Cmt } from './comments-core';
@@ -35,8 +37,9 @@ export default function EditorApp() {
   const [problems, setProblems] = useState<Problem[]>([]);
   const flag = (k: string, d: boolean) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch { return d; } };
   const [showTree, setShowTree] = useState(() => flag('sv-ed-drawer-tree', false));
-  const [ribbonOpen, setRibbonOpen] = useState(() => flag('sv-ed-ribbon', true));
-  useEffect(() => { try { localStorage.setItem('sv-ed-drawer-tree', showTree ? '1' : '0'); localStorage.setItem('sv-ed-ribbon', ribbonOpen ? '1' : '0'); } catch { /* depolama kapalı */ } }, [showTree, ribbonOpen]);
+  // Şerit her açılışta kapalıdır; sekmeye tıklayınca açılır, metne tıklanınca ya da yazılınca kapanır.
+  const [ribbonOpen, setRibbonOpen] = useState(false);
+  useEffect(() => { try { localStorage.setItem('sv-ed-drawer-tree', showTree ? '1' : '0'); } catch { /* depolama kapalı */ } }, [showTree]);
   const [rw, setRw] = useState(() => { try { return Math.min(900, Math.max(320, parseInt(localStorage.getItem('sv-ed-rw') || '', 10) || 460)); } catch { return 460; } });
   const startResize = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -273,7 +276,6 @@ export default function EditorApp() {
     pastePgn: () => { setPgnText(''); setLiUrl(''); setLiErr(''); setDlg('pgn'); },
     problems: () => { setShowRight(true); setTab('sorunlar'); },
     toggleTree: () => setShowTree((x) => !x), togglePreview: () => setShowRight((x) => !x), toggleTheme: () => setLight((x) => !x),
-    exportZip: () => { if (file) exportZip(file); },
   };
 
   const insertPgn = () => {
@@ -346,9 +348,10 @@ export default function EditorApp() {
                 <MenubarItem onSelect={() => { setHistTab('silinen'); setDlg('hist'); }}>Silinenler…</MenubarItem>
                 <MenubarSeparator />
                 <MenubarItem disabled={!file} onSelect={() => file && download(file.name, file.content)}>İndir (.md)</MenubarItem>
+                <MenubarSeparator />
+                <MenubarItem onSelect={lockEditor}>Kilitle (parolayı unut)</MenubarItem>
                 <MenubarItem onSelect={() => exportTreeZip(st.nodes)}>Tümünü indir (.zip)</MenubarItem>
                 <MenubarItem disabled={!file} onSelect={() => setDlg('info')}>Yazı bilgisi…</MenubarItem>
-                <MenubarItem disabled={!file} onSelect={() => file && exportZip(file)}>Siteye aktar (.zip)</MenubarItem>
               </MenubarContent>
             </MenubarMenu>
             <MenubarMenu>
@@ -418,14 +421,15 @@ export default function EditorApp() {
         <div className="ed-save" title={save === 'err' ? 'Tarayıcı depolaması kullanılamıyor: yazıyı .md olarak indirin' : persisted === false ? 'Tarayıcı depolamayı gerekirse silebilir: yedek için klasör bağlayın ya da Dosya → Tümünü indir' : 'Tarayıcı depolaması kalıcı'}>
           <Cloud size={15} /> {save === 'ok' ? `Tarayıcıda kaydedildi${savedAt ? ' · ' + new Date(savedAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : ''}` : save === 'dirty' ? 'Kaydediliyor…' : 'Kaydedilemedi!'}
         </div>
-        <button className="ed-export" disabled={!file} onClick={() => file && exportZip(file)}><FileDown size={15} /> Siteye aktar</button>
+        <button className="ed-export" disabled={!file} title="Yazıyı .md dosyası olarak indir" onClick={() => file && download(file.name, file.content)}><FileDown size={15} /> İndir</button>
       </header>
       <Ribbon a={a} flags={{ preview: showRight, tree: showTree, light, inComment }} collapsed={!ribbonOpen} onToggle={() => setRibbonOpen((x) => !x)} />
       <div className="ed-main">
         {!showTree && <button className="ed-rail" title="Yazılar panelini aç" aria-label="Yazılar panelini aç" onClick={() => setShowTree(true)}><PanelLeftOpen size={18} /></button>}
         <div className="ed-desk">
               {file ? (
-                <div className="ed-page">
+                <div className="ed-page" onPointerDownCapture={() => setRibbonOpen(false)} onKeyDownCapture={(e) => { if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) setRibbonOpen(false); }}>
+                  <TitleBlock meta={file.meta} onChange={setMeta} onMore={() => setDlg('info')} />
                   <CodeEditor ref={editor} spellcheck={spell} comments={comments} activeComment={activeCmt} onRanges={onRanges} onCommentClick={clickComment} docKey={file.id} value={content} onChange={setContent} onCursor={setCursor} onProblems={setProblems} allow={allowList as unknown[]} />
                 </div>
               ) : <div className="ed-empty">Soldan bir yazı seçin ya da yenisini oluşturun.</div>}

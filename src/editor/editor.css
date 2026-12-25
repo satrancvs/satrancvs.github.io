@@ -59,7 +59,7 @@ body { background: #f9fbfd; font-family: system-ui, -apple-system, 'Segoe UI', R
 .ed-rtabs button { border: 0; background: transparent; padding: 9px 16px; cursor: pointer; font-size: 13px; color: #555; border-bottom: 2px solid transparent; }
 .ed-rtabs button.on { color: #0b57d0; border-bottom-color: #0b57d0; font-weight: 600; } .ed-rtabs button:disabled { opacity: .4; cursor: default; }
 .ed-rbody { flex: 1; min-height: 0; overflow: auto; }
-.ed-preview { height: 100%; overflow: auto; }
+
 
 .ed-status { display: flex; gap: 22px; padding: 4px 16px; font-size: 12px; color: #5f6368; background: #edf2fa; } .ed-status .bad { color: #b3261e; font-weight: 600; }
 
@@ -130,3 +130,33 @@ body { background: #f9fbfd; font-family: system-ui, -apple-system, 'Segoe UI', R
 .ed-dock .ed-right { flex: 1; min-height: 0; height: auto; border: 0; border-radius: 0; }
 .ed-resize { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; cursor: col-resize; z-index: 2; touch-action: none; } .ed-resize:hover, .ed-resize:active { background: #1a73e8; opacity: .35; }
 .ed-main > .ed-desk .ed-page { max-width: 816px; } @media (max-width: 1100px) { .ed-page { padding: 32px 28px; } }
+
+/* Önizleme çerçevesi: panel genişliğine ya da seçilen cihaz genişliğine uyar. */
+.ed-prevhost { height: 100%; display: flex; flex-direction: column; background: #eceff4; }
+.ed-devbar { display: flex; gap: 4px; align-items: center; padding: 6px 8px; border-bottom: 1px solid #e3e8ef; background: #f6f8fc; flex-wrap: wrap; }
+.ed-devbar button { border: 1px solid #d5dbe6; background: #fff; border-radius: 14px; padding: 3px 10px; font-size: 12px; cursor: pointer; color: #444; } .ed-devbar button.on { background: #d3e3fd; border-color: #a8c7fa; color: #0b57d0; font-weight: 600; }
+.ed-devinfo { margin-left: auto; font-size: 11px; color: #777; }
+.ed-devarea { flex: 1; min-height: 0; overflow: hidden; } .ed-devwrap { height: 100%; margin: 0 auto; overflow: hidden; box-shadow: 0 0 0 1px #d5dbe6; }
+.ed-frame { border: 0; display: block; background: #0b0b0b; }
+
+/* Sağ panel sekme başlıkları her zaman tek satır; sığmazsa yatay kayar. */
+.ed-rtabs { overflow-x: auto; scrollbar-width: none; flex: none; } .ed-rtabs::-webkit-scrollbar { display: none; }
+.ed-rtabs button { white-space: nowrap; flex: none; padding: 9px 11px; }
+.ed-rtabs .ed-close { position: sticky; right: 0; background: #f6f8fc; }
+
+/* Sayfa üstü: başlık / dek / künye (meta). */
+.ed-head { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #eceff4; }
+.ed-head input, .ed-head textarea { width: 100%; border: 0; outline: 0; background: transparent; font: inherit; color: #202124; padding: 2px 0; box-sizing: border-box; resize: none; }
+.ed-head .ed-doc-title { font-size: 34px; line-height: 1.2; font-weight: 700; font-family: Georgia, 'Times New Roman', serif; }
+.ed-head .ed-doc-dek { font-size: 18px; line-height: 1.5; color: #4a4d52; font-family: Georgia, 'Times New Roman', serif; margin-top: 6px; overflow: hidden; }
+.ed-head ::placeholder { color: #b4b8bf; }
+.ed-byline { display: flex; gap: 10px; align-items: center; margin-top: 10px; font-size: 13px; } .ed-byline input { width: auto; flex: 1; min-width: 0; border-bottom: 1px dashed #dadce0; color: #5f6368; }
+.ed-byline button { border: 0; background: transparent; color: #1a73e8; font-size: 12px; cursor: pointer; white-space: nowrap; } .ed-byline button:hover { text-decoration: underline; }
+@media (max-width: 800px) { .ed-head .ed-doc-title { font-size: 26px; } .ed-byline { flex-wrap: wrap; } }
+
+.ed-gate { min-height: 100vh; display: grid; place-items: center; background: #f1f3f8; font-family: system-ui, sans-serif; }
+.ed-gate form { background: #fff; border: 1px solid #e3e8ef; border-radius: 14px; padding: 28px 30px; width: min(340px, 90vw); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 2px 10px rgba(60,64,67,.12); }
+.ed-gate h1 { margin: 0; font-size: 20px; } .ed-gate p { margin: 0; color: #5f6368; font-size: 14px; }
+.ed-gate input { border: 1px solid #ccc; border-radius: 8px; padding: 9px 11px; font-size: 15px; } .ed-gate input:focus { outline: 2px solid #1a73e8; border-color: transparent; }
+.ed-gate button { background: #1a73e8; color: #fff; border: 0; border-radius: 18px; padding: 9px 16px; font-size: 14px; cursor: pointer; } .ed-gate button:disabled { opacity: .5; }
+.ed-gate .ed-gate-err { color: #b3261e; }
