@@ -5,6 +5,8 @@
 .st :focus-visible { outline: 2px solid #C8893E; outline-offset: 2px; }
 .st button.main { background: #C8893E; border-color: #C8893E; color: #0E0C0A; font-weight: 600; }
 .st-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #2E2620; }
+.st-brand { display: flex; align-items: center; gap: 10px; margin: 0 8px 0 0; font: 400 21px/1 Fraunces, serif; letter-spacing: -.02em; white-space: nowrap; } .st-brand em { color: #C8893E; }
+.st .st-brand small { font: 500 12px/1 'JetBrains Mono', monospace; letter-spacing: .2em; text-transform: uppercase; padding-left: 12px; border-left: 1px solid #3a3029; line-height: 22px; }
 .st-top select { flex: 0 1 420px; min-width: 0; } .st-gap { flex: 1; }
 .st-msg { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 5; background: #F1E9DC; color: #0E0C0A; padding: 10px 16px; border-radius: 6px; }
 .st-wait { padding: 40px; color: #A89A88; }
@@ -35,5 +37,7 @@
 .st progress { accent-color: #C8893E; width: 160px; }
 @media (max-width: 900px) {
   .st-main { display: flex; flex-direction: column; height: auto; } .st-strip { flex-direction: row; overflow-x: auto; border: 0; border-bottom: 1px solid #2E2620; } .st-strip > button { width: 84px; }
-  .st-add { align-self: center; } .st-stage canvas, .st-stage:has(.st-note) canvas, .st-stage:has(.st-play) canvas { max-height: 70vh; } .st-side { border: 0; border-top: 1px solid #2E2620; } .st textarea, .st input:not([type]), .st select { font-size: 16px; } .st-gap { display: none; } .st-top select { flex: 1 1 100%; }
+  .st-add { align-self: center; } .st-stage canvas, .st-stage:has(.st-note) canvas, .st-stage:has(.st-play) canvas { max-height: 70vh; } .st-side { border: 0; border-top: 1px solid #2E2620; } .st textarea, .st input:not([type]), .st select { font-size: 16px; } .st-gap { display: none; } .st-brand { display: flex; align-items: center; gap: 10px; margin: 0 8px 0 0; font: 400 21px/1 Fraunces, serif; letter-spacing: -.02em; white-space: nowrap; } .st-brand em { color: #C8893E; }
+.st .st-brand small { font: 500 12px/1 'JetBrains Mono', monospace; letter-spacing: .2em; text-transform: uppercase; padding-left: 12px; border-left: 1px solid #3a3029; line-height: 22px; }
+.st-top select { flex: 1 1 100%; }
 }

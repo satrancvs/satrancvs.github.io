@@ -192,7 +192,7 @@ export default function StudioApp() {
   return (
     <div className="st">
       <header className="st-top">
-        <strong>Paylaşım stüdyosu</strong>
+        <h1 className="st-brand"><img src="/favicon.svg" alt="" width={26} height={26} /><span>Satranç <em>vs.</em></span><small>Stüdyo</small></h1>
         <select aria-label="Yazı" value={id} onChange={(e) => setId(e.target.value)}>{GROUPS.map(([g, l]) => <optgroup key={g} label={g}>{l.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</optgroup>)}</select>
         <div className="st-tabs" role="group" aria-label="Biçim">{FORMATS.map((f) => <button key={f} aria-pressed={f === format} className={f === format ? 'on' : ''} onClick={() => { setFormat(f); setSel(''); }}>{FORMAT_NAME[f]}</button>)}</div>
         <span className="st-gap" />
