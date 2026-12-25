@@ -117,9 +117,10 @@ function cover(c: Ctx, img: HTMLCanvasElement | HTMLImageElement, s: Slide, x: n
 const fade = (C: Theme, c: Ctx, y0: number, y1: number, a0: number, a1: number) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, `rgba(${C.rgb},${a0})`); g.addColorStop(1, `rgba(${C.rgb},${a1})`); c.fillStyle = g; c.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); };
 
 // ---- Ortak parçalar ----
+/** Marka işareti iki temada da aynı renklerdedir (favicon.svg): sol üst turuncu, sağ alt krem, öteki kareler siyah. Yalnızca çerçeve zemine göre değişir (açık zeminde siyah: bulten-logo-light.png). */
 function logo(C: Theme, c: Ctx, x: number, y: number, s: number) {
-  c.fillStyle = C.brand; c.fillRect(x, y, s / 2, s / 2); c.fillStyle = C.fg; c.fillRect(x + s / 2, y + s / 2, s / 2, s / 2);
-  c.strokeStyle = C.fg; c.lineWidth = 1.5; c.strokeRect(x, y, s, s);
+  c.fillStyle = DARK.bg; c.fillRect(x, y, s, s); c.fillStyle = C.brand; c.fillRect(x, y, s / 2, s / 2); c.fillStyle = DARK.fg; c.fillRect(x + s / 2, y + s / 2, s / 2, s / 2);
+  c.strokeStyle = C === LIGHT ? DARK.bg : C.fg; c.lineWidth = C === LIGHT ? 3 : 1.5; c.strokeRect(x, y, s, s);
 }
 function motif(C: Theme, c: Ctx) {
   const q = 144;
