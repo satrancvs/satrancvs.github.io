@@ -2,7 +2,9 @@
 // Tanınmayan belirteçler (+-, =, ∞, $18 …) önceki hamlenin `marks` listesine girer; böylece hiçbir şey kaybolmaz.
 import { Chess } from 'chess.js';
 
-export type PNode = { id: number; san: string; suf: string; marks: string[]; comments: string[]; vars: Line[] };
+// `comments` ham metindir ({ … } içi, baştaki/sondaki boşluklar dahil): değiştirilmedikçe aynen geri yazılır.
+// `seq`: yorum (c), varyant (v) ve sonuç (r) belirteçlerinin özgün sırası; sayılar uyuşmazsa (düzenleme) yorumlar önce, varyantlar sonra yazılır.
+export type PNode = { id: number; san: string; suf: string; marks: string[]; comments: string[]; vars: Line[]; seq?: string[] };
 export type Line = { lead: string[]; nodes: PNode[] };
 export type Tree = { root: Line; result: string; fen: string };
 
@@ -22,19 +24,19 @@ export function parseMovetext(text: string, fen = START): Tree {
     const line = stack[stack.length - 1];
     const last = line.nodes[line.nodes.length - 1];
     if (t[0] === '{') {
-      const body = t.slice(1, -1).trim();
-      if (last) last.comments.push(body); else line.lead.push(body);
+      const body = t.slice(1, -1);
+      if (last) { last.comments.push(body); (last.seq ??= []).push('c'); } else line.lead.push(body);
     } else if (t === '(') {
       // Varyant, son hamlenin alternatifidir. Hamle yoksa (kötü biçim) mevcut hatta eklenir.
       const nl: Line = { lead: [], nodes: [] };
-      if (last) last.vars.push(nl);
+      if (last) { last.vars.push(nl); (last.seq ??= []).push('v'); }
       stack.push(nl);
     } else if (t === ')') {
       if (stack.length > 1) stack.pop();
     } else if (t[0] === ';') {
-      if (last) last.comments.push(t.slice(1).trim());
+      if (last) { last.comments.push(` ${t.slice(1).trim().replace(/\}/g, ')')} `); (last.seq ??= []).push('c'); }
     } else if (/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t)) {
-      if (stack.length === 1) result = t;
+      if (stack.length === 1) { result = t; if (last) (last.seq ??= []).push('r'); }
     } else {
       let tok = t.replace(/^\d+(\.\.\.|\.)+/, '').replace(/^…/, '');
       if (!tok) continue;
@@ -57,8 +59,10 @@ const plyOf = (fen: string) => {
   return ((parseInt(p[5] ?? '1', 10) || 1) - 1) * 2 + (p[1] === 'b' ? 1 : 0);
 };
 
-function writeLine(line: Line, ply: number, out: string[]) {
-  line.lead.forEach((c) => out.push(c.startsWith('[') && !c.includes(' ') ? c : `{ ${c} }`));
+type Res = { text: string; done: boolean };
+
+function writeLine(line: Line, ply: number, out: string[], res: Res | null) {
+  line.lead.forEach((c) => out.push(`{${c}}`));
   let needNum = true;
   line.nodes.forEach((n, i) => {
     const p = ply + i;
@@ -66,17 +70,33 @@ function writeLine(line: Line, ply: number, out: string[]) {
     else if (needNum || i === 0) out.push(`${(p - 1) / 2 + 1}...`);
     out.push(n.san + n.suf);
     n.marks.forEach((x) => out.push(x));
-    n.comments.forEach((c) => out.push(`{ ${c} }`));
+    const sq = n.seq ?? [];
+    const sameCounts = sq.filter((x) => x === 'c').length === n.comments.length && sq.filter((x) => x === 'v').length === n.vars.length;
+    const v = (k: Line) => { out.push('('); writeLine(k, p, out, null); out.push(')'); };
+    if (sameCounts && sq.length) {
+      let ci = 0, vi = 0;
+      for (const x of sq) {
+        if (x === 'c') out.push(`{${n.comments[ci++]}}`);
+        else if (x === 'v') v(n.vars[vi++]);
+        else if (x === 'r' && res && !res.done && line === rootOf(res) && i === line.nodes.length - 1) { out.push(res.text); res.done = true; }
+      }
+    } else {
+      n.comments.forEach((c) => out.push(`{${c}}`));
+      n.vars.forEach(v);
+    }
     needNum = n.comments.length > 0 || n.vars.length > 0;
-    n.vars.forEach((v) => { out.push('('); writeLine(v, p, out); out.push(')'); });
   });
 }
+const rootRef = new WeakMap<Res, Line>();
+const rootOf = (r: Res) => rootRef.get(r);
 
 export function writeMovetext(tree: Tree): string {
   const out: string[] = [];
-  writeLine(tree.root, plyOf(tree.fen), out);
-  if (tree.result) out.push(tree.result);
-  return out.join(' ').replace(/\( /g, '( ').replace(/ +/g, ' ');
+  const res: Res = { text: tree.result, done: !tree.result };
+  rootRef.set(res, tree.root);
+  writeLine(tree.root, plyOf(tree.fen), out, res);
+  if (!res.done) out.push(res.text);
+  return out.join(' ');
 }
 
 export type Found = { line: Line; idx: number; owner: PNode | null; seq: string[] };
@@ -120,6 +140,7 @@ export function playMove(tree: Tree, id: number, from: string, to: string, promo
   if (ex) return ex.nodes[0].id;
   const n = newNode(san);
   next.vars.push({ lead: [], nodes: [n] });
+  if (next.seq) next.seq.push('v');
   return n.id;
 }
 

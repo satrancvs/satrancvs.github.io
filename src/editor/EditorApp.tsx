@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { redo, undo } from '@codemirror/commands';
-import { PanelLeftOpen, AlertTriangle, CheckCircle2, Cloud, FileDown } from 'lucide-react';
+import { PanelLeftOpen, AlertTriangle, CheckCircle2, Cloud, FileDown, FolderSync } from 'lucide-react';
 import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarShortcut, MenubarTrigger, MenubarCheckboxItem } from '@/components/ui/menubar';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -15,7 +15,11 @@ import { refAt } from './doc-chunks';
 import { BLOCKS, insertAtCursor, insertBlock, linePrefix, wrap } from './md-commands';
 import { descendants, initialState, loadState, saveState, uid, type FNode, type Meta, type State } from './store';
 import { download, exportTreeZip, exportZip } from './export';
-import { fsSupported, openFolder, saveFolder } from './fs-access';
+import { clearLink, fsSupported, loadLink, openFolder, permission, saveFolder, saveLink, type Link } from './fs-access';
+import HistoryDialog from './HistoryDialog';
+import { recordAuto, snapshot, trashNodes, untrash, type TrashItem } from './history';
+import type { Snap } from './history-core';
+import { useWriterLock } from './useWriterLock';
 import './editor.css';
 
 const CATS = ['Satranç dersleri', 'Satranç tarihi', 'Turnuva günlüğü', 'Analizli oyun', 'Açılış dosyası', 'Özel dosya', 'Söyleşi', 'Literatür inceleme'];
@@ -32,20 +36,58 @@ export default function EditorApp() {
   const [showRight, setShowRight] = useState(true);
   const [tab, setTab] = useState<'onizleme' | 'tahta' | 'sorunlar'>('onizleme');
   const [light, setLight] = useState(false);
-  const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help'>(null);
+  const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help' | 'hist'>(null);
   const [pgnText, setPgnText] = useState('');
   const editor = useRef<CodeEditorHandle>(null);
-  const fsRef = useRef<{ handle: Parameters<typeof saveFolder>[0]; rootId: string } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const lock = useWriterLock();
+  const writer = lock.state === 'writer';
+  // Bağlı bilgisayar klasörü (otomatik kayıt): durum çubuğunda gösterilir.
+  const linkRef = useRef<Link | null>(null);
+  const [fs, setFs] = useState<null | { name: string; kind: 'ok' | 'perm' | 'saving' | 'err' | 'conflict'; detail?: string }>(null);
+  const [persisted, setPersisted] = useState<boolean | null>(null);
+  const [histTab, setHistTab] = useState<'surum' | 'silinen'>('surum');
 
   useEffect(() => { loadState().then(setSt); }, []);
-  // Otomatik kayıt (IndexedDB).
+  // Tarayıcının depolamayı kendiliğinden silmesini engellemek için kalıcı depolama iste.
+  useEffect(() => { navigator.storage?.persist?.().then(setPersisted).catch(() => setPersisted(false)); }, []);
+  // Otomatik kayıt (IndexedDB) + sürüm geçmişi. Yalnızca "yazar" sekme kaydeder.
   useEffect(() => {
-    if (!st) return;
+    if (!st || !writer) return;
     setSave('dirty');
-    const id = window.setTimeout(() => saveState(st).then(() => setSave('ok')).catch(() => setSave('err')), 500);
+    const id = window.setTimeout(() => saveState(st).then(() => { setSave('ok'); recordAuto(st.nodes); }).catch(() => setSave('err')), 500);
     return () => window.clearTimeout(id);
-  }, [st]);
+  }, [st, writer]);
+  // Önceki oturumdan bağlı klasör varsa yeniden bağla (izin için tıklama gerekebilir).
+  useEffect(() => {
+    if (!st || linkRef.current) return;
+    loadLink().then(async (l) => {
+      if (!l || !st.nodes.some((n) => n.id === l.rootId)) return;
+      linkRef.current = l;
+      setFs({ name: l.handle.name, kind: (await permission(l.handle)) ? 'ok' : 'perm' });
+    });
+  }, [!!st]); // eslint-disable-line react-hooks/exhaustive-deps
+  const stRef = useRef(st);
+  stRef.current = st;
+  const syncNow = useCallback(async () => {
+    const link = linkRef.current, cur = stRef.current;
+    if (!link || !cur) return;
+    if (!(await permission(link.handle))) { setFs({ name: link.handle.name, kind: 'perm' }); return; }
+    setFs({ name: link.handle.name, kind: 'saving' });
+    const r = await saveFolder(link, cur.nodes);
+    saveLink(link);
+    if (r.error) setFs({ name: link.handle.name, kind: 'err', detail: r.error });
+    else if (r.conflicts.length) {
+      // Editördeki hali sürüm olarak sakla; diskteki dosyaya dokunulmadı.
+      cur.nodes.filter((n) => r.conflictIds.includes(n.id)).forEach((n) => snapshot(n, 'conflict'));
+      setFs({ name: link.handle.name, kind: 'conflict', detail: r.conflicts.join(', ') });
+    } else setFs({ name: link.handle.name, kind: 'ok', detail: r.written.length ? `${r.written.length} dosya yazıldı` : undefined });
+  }, []);
+  useEffect(() => {
+    if (!st || !writer || !linkRef.current) return;
+    const id = window.setTimeout(syncNow, 2000);
+    return () => window.clearTimeout(id);
+  }, [st, writer, syncNow]);
   useEffect(() => {
     const h = (e: BeforeUnloadEvent) => { if (save === 'dirty') { e.preventDefault(); e.returnValue = ''; } };
     window.addEventListener('beforeunload', h);
@@ -90,6 +132,7 @@ export default function EditorApp() {
     const n = st?.nodes.find((x) => x.id === id);
     if (!n || !window.confirm(`“${n.name}” silinsin mi?${n.type === 'folder' ? ' (içindekilerle birlikte)' : ''}`)) return;
     const gone = new Set(descendants(st!.nodes, id));
+    trashNodes(st!.nodes.filter((x) => gone.has(x.id)));
     setSt((s) => {
       if (!s) return s;
       const nodes = s.nodes.filter((x) => !gone.has(x.id));
@@ -109,14 +152,34 @@ export default function EditorApp() {
   const openDir = async () => {
     const r = await openFolder();
     if (!r) return;
-    fsRef.current = { handle: r.handle, rootId: r.rootId };
-    update((ns) => [...ns, ...r.nodes], r.nodes.find((n) => n.type === 'file')?.id ?? null);
+    const old = linkRef.current;
+    if (old && !window.confirm('Önceki bağlı klasör ağaçtan çıkarılır (diskteki dosyalara dokunulmaz). Devam?')) return;
+    const gone = new Set(old ? descendants(st!.nodes, old.rootId) : []);
+    linkRef.current = r.link;
+    saveLink(r.link);
+    setFs({ name: r.link.handle.name, kind: 'ok' });
+    setSt((s) => (s ? { nodes: [...s.nodes.filter((n) => !gone.has(n.id)), ...r.nodes], openId: r.nodes.find((n) => n.type === 'file')?.id ?? null } : s));
   };
   const saveDir = async () => {
-    if (!fsRef.current || !st) { window.alert('Önce “Bilgisayardan klasör aç” ile bir klasör açın.'); return; }
-    const scope = descendants(st.nodes, fsRef.current.rootId);
-    await saveFolder(fsRef.current.handle, fsRef.current.rootId, st.nodes.filter((n) => scope.includes(n.id)));
-    setSave('ok');
+    if (!linkRef.current) { window.alert('Önce “Bilgisayardan klasör aç” ile bir klasör açın.'); return; }
+    await syncNow();
+  };
+  const reconnect = async () => {
+    const l = linkRef.current;
+    if (l && (await permission(l.handle, true))) { setFs({ name: l.handle.name, kind: 'ok' }); update((n) => n); }
+  };
+  const unlink = () => { linkRef.current = null; clearLink(); setFs(null); };
+  const restoreSnap = (sn: Snap) => {
+    if (!file) return;
+    snapshot(file, 'restore');
+    update((ns) => ns.map((n) => (n.id === file.id ? { ...n, content: sn.content, meta: sn.meta, updatedAt: Date.now() } : n)));
+  };
+  const restoreTrash = (it: TrashItem) => {
+    untrash(it.t);
+    const ids = new Set(it.nodes.map((n) => n.id));
+    const exist = new Set(st!.nodes.map((n) => n.id));
+    const back = it.nodes.filter((n) => !exist.has(n.id)).map((n) => (n.parentId && !ids.has(n.parentId) && !exist.has(n.parentId) ? { ...n, parentId: null } : n));
+    update((ns) => [...ns, ...back], back.find((n) => n.type === 'file')?.id);
   };
 
   const a: Actions = {
@@ -170,7 +233,7 @@ export default function EditorApp() {
 
   return (
     <div className="ed-root" onKeyDown={(e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveState(st).then(() => setSave('ok')); }
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (writer) { saveState(st).then(() => setSave('ok')); if (file) snapshot(file, 'manual'); syncNow(); } }
       if ((e.ctrlKey || e.metaKey) && e.key === 'b') { e.preventDefault(); a.bold(); }
       if ((e.ctrlKey || e.metaKey) && e.key === 'i') { e.preventDefault(); a.italic(); }
     }}>
@@ -188,7 +251,11 @@ export default function EditorApp() {
                 <MenubarSeparator />
                 <MenubarItem onSelect={() => fileInput.current?.click()}>İçe aktar (.md)…</MenubarItem>
                 {fsSupported && <MenubarItem onSelect={openDir}>Bilgisayardan klasör aç…</MenubarItem>}
-                {fsSupported && <MenubarItem onSelect={saveDir}>Açılan klasöre kaydet</MenubarItem>}
+                {fsSupported && <MenubarItem onSelect={saveDir}>Klasöre şimdi kaydet</MenubarItem>}
+                {fsSupported && fs && <MenubarItem onSelect={unlink}>Klasör bağlantısını kes</MenubarItem>}
+                <MenubarSeparator />
+                <MenubarItem disabled={!file} onSelect={() => { setHistTab('surum'); setDlg('hist'); }}>Sürüm geçmişi…</MenubarItem>
+                <MenubarItem onSelect={() => { setHistTab('silinen'); setDlg('hist'); }}>Silinenler…</MenubarItem>
                 <MenubarSeparator />
                 <MenubarItem disabled={!file} onSelect={() => file && download(file.name, file.content)}>İndir (.md)</MenubarItem>
                 <MenubarItem onSelect={() => exportTreeZip(st.nodes)}>Tümünü indir (.zip)</MenubarItem>
@@ -249,7 +316,14 @@ export default function EditorApp() {
             </MenubarMenu>
           </Menubar>
         </div>
-        <div className="ed-save" title={save === 'err' ? 'Tarayıcı depolaması kullanılamıyor: yazıyı .md olarak indirin' : ''}>
+        {fs && (
+          <div className={`ed-fs ${fs.kind === 'err' ? 'bad' : fs.kind === 'conflict' || fs.kind === 'perm' ? 'warn' : ''}`}
+            title={fs.kind === 'conflict' ? `Diskte başkası değiştirmiş, üzerine yazılmadı: ${fs.detail}. Editördeki hali sürüm geçmişinde saklandı.` : fs.detail ?? ''}>
+            <FolderSync size={15} /> {fs.name}: {fs.kind === 'ok' ? 'kaydedildi' : fs.kind === 'saving' ? 'yazılıyor…' : fs.kind === 'perm' ? 'izin gerekli' : fs.kind === 'conflict' ? 'diskte değişiklik var, yazılmadı' : 'yazılamadı'}
+            {fs.kind === 'perm' && <button className="ed-fsbtn" onClick={reconnect}>Yeniden bağlan</button>}
+          </div>
+        )}
+        <div className="ed-save" title={save === 'err' ? 'Tarayıcı depolaması kullanılamıyor: yazıyı .md olarak indirin' : persisted === false ? 'Tarayıcı depolamayı gerekirse silebilir: yedek için klasör bağlayın ya da Dosya → Tümünü indir' : 'Tarayıcı depolaması kalıcı'}>
           <Cloud size={15} /> {save === 'ok' ? 'Tarayıcıda kaydedildi' : save === 'dirty' ? 'Kaydediliyor…' : 'Kaydedilemedi!'}
         </div>
         <button className="ed-export" disabled={!file} onClick={() => file && exportZip(file)}><FileDown size={15} /> Siteye aktar</button>
@@ -306,6 +380,17 @@ export default function EditorApp() {
         <span>{file ? file.meta?.title || file.name : ''}</span>
       </footer>
 
+      <HistoryDialog open={dlg === 'hist'} onClose={() => setDlg(null)} file={file} tab={histTab} onTab={setHistTab} onRestore={restoreSnap}
+        onSnapshot={() => file && snapshot(file, 'manual')} onUntrash={restoreTrash} />
+      {lock.state === 'blocked' && (
+        <div className="ed-lock" role="alertdialog" aria-modal="true">
+          <div>
+            <p><b>Editör başka bir sekmede açık.</b></p>
+            <p>İki sekme aynı kayda yazarsa biri ötekinin değişikliklerini siler. Bu sekmede yazmak için buraya geçebilirsiniz; öteki sekme salt-okunur kalır ve kaydetmez. (Bu sekmede görünen yazılar eski olabilir; geçişte son kayıt yeniden yüklenir.)</p>
+            <button className="ed-btn" onClick={() => loadState().then((s) => { setSt(s); lock.takeOver(); })}>Bu sekmede devam et</button>
+          </div>
+        </div>
+      )}
       <Dialog open={dlg === 'info'} onOpenChange={(o) => !o && setDlg(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Yazı bilgisi</DialogTitle></DialogHeader>
