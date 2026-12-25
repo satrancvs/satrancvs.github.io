@@ -22,7 +22,7 @@ let asked = '';
 await page.route('https://lichess.org/**', (r) => { asked = r.request().url(); r.fulfill({ status: 200, contentType: 'application/x-chess-pgn', headers: { 'access-control-allow-origin': '*' }, body: PGN }); });
 
 await page.goto(URL_);
-await page.waitForSelector('.cm-content');
+await page.waitForSelector('.cm-content'); await page.click('.ed-rail.right');
 await page.click('.cm-content'); await page.keyboard.press('Control+a');
 await page.keyboard.insertText('# Ana Başlık\n\nGiriş paragrafı burada.\n\n### Alt Bölüm\n\nBaşka bir paragraf.\n\n');
 

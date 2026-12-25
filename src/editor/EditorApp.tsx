@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { redo, undo } from '@codemirror/commands';
-import { PanelLeftOpen, AlertTriangle, CheckCircle2, Cloud, FileDown, FolderSync } from 'lucide-react';
+import { PanelLeftOpen, PanelRightOpen, AlertTriangle, CheckCircle2, Cloud, FileDown, FolderSync } from 'lucide-react';
 import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarShortcut, MenubarTrigger, MenubarCheckboxItem } from '@/components/ui/menubar';
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import allowList from '../../scripts/check-games.allow.json';
 import CodeEditor, { applyFix, type CodeEditorHandle, type Problem } from './CodeEditor';
@@ -31,10 +30,11 @@ export default function EditorApp() {
   const [cursor, setCursor] = useState(0);
   const [problems, setProblems] = useState<Problem[]>([]);
   const flag = (k: string, d: boolean) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch { return d; } };
-  const [showTree, setShowTree] = useState(() => flag('sv-ed-tree', true));
+  const [showTree, setShowTree] = useState(() => flag('sv-ed-drawer-tree', false));
   const [ribbonOpen, setRibbonOpen] = useState(() => flag('sv-ed-ribbon', true));
-  useEffect(() => { try { localStorage.setItem('sv-ed-tree', showTree ? '1' : '0'); localStorage.setItem('sv-ed-ribbon', ribbonOpen ? '1' : '0'); } catch { /* depolama kapalı */ } }, [showTree, ribbonOpen]);
-  const [showRight, setShowRight] = useState(true);
+  useEffect(() => { try { localStorage.setItem('sv-ed-drawer-tree', showTree ? '1' : '0'); localStorage.setItem('sv-ed-ribbon', ribbonOpen ? '1' : '0'); } catch { /* depolama kapalı */ } }, [showTree, ribbonOpen]);
+  const [showRight, setShowRight] = useState(() => flag('sv-ed-drawer-right', false));
+  useEffect(() => { try { localStorage.setItem('sv-ed-drawer-right', showRight ? '1' : '0'); } catch { /* depolama kapalı */ } }, [showRight]);
   const [followPrev, setFollowPrev] = useState(() => flag('sv-ed-follow', true));
   useEffect(() => { try { localStorage.setItem('sv-ed-follow', followPrev ? '1' : '0'); } catch { /* depolama kapalı */ } }, [followPrev]);
   const [tab, setTab] = useState<'onizleme' | 'tahta' | 'sorunlar' | 'anahat'>('onizleme');
@@ -202,7 +202,7 @@ export default function EditorApp() {
     h3: withView((v) => linePrefix(v, '### ')), h4: withView((v) => linePrefix(v, '#### ')), ul: withView((v) => linePrefix(v, '- ')), ol: withView((v) => linePrefix(v, '1. ')), quoteLine: withView((v) => linePrefix(v, '> ')),
     link: withView((v) => { const url = window.prompt('Adres', 'https://'); if (url) wrap(v, '[', `](${url})`, 'bağlantı metni'); }),
     insQuote: withView((v) => insertBlock(v, BLOCKS.quote)), insExercise: withView((v) => insertBlock(v, BLOCKS.exercise)), insImage: withView((v) => insertBlock(v, BLOCKS.image)), insMore: withView((v) => insertBlock(v, BLOCKS.more)),
-    insFen: withView((v) => insertBlock(v, BLOCKS.fen)), insFenHalf: withView((v) => insertBlock(v, BLOCKS.fenHalf)),
+    insFen: withView((v) => insertBlock(v, BLOCKS.fen)),
     insGame: withView((v) => insertBlock(v, BLOCKS.game)), insPlayer: withView((v) => insertBlock(v, BLOCKS.player)), insStudy: withView((v) => insertBlock(v, BLOCKS.study)),
     insD: withView((v) => insertAtCursor(v, ' [D] ')), insP: withView((v) => insertAtCursor(v, ' [P] ')),
     pastePgn: () => { setPgnText(''); setLiUrl(''); setLiErr(''); setDlg('pgn'); },
@@ -230,6 +230,12 @@ export default function EditorApp() {
     v.focus();
   };
 
+  // [D] / [P] yalnızca bir oyunun hamle metnindeki { yorum } içinde anlamlıdır.
+  const inComment = useMemo(() => {
+    if (!ref || ref.kind !== 'game' || !ref.moves || cursor < ref.moves.from || cursor > ref.moves.to) return false;
+    const before = content.slice(ref.moves.from, cursor);
+    return (before.match(/\{/g) || []).length > (before.match(/\}/g) || []).length;
+  }, [ref, content, cursor]);
   const outline = useMemo(() => outlineOf(content), [content]);
   const curOutline = outline.reduce((acc, o, i) => (o.from <= cursor ? i : acc), -1);
   const words = content.trim() ? content.trim().split(/\s+/).length : 0;
@@ -238,12 +244,12 @@ export default function EditorApp() {
 
   if (!st) return <div className="ed-loading">Yükleniyor…</div>;
 
-  const treePanel = showTree && (
+  const treeDrawer = showTree && (
     <>
-      <ResizablePanel id="tree" order={1} defaultSize={17} minSize={11} maxSize={32}>
-        <FileTree nodes={st.nodes} openId={st.openId} onOpen={(id) => update((n) => n, id)} onNew={newItem} onCollapse={() => setShowTree(false)} onRename={renameItem} onDelete={deleteItem} onMove={moveItem} />
-      </ResizablePanel>
-      <ResizableHandle withHandle />
+      <div className="ed-backdrop" onClick={() => setShowTree(false)} />
+      <aside className="ed-drawer left" aria-label="Yazılar" onKeyDown={(e) => { if (e.key === 'Escape') setShowTree(false); }}>
+        <FileTree nodes={st.nodes} openId={st.openId} onOpen={(id) => { update((n) => n, id); setShowTree(false); }} onNew={newItem} onCollapse={() => setShowTree(false)} onRename={renameItem} onDelete={deleteItem} onMove={moveItem} />
+      </aside>
     </>
   );
 
@@ -346,30 +352,27 @@ export default function EditorApp() {
         </div>
         <button className="ed-export" disabled={!file} onClick={() => file && exportZip(file)}><FileDown size={15} /> Siteye aktar</button>
       </header>
-      <Ribbon a={a} flags={{ preview: showRight, tree: showTree, light }} collapsed={!ribbonOpen} onToggle={() => setRibbonOpen((x) => !x)} />
+      <Ribbon a={a} flags={{ preview: showRight, tree: showTree, light, inComment }} collapsed={!ribbonOpen} onToggle={() => setRibbonOpen((x) => !x)} />
       <div className="ed-main">
         {!showTree && <button className="ed-rail" title="Yazılar panelini aç" aria-label="Yazılar panelini aç" onClick={() => setShowTree(true)}><PanelLeftOpen size={18} /></button>}
-        <ResizablePanelGroup direction="horizontal">
-          {treePanel}
-          <ResizablePanel id="page" order={2} defaultSize={showRight ? 45 : 83} minSize={25}>
-            <div className="ed-desk">
+        <div className="ed-desk">
               {file ? (
                 <div className="ed-page">
                   <CodeEditor ref={editor} spellcheck={spell} docKey={file.id} value={content} onChange={setContent} onCursor={setCursor} onProblems={setProblems} allow={allowList as unknown[]} />
                 </div>
               ) : <div className="ed-empty">Soldan bir yazı seçin ya da yenisini oluşturun.</div>}
             </div>
-          </ResizablePanel>
-          {showRight && (
-            <>
-              <ResizableHandle withHandle />
-              <ResizablePanel id="right" order={3} defaultSize={38} minSize={22}>
+        {!showRight && <button className="ed-rail right" title="Önizleme, tahta, anahat ve sorunlar panelini aç" aria-label="Sağ paneli aç" onClick={() => setShowRight(true)}><PanelRightOpen size={18} /></button>}
+        {treeDrawer}
+        {showRight && (
+          <aside className="ed-drawer right" aria-label="Önizleme ve araçlar" onKeyDown={(e) => { if (e.key === 'Escape') setShowRight(false); }}>
                 <div className="ed-right">
                   <div className="ed-rtabs">
                     <button className={tab === 'onizleme' ? 'on' : ''} onClick={() => setTab('onizleme')}>Önizleme</button>
                     <button className={tab === 'tahta' ? 'on' : ''} onClick={() => setTab('tahta')} disabled={!ref}>Tahta{ref ? ' •' : ''}</button>
                     <button className={tab === 'anahat' ? 'on' : ''} onClick={() => setTab('anahat')}>Anahat</button>
                     <button className={tab === 'sorunlar' ? 'on' : ''} onClick={() => setTab('sorunlar')}>Sorunlar{problems.length ? ` (${problems.length})` : ''}</button>
+                    <button className="ed-close" title="Paneli kapat" aria-label="Paneli kapat" onClick={() => setShowRight(false)}>×</button>
                   </div>
                   <div className="ed-rbody">
                     {/* Önizleme sekme değişince yeniden kurulmasın diye gizlenir, kaldırılmaz. */}
@@ -401,10 +404,8 @@ export default function EditorApp() {
                     )}
                   </div>
                 </div>
-              </ResizablePanel>
-            </>
-          )}
-        </ResizablePanelGroup>
+          </aside>
+        )}
       </div>
       <footer className="ed-status">
         <span>{words} sözcük</span>

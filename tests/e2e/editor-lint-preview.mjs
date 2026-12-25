@@ -27,7 +27,7 @@ Hedef paragraf metni: önizlemenin buraya kayması gerekir.
 1. Nf3 d5 2. Nfd4! e5 3. Nb5 { Alternatif: 3. Nb3 e4 4. Nd4 } c6 *
 `;
 await page.goto(URL_);
-await page.waitForSelector('.cm-content');
+await page.waitForSelector('.cm-content'); await page.click('.ed-rail.right');
 await page.click('.cm-content');
 await page.keyboard.press('Control+a');
 await page.keyboard.insertText(doc);

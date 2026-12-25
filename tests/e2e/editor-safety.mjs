@@ -78,7 +78,7 @@ await b.keyboard.press('Escape');
 
 // silme -> Silinenler -> geri getir
 b.on('dialog', (d) => d.accept());
-await b.hover('.ed-tree-row, [draggable="true"]').catch(() => {});
+await b.click('.ed-rail:not(.right)');   // dosya ağacı çekmecesi
 const rowSel = '[draggable="true"]';
 await b.waitForSelector(rowSel);
 await b.hover(rowSel);
@@ -86,6 +86,7 @@ const del = await b.$(`${rowSel} button[title*="Sil"], ${rowSel} button[aria-lab
 assert.ok(del, 'sil düğmesi bulunamadı');
 await del.click();
 await b.waitForSelector('.ed-empty');
+await b.keyboard.press('Escape');
 await b.click('text=Dosya'); await b.click('text=Silinenler…');
 await b.waitForSelector('.ed-hrow');
 await b.click('.ed-hrow >> text=Geri getir');
