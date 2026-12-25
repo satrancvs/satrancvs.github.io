@@ -9,6 +9,8 @@ export type Slide = {
   id: string; kind: Kind; label: string; title: string; body: string; source: string;
   photo: string; credit: string; fx: number; fy: number; zoom: number;
   fen: string; flip: boolean; arrows: string; last: string; button: string;
+  /** Açık tema (sitedeki krem zemin); her slayt için ayrı. */
+  light: boolean;
   /** Reel: sahnenin süresi (sn). `oyun` sahnesinde sorunun ekranda kaldığı süre; ardından `line` hamleleri `moveSec` aralıkla oynanır. */
   sec: number; line: Position[]; moveSec: number;
 };
@@ -17,7 +19,7 @@ export const KIND_NAME: Record<Kind, string> = { kapak: 'Kapak', metin: 'Metin',
 let n = 0;
 export const blank = (kind: Kind, over: Partial<Slide> = {}): Slide => ({
   id: `s${Date.now().toString(36)}${n++}`, kind, label: '', title: '', body: '', source: '', photo: '', credit: '', fx: 0.5, fy: 0.5, zoom: 1,
-  fen: '8/8/8/8/8/8/8/8 w - - 0 1', flip: false, arrows: '', last: '', button: '', sec: 3, line: [], moveSec: 1.2, ...over,
+  fen: '8/8/8/8/8/8/8/8 w - - 0 1', flip: false, arrows: '', last: '', button: '', light: false, sec: 3, line: [], moveSec: 1.2, ...over,
 });
 
 const FIG: Record<string, string> = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘' };

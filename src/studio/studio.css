@@ -29,6 +29,7 @@
 .st-note { margin: 0; font-size: 12.5px; color: #A89A88; } .st-note.warn { color: #E9B061; }
 .st-check { display: flex; gap: 8px; align-items: center; }
 .st-tabs { display: flex; } .st-tabs button { border-radius: 0; margin-left: -1px; } .st-tabs button:first-child { border-radius: 6px 0 0 6px; } .st-tabs button:last-child { border-radius: 0 6px 6px 0; } .st-tabs .on { background: #F1E9DC; color: #0E0C0A; }
+.st-theme { display: flex; justify-content: space-between; margin-bottom: 14px; }
 .st-stage:has(.st-note) canvas { max-height: calc(100vh - 185px); } .st-stage:has(.st-play) canvas { max-height: calc(100vh - 235px); }
 .st-play { display: grid; grid-template-columns: 92px 1fr auto; gap: 12px; align-items: center; width: min(520px, 100%); } .st-play span, .st-top span { font-variant-numeric: tabular-nums; }
 .st progress { accent-color: #C8893E; width: 160px; }

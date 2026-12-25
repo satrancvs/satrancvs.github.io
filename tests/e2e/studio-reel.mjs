@@ -21,6 +21,7 @@ await page.goto(`${URL_}?yazi=${process.env.REEL || 'atfil'}`); await ready(); a
 const time = () => page.$eval('.st-play input', (e) => +e.value);
 await page.click('.st-play button'); await page.waitForTimeout(1200); await page.click('.st-play button'); const t1 = await time(); assert.ok(t1 > 0.5, 'plays: ' + t1); await page.waitForTimeout(200); assert.equal(await time(), t1); console.log('ok   preview plays and stops');
 await page.click('.st-strip > button:nth-of-type(3)'); assert.ok(await time() > t1); if (SHOTS) await page.screenshot({ path: `${SHOTS}/ui-reel.png` }); console.log('ok   picking a scene seeks to it');
+await page.click('.st-theme button:has-text("Açık")'); if (process.env.ALL_LIGHT) await page.click('.st-theme button:has-text("Tümüne uygula")'); await page.waitForTimeout(400);
 await page.click('.st-top .main'); await page.waitForSelector('.st-top progress'); await page.click('.st-top button:has-text("İptal")'); await page.waitForSelector('.st-top .main:has-text("MP4 oluştur")'); console.log('ok   rendering can be cancelled');
 const want = +(await page.textContent('.st-top .main')).match(/([\d,]+) sn/)[1].replace(',', '.'); const t0 = Date.now();
 const mp4 = await save('.st-top .main'); if (SHOTS) fs.copyFileSync(mp4, `${SHOTS}/reel.mp4`);
