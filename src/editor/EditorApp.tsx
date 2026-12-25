@@ -37,6 +37,14 @@ export default function EditorApp() {
   const [showTree, setShowTree] = useState(() => flag('sv-ed-drawer-tree', false));
   const [ribbonOpen, setRibbonOpen] = useState(() => flag('sv-ed-ribbon', true));
   useEffect(() => { try { localStorage.setItem('sv-ed-drawer-tree', showTree ? '1' : '0'); localStorage.setItem('sv-ed-ribbon', ribbonOpen ? '1' : '0'); } catch { /* depolama kapalı */ } }, [showTree, ribbonOpen]);
+  const [rw, setRw] = useState(() => { try { return Math.min(900, Math.max(320, parseInt(localStorage.getItem('sv-ed-rw') || '', 10) || 460)); } catch { return 460; } });
+  const startResize = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const startX = e.clientX, start = rw;
+    const move = (ev: PointerEvent) => setRw(Math.min(900, Math.max(320, start + (startX - ev.clientX))));
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); setRw((w) => { try { localStorage.setItem('sv-ed-rw', String(w)); } catch { /* depolama kapalı */ } return w; }); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  };
   const [showRight, setShowRight] = useState(() => flag('sv-ed-drawer-right', false));
   useEffect(() => { try { localStorage.setItem('sv-ed-drawer-right', showRight ? '1' : '0'); } catch { /* depolama kapalı */ } }, [showRight]);
   const [followPrev, setFollowPrev] = useState(() => flag('sv-ed-follow', true));
@@ -425,8 +433,9 @@ export default function EditorApp() {
         {!showRight && <button className="ed-rail right" title="Önizleme, tahta, anahat ve sorunlar panelini aç" aria-label="Sağ paneli aç" onClick={() => setShowRight(true)}><PanelRightOpen size={18} /></button>}
         {treeDrawer}
         {showRight && (
-          <aside className="ed-drawer right" aria-label="Önizleme ve araçlar" onKeyDown={(e) => { if (e.key === 'Escape') setShowRight(false); }}>
-                <div className="ed-right">
+          <aside className="ed-dock right" style={{ width: rw }} aria-label="Önizleme ve araçlar" onKeyDown={(e) => { if (e.key === 'Escape') setShowRight(false); }}>
+                <div className="ed-resize" role="separator" aria-orientation="vertical" aria-label="Paneli yeniden boyutlandır" onPointerDown={startResize} />
+            <div className="ed-right">
                   <div className="ed-rtabs">
                     <button className={tab === 'onizleme' ? 'on' : ''} onClick={() => setTab('onizleme')}>Önizleme</button>
                     <button className={tab === 'tahta' ? 'on' : ''} onClick={() => setTab('tahta')} disabled={!ref}>Tahta{ref ? ' •' : ''}</button>

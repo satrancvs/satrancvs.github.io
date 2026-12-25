@@ -124,3 +124,9 @@ body { background: #f9fbfd; font-family: system-ui, -apple-system, 'Segoe UI', R
 .ed-ctext { margin: 4px 0; font-size: 13px; line-height: 1.45; white-space: pre-wrap; } .ed-ctext.reply { margin-left: 12px; padding-left: 8px; border-left: 2px solid #e3e8ef; } .ed-ctext time { display: block; font-size: 11px; color: #888; }
 .ed-cacts { display: flex; gap: 4px; margin-top: 4px; } .ed-cacts button, .ed-cdone { border: 0; background: transparent; color: #1a73e8; font-size: 12px; cursor: pointer; padding: 3px 6px; border-radius: 4px; display: inline-flex; gap: 3px; align-items: center; } .ed-cacts button:hover, .ed-cdone:hover { background: #e8f0fe; } .ed-cacts button:last-child { margin-left: auto; color: #666; } .ed-cdone { align-self: flex-start; color: #5f6368; }
 .ed-creply textarea { width: 100%; border: 1px solid #ccc; border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 13px; box-sizing: border-box; } .ed-creply div { display: flex; gap: 6px; margin-top: 6px; } .ed-btn.ghost { background: transparent; color: #444; border-color: transparent; }
+
+/* Sağ panel sayfanın yanına yerleşir (üstüne binmez): editör daralır; sol kenarından sürüklenerek boyutlanır. */
+.ed-dock.right { position: relative; flex: none; max-width: 70%; display: flex; flex-direction: column; background: #fff; border: 1px solid #e3e8ef; border-radius: 10px; overflow: hidden; }
+.ed-dock .ed-right { flex: 1; min-height: 0; height: auto; border: 0; border-radius: 0; }
+.ed-resize { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; cursor: col-resize; z-index: 2; touch-action: none; } .ed-resize:hover, .ed-resize:active { background: #1a73e8; opacity: .35; }
+.ed-main > .ed-desk .ed-page { max-width: 816px; } @media (max-width: 1100px) { .ed-page { padding: 32px 28px; } }
