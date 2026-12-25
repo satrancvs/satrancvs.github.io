@@ -5,7 +5,7 @@ import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, Me
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import allowList from '../../scripts/check-games.allow.json';
-import CodeEditor, { type CodeEditorHandle, type Problem } from './CodeEditor';
+import CodeEditor, { applyFix, type CodeEditorHandle, type Problem } from './CodeEditor';
 import FileTree from './FileTree';
 import Preview from './Preview';
 import GameEditor from './GameEditor';
@@ -34,6 +34,8 @@ export default function EditorApp() {
   const [ribbonOpen, setRibbonOpen] = useState(() => flag('sv-ed-ribbon', true));
   useEffect(() => { try { localStorage.setItem('sv-ed-tree', showTree ? '1' : '0'); localStorage.setItem('sv-ed-ribbon', ribbonOpen ? '1' : '0'); } catch { /* depolama kapalı */ } }, [showTree, ribbonOpen]);
   const [showRight, setShowRight] = useState(true);
+  const [followPrev, setFollowPrev] = useState(() => flag('sv-ed-follow', true));
+  useEffect(() => { try { localStorage.setItem('sv-ed-follow', followPrev ? '1' : '0'); } catch { /* depolama kapalı */ } }, [followPrev]);
   const [tab, setTab] = useState<'onizleme' | 'tahta' | 'sorunlar'>('onizleme');
   const [light, setLight] = useState(false);
   const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help' | 'hist'>(null);
@@ -277,6 +279,7 @@ export default function EditorApp() {
               <MenubarContent>
                 <MenubarCheckboxItem checked={showTree} onCheckedChange={setShowTree}>Dosya paneli</MenubarCheckboxItem>
                 <MenubarCheckboxItem checked={showRight} onCheckedChange={setShowRight}>Önizleme / tahta paneli</MenubarCheckboxItem>
+                <MenubarCheckboxItem checked={followPrev} onCheckedChange={setFollowPrev}>Önizleme imleci izlesin</MenubarCheckboxItem>
                 <MenubarCheckboxItem checked={light} onCheckedChange={setLight}>Açık tema önizleme</MenubarCheckboxItem>
               </MenubarContent>
             </MenubarMenu>
@@ -354,16 +357,19 @@ export default function EditorApp() {
                   </div>
                   <div className="ed-rbody">
                     {/* Önizleme sekme değişince yeniden kurulmasın diye gizlenir, kaldırılmaz. */}
-                    <div style={{ display: tab === 'onizleme' ? 'block' : 'none', height: '100%' }}><Preview md={content} meta={file?.meta} light={light} /></div>
+                    <div style={{ display: tab === 'onizleme' ? 'block' : 'none', height: '100%' }}><Preview md={content} meta={file?.meta} light={light} cursor={cursor} follow={followPrev && tab === 'onizleme'} /></div>
                     {tab === 'tahta' && ref?.kind === 'game' && <GameEditor gref={ref} onReplace={replace} />}
                     {tab === 'tahta' && ref?.kind === 'fen' && <FenEditor fref={ref} onReplace={replace} />}
                     {tab === 'sorunlar' && (
                       <div className="ed-problems">
                         {problems.length === 0 && <p className="ok"><CheckCircle2 size={16} /> Oyunlarda sorun bulunmadı.</p>}
                         {problems.map((p, i) => (
-                          <button key={i} className={p.severity} onClick={() => jump(p)}>
-                            <AlertTriangle size={14} /> <span>{p.message}</span>
-                          </button>
+                          <div key={i} className="ed-prow">
+                            <button className={p.severity} onClick={() => jump(p)}>
+                              <AlertTriangle size={14} /> <span>{p.message}</span>
+                            </button>
+                            {p.fix && <button className="ed-fsbtn" title="Tek tıkla düzelt" onClick={() => { if (!applyFix(V(), p.fix!)) window.alert('Metin bu arada değişti; sorun listesi yenilenince tekrar deneyin.'); }}>{p.fix.label}</button>}
+                          </div>
                         ))}
                       </div>
                     )}

@@ -17,7 +17,7 @@ export function download(name: string, data: Blob | string, type = 'text/markdow
 export function articleEntry(file: FNode): { id: string; entry: Record<string, unknown>; name: string } {
   const m: Meta = file.meta ?? {};
   const base = slugify(m.slug || m.title || file.name.replace(/\.md$/i, '')) || 'yeni-yazi';
-  const entry: Record<string, unknown> = { id: base, slug: base, cat: m.cat || 'Analizli oyun', title: m.title || file.name.replace(/\.md$/i, ''), dek: m.dek || '', author: m.author || '', date: m.date || '' };
+  const entry: Record<string, unknown> = { id: base, slug: base, cat: m.cat || 'Analizli oyun', title: m.title || file.name.replace(/\.md$/i, ''), dek: m.dek || '', author: m.author || '', date: m.date || '', body: [] };
   if (m.translator) entry.translator = m.translator;
   if (!m.dek) delete entry.dek;
   return { id: base, entry, name: base };
@@ -31,10 +31,8 @@ export function exportZip(file: FNode) {
 
 1. ${name}.md dosyasını depodaki src/content/ klasörüne koyun.
 2. articles-entry.json içeriğini src/data/articles.json dizisine ekleyin (yeni yazı ilk dört kayıttan biriyse kapakta/“Öne çıkanlar”da görünür; taslak için "unlisted": true ve "slug": "taslak/${name}" kullanın).
-3. src/data/articles.ts: şu iki satırı ekleyin:
-     import ${id.replace(/-/g, '_')}Md from '@/content/${name}.md?raw';
-     CHUNKS['${id}'] = splitArticle(${id.replace(/-/g, '_')}Md).chunks;
-   ve "Tüm yazılar" sırasında görünmesi için id'yi LIST_ORDER içine ekleyin.
+3. Başka bir şey gerekmez: src/data/articles.ts, src/content/${name}.md dosyasını articles.json'daki "id" ("${id}") eşleşmesiyle kendisi bulur.
+   "Tüm yazılar" listesinde belirli bir yerde görünsün istiyorsanız id'yi src/data/articles.ts içindeki LIST_ORDER dizisine ekleyin (yoksa listenin sonuna eklenir).
 4. pnpm check:games && pnpm build && pnpm preview, sonra pnpm check:render (CHROMIUM_PATH=/opt/pw-browsers/chromium).
 `;
   const zip = zipSync({ [`src/content/${name}.md`]: strToU8(file.content), 'articles-entry.json': strToU8(json + '\n'), 'NASIL-EKLENIR.txt': strToU8(how) });

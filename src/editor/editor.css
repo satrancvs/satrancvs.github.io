@@ -95,3 +95,7 @@ body { background: #f9fbfd; font-family: system-ui, -apple-system, 'Segoe UI', R
 .ed-lock { position: fixed; inset: 0; z-index: 60; background: rgba(32,33,36,.55); display: flex; align-items: center; justify-content: center; }
 .ed-lock > div { background: #fff; border-radius: 10px; padding: 22px 26px; max-width: 460px; box-shadow: 0 8px 32px rgba(0,0,0,.35); font-size: 14px; line-height: 1.5; }
 .ed-lock p { margin: 0 0 14px; }
+.ed-prow { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.ed-prow > button:first-child { width: 100%; }
+.ed-prow .ed-fsbtn { margin-left: 22px; border-color: #1a73e8; color: #1a73e8; }
+.ed-flash { outline: 2px solid #fbbc04; outline-offset: 4px; border-radius: 4px; }

@@ -65,3 +65,27 @@ export function setTag(header: string, name: string, value: string): string {
   // Event'in hemen ardına değil, başlığın sonuna (FEN/SetUp sırası PGN için önemli değildir).
   return lines ? `${lines}\n${line}` : line;
 }
+
+/* ---- Önizlemeyi imleçle eşleştirme ---- */
+export type Anchor = { kind: 'heading' | 'game' | 'text'; key: string } | null;
+
+/** Karşılaştırma anahtarı: harf ve rakamlar dışındaki her şey (tırnak, tire, boşluk, işaretler) atılır; önizleme tipografiyi değiştirdiği için. */
+export const keyOf = (s: string) => s.toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]+/gu, '');
+const surname = (n: string) => (n.includes(',') ? n.split(',')[0] : n.trim().split(/\s+/).pop() ?? '');
+
+/** İmlecin bulunduğu bloğu önizlemede bulmak için bir ipucu: başlık metni, oyuncu soyadı ya da paragrafın ilk sözcükleri. */
+export function anchorAt(doc: string, pos: number): Anchor {
+  const cs = chunksWithPos(doc);
+  if (!cs.length) return null;
+  let i = cs.findIndex((c) => pos >= c.from && pos <= c.to);
+  if (i < 0) { i = cs.findIndex((c) => c.from > pos); if (i < 0) i = cs.length - 1; }
+  if (/^\s*(\d+\s*\.|\{)/.test(cs[i].text) && i > 0 && /^\s*\[Event\s/.test(cs[i - 1].text)) i--; // hamle metni → oyunun başlığı
+  const t = cs[i].text.trim();
+  if (/^\[Event\s/.test(t)) { const w = tagValue(t, 'White'); const k = w ? keyOf(surname(w)) : ''; return k.length >= 3 ? { kind: 'game', key: k } : null; }
+  if (/^\[FEN\s/.test(t) || /^!\[/.test(t)) return null;
+  const h = t.match(/^#{1,6}\s+(.+)/);
+  if (h) { const k = keyOf(h[1].replace(/[*=_`]/g, '')); return k.length >= 3 ? { kind: 'heading', key: k.slice(0, 40) } : null; }
+  const first = t.split('\n').map((l) => l.replace(/^\s*(?:>\s?|[-*]\s+|\d+\.\s+)+/, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*=_`]/g, '').trim()).find(Boolean) ?? '';
+  const k = keyOf(first).slice(0, 28);
+  return k.length >= 6 ? { kind: 'text', key: k } : null;
+}
