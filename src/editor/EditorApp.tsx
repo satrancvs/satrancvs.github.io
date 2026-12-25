@@ -16,6 +16,7 @@ import { BLOCKS, insertAtCursor, insertBlock, linePrefix, wrap } from './md-comm
 import { descendants, initialState, loadState, saveState, uid, type FNode, type Meta, type State } from './store';
 import { download, exportTreeZip } from './export';
 import SharedDialog from './SharedDialog';
+import { SITE_DRAFTS_NAME, SITE_DRAFTS_ROOT, loadDraft, siteDrafts } from './site-drafts';
 import { useShared } from './useShared';
 import { SHARED_ROOT, sharedPath, underShared } from './shared-core';
 import { clearLink, fsSupported, loadLink, openFolder, permission, saveFolder, saveLink, type Link } from './fs-access';
@@ -235,6 +236,20 @@ export default function EditorApp() {
       return { ...s, nodes, sharedDeleted: [...(s.sharedDeleted ?? []), ...tombs], openId: s.openId && gone.has(s.openId) ? nodes.find((x) => x.type === 'file')?.id ?? null : s.openId };
     });
   };
+  // Sitedeki yayınlanmamış yazı: ilk açılışta yerel bir kopya (başlık/dek/yazar dahil) "Site taslakları" klasörüne konur; sonra aynı kopya açılır.
+  const openDraft = async (id: string) => {
+    const copy = stRef.current?.nodes.find((n) => n.draftId === id);
+    if (copy) { update((n) => n, copy.id); setShowTree(false); return; }
+    const d = siteDrafts.find((x) => x.id === id);
+    if (!d) return;
+    const content = await loadDraft(d);
+    const nid = uid();
+    update((ns) => [
+      ...(ns.some((n) => n.id === SITE_DRAFTS_ROOT) ? ns : [...ns, { id: SITE_DRAFTS_ROOT, parentId: null, type: 'folder' as const, name: SITE_DRAFTS_NAME, content: '', updatedAt: Date.now() }]),
+      { id: nid, parentId: SITE_DRAFTS_ROOT, type: 'file' as const, name: `${d.meta.slug?.replace(/^.*\//, '') || d.id}.md`, content, meta: d.meta, draftId: d.id, updatedAt: Date.now() },
+    ], nid);
+    setShowTree(false);
+  };
   const moveItem = (id: string, parentId: string | null) => {
     if (id === SHARED_ROOT || (parentId && descendants(st!.nodes, id).includes(parentId))) return;
     update((ns) => ns.map((x) => (x.id === id ? { ...x, parentId } : x)));
@@ -330,7 +345,7 @@ export default function EditorApp() {
     <>
       <div className="ed-backdrop" onClick={() => setShowTree(false)} />
       <aside className="ed-drawer left" aria-label="Yazılar" onKeyDown={(e) => { if (e.key === 'Escape') setShowTree(false); }}>
-        <FileTree nodes={st.nodes} openId={st.openId} onOpen={(id) => { update((n) => n, id); setShowTree(false); }} onNew={newItem} onCollapse={() => setShowTree(false)} onRename={renameItem} onDelete={deleteItem} onMove={moveItem} />
+        <FileTree nodes={st.nodes} openId={st.openId} onOpen={(id) => { update((n) => n, id); setShowTree(false); }} onNew={newItem} onOpenDraft={(id) => void openDraft(id)} onCollapse={() => setShowTree(false)} onRename={renameItem} onDelete={deleteItem} onMove={moveItem} />
       </aside>
     </>
   );

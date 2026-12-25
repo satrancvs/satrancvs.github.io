@@ -3,10 +3,12 @@ import { PanelLeftClose, ChevronDown, ChevronRight, FilePlus2, FileText, Folder,
 import { Cloud as CloudIcon } from 'lucide-react';
 import { childrenOf, type FNode } from './store';
 import { SHARED_ROOT } from './shared-core';
+import { siteDrafts } from './site-drafts';
 
 type Props = {
   nodes: FNode[]; openId: string | null; onOpen: (id: string) => void;
   onNew: (type: 'file' | 'folder', parentId: string | null) => void;
+  onOpenDraft: (id: string) => void;
   onCollapse: () => void; onRename: (id: string) => void; onDelete: (id: string) => void; onMove: (id: string, parentId: string | null) => void;
 };
 
@@ -60,6 +62,22 @@ export default function FileTree(p: Props) {
         onDrop={(e) => { e.preventDefault(); setOver(null); const id = e.dataTransfer.getData('text/node'); if (id) p.onMove(id, null); }}
       >
         {childrenOf(p.nodes, null).map((n) => row(n, 0))}
+      </div>
+      <div className="ed-drafts">
+        <div className="ed-drafts-h">Sitedeki yayınlanmamış yazılar</div>
+        {[...new Set(siteDrafts.map((d) => d.group))].map((g, i) => (
+          <details key={g} open={i === 0}>
+            <summary>{g}</summary>
+            {siteDrafts.filter((d) => d.group === g).map((d) => {
+              const copy = p.nodes.find((n) => n.draftId === d.id);
+              return (
+                <button key={d.id} className={`ed-draft${copy && p.openId === copy.id ? ' on' : ''}`} onClick={() => p.onOpenDraft(d.id)} title={copy ? 'Açık kopya var: açılır' : 'Yerel bir kopya olarak açılır (siteye dokunulmaz)'}>
+                  <FileText size={14} /> <span>{d.title}</span>{copy && <em>açık</em>}
+                </button>
+              );
+            })}
+          </details>
+        ))}
       </div>
       <div className="ed-tree-foot">{target ? 'Yeni öğe seçili klasöre eklenir' : 'Yeni öğe en üst düzeye eklenir'}</div>
     </div>
