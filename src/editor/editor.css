@@ -131,12 +131,11 @@ body { background: #f9fbfd; font-family: system-ui, -apple-system, 'Segoe UI', R
 .ed-resize { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; cursor: col-resize; z-index: 2; touch-action: none; } .ed-resize:hover, .ed-resize:active { background: #1a73e8; opacity: .35; }
 .ed-main > .ed-desk .ed-page { max-width: 816px; } @media (max-width: 1100px) { .ed-page { padding: 32px 28px; } }
 
-/* Önizleme çerçevesi: panel genişliğine ya da seçilen cihaz genişliğine uyar. */
+/* Önizleme çerçevesi: Panel (panel genişliği) ya da Masaüstü (1280 px, panele sığacak kadar küçültülmüş). */
 .ed-prevhost { height: 100%; display: flex; flex-direction: column; background: #eceff4; }
-.ed-devbar { display: flex; gap: 4px; align-items: center; padding: 6px 8px; border-bottom: 1px solid #e3e8ef; background: #f6f8fc; flex-wrap: wrap; }
-.ed-devbar button { border: 1px solid #d5dbe6; background: #fff; border-radius: 14px; padding: 3px 10px; font-size: 12px; cursor: pointer; color: #444; } .ed-devbar button.on { background: #d3e3fd; border-color: #a8c7fa; color: #0b57d0; font-weight: 600; }
-.ed-devinfo { margin-left: auto; font-size: 11px; color: #777; }
-.ed-devarea { flex: 1; min-height: 0; overflow: hidden; } .ed-devwrap { height: 100%; margin: 0 auto; overflow: hidden; box-shadow: 0 0 0 1px #d5dbe6; }
+.ed-devbar { display: flex; gap: 4px; align-items: center; padding: 6px 8px; border-bottom: 1px solid #e3e8ef; background: #f6f8fc; }
+.ed-devbar button { border: 1px solid #d5dbe6; background: #fff; border-radius: 14px; padding: 3px 12px; font-size: 12px; cursor: pointer; color: #444; } .ed-devbar button.on { background: #d3e3fd; border-color: #a8c7fa; color: #0b57d0; font-weight: 600; }
+.ed-devarea { flex: 1; min-height: 0; overflow: hidden; } .ed-devwrap { height: 100%; margin: 0 auto; overflow: hidden; }
 .ed-frame { border: 0; display: block; background: #0b0b0b; }
 
 /* Sağ panel sekme başlıkları her zaman tek satır; sığmazsa yatay kayar. */
@@ -160,3 +159,5 @@ body { background: #f9fbfd; font-family: system-ui, -apple-system, 'Segoe UI', R
 .ed-gate input { border: 1px solid #ccc; border-radius: 8px; padding: 9px 11px; font-size: 15px; } .ed-gate input:focus { outline: 2px solid #1a73e8; border-color: transparent; }
 .ed-gate button { background: #1a73e8; color: #fff; border: 0; border-radius: 18px; padding: 9px 16px; font-size: 14px; cursor: pointer; } .ed-gate button:disabled { opacity: .5; }
 .ed-gate .ed-gate-err { color: #b3261e; }
+
+body.ed-resizing iframe { pointer-events: none; } body.ed-resizing { user-select: none; cursor: col-resize; }

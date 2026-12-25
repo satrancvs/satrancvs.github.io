@@ -18,15 +18,18 @@ const h = await page.$eval('.ed-resize', (e) => { const r = e.getBoundingClientR
 await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x - 560, h.y, { steps: 8 }); await page.mouse.up();
 await page.waitForTimeout(600);
 i = await info(); assert.ok(i.w > 800 && i.wide, JSON.stringify(i)); console.log(`ok   wide panel → desktop layout (frame ${i.w}px)`);
-// cihaz düğmeleri
-await page.click('.ed-devbar >> text=Telefon');
-await page.waitForTimeout(400);
-i = await info(); assert.equal(i.w, 390); assert.ok(!i.wide); console.log('ok   Telefon → 390 px frame, mobile layout');
-const scaled = await page.$eval('.ed-frame', (e) => e.style.transform); console.log('     transform:', scaled);
-await page.click('.ed-devbar >> text=Masaüstü');
-await page.waitForTimeout(400);
-i = await info(); assert.equal(i.w, 1280); assert.ok(i.wide); console.log('ok   Masaüstü → 1280 px frame, desktop layout (scaled to fit the panel)');
-const sc = await page.$eval('.ed-frame', (e) => e.getBoundingClientRect().width); assert.ok(sc <= (await page.$eval('.ed-dock', (e) => e.getBoundingClientRect().width)) + 2); console.log('ok   scaled frame fits inside the panel');
-await page.click('.ed-devbar >> text=Panel');
-assert.deepEqual(errors, []); console.log('\n5 passed');
+// yalnızca iki seçenek: Panel ve Masaüstü (piksel yazısı yok)
+const pills = await page.$$eval('.ed-devbar button', (b) => b.map((x) => x.textContent.trim()));
+assert.deepEqual(pills, ['Panel', 'Masaüstü']); console.log('ok   only Panel and Masaüstü pills: ' + pills.join(', '));
+await page.click('.ed-devbar >> text=Masaüstü'); await page.waitForTimeout(600);
+i = await info(); assert.equal(i.w, 1280); assert.ok(i.wide); console.log('ok   Masaüstü → 1280 px frame, desktop layout');
+const fw = await page.$eval('.ed-frame', (e) => e.getBoundingClientRect().width), dw = await page.$eval('.ed-dock', (e) => e.getBoundingClientRect().width);
+assert.ok(fw <= dw + 2); console.log(`ok   scaled to fit the panel (${Math.round(fw)} ≤ ${Math.round(dw)} px)`);
+await page.click('.ed-devbar >> text=Panel'); await page.waitForTimeout(600);
+// paneli daralt: yeniden mobil düzen
+const h2 = await page.$eval('.ed-resize', (e) => { const r = e.getBoundingClientRect(); return { x: r.left + 3, y: r.top + r.height / 2 }; });
+await page.mouse.move(h2.x, h2.y); await page.mouse.down(); await page.mouse.move(h2.x + 560, h2.y, { steps: 8 }); await page.mouse.up();
+await page.waitForTimeout(600);
+i = await info(); assert.ok(i.w < 520 && !i.wide, JSON.stringify(i)); console.log(`ok   narrowing the panel goes back to the narrow layout (frame ${i.w}px)`);
+assert.deepEqual(errors, []); console.log('\n6 passed');
 await browser.close();
