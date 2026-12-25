@@ -44,6 +44,13 @@ Google Docs benzeri (menü + ribbon + dosya ağacı + boş sayfa) Markdown/Chess
 **Yeni yazı ekleme**: `src/content/<id>.md` dosyası `articles.json`'daki `id` ile eşleşirse `articles.ts` onu kendiliğinden bulur (`CONTENT_MD`; `CHUNKS` yalnızca dosya adı id'den farklı eski yazılar içindir). `articles.json` girdisinde `body` alanı olmayabilir (`articles.ts` `[]` varsayar; editör `body: []` yazar). `LIST_ORDER`'a eklemek yine elle.
 **Gidiş-dönüş kuralı** (`tests/editor-roundtrip.test.js`): Tahta sekmesi hamle metnini `pgn-tree.ts` ile ağaca çevirip yeniden yazar; bu işlem sitedeki hiçbir oyunun hamlesini, yorumunu (karakteri karakterine, boşluklar dahil), varyantını ve işaretini değiştirmemelidir. Yorumlar ham ({ … } içi) saklanır, yorum/varyant/sonuç sırası düğümde (`seq`) tutulur; `{[P]}` işareti süslü parantezle yazılır. `pnpm test` bunu `src/content` üzerinde sınar.
 
+## Paylaşım stüdyosu (`/studyo/`)
+Yazılardan Instagram görselleri üreten sayfa: `studyo/index.html` (dördüncü Vite girişi `studio`, `noindex`, ana siteden bağlantı yok) + `src/studio/*`; editörle aynı parola kapısı (`Gate name=…`, aynı `sv-ed-auth` işareti). `?yazi=<id>` yazıyı seçer. Şimdilik yalnızca **post** (4:5 karusel, 1080×1350 PNG); hikâye (1080×1920) ve reel aynı çizim motorundan eklenecek.
+- `extract.ts` (saf): yazıdan fotoğraf + kısa kredi (`Fotoğraf: …` + lisans), alıntı, `==vurgulu==` cümle ve konum (`[FEN]` diyagramları; oyunların her hamlesi, başlangıç konumu `[P]` işareti > ilk `!`/`!!` hamlesinin öncesi > son konum) çıkarır. Gövde `site-drafts.ts`'teki `loadBody` ile gelir (dosya adı id'den farklıysa `NAME` tablosuna ekleyin).
+- `slides.ts` (saf): slayt modeli, `autoSlides` (kapak, metin, alıntı, konum, fotoğraf, kapanış; malzemesi olmayan slayt atlanır), `caption` (gönderi açıklaması, kullanılan görsellerin tam künyesiyle).
+- `draw.ts`: slaytlar canvas'ta çizilir (önizleme = indirilen PNG); `*vurgu*` turuncu italik, punto kutuya sığacak kadar küçülür, `s` sınıfı küçük fotoğraflar büyütülmez, çerçeveli durur; fotoğraf rengi sitedeki kurala uyar.
+- Değişiklikler yazı başına `localStorage`'da (`sv-studio:<id>`), depoya yazılmaz. Dokunmatik cihazda “Paylaş” düğmesi görselleri paylaşım menüsüne verir. Testler: `tests/studio-extract.test.js`, `tests/e2e/studio.mjs` (önizleme sunucusu açıkken; `SHOTS=<klasör>` PNG'leri yazar).
+
 ## Ported from the old Jekyll site (`satranckahvesi-eski`)
 - `src/lib/curly.js` (+ `tests/curly.test.js`) and `src/lib/curly-dom.ts`: curly quotes, em dashes, parenthetical hyphens (" -ya da hazırlayarak- " → en dashes, `toParentheticalDashes`) and "1/2" → "½" for
   article prose and PGN comments (never move text). Run the tests with `pnpm test`.

@@ -15,12 +15,12 @@ const stored = () => { try { return localStorage.getItem(AUTH_KEY) === GATE.hash
 export const lock = () => { try { localStorage.removeItem(AUTH_KEY); } catch { /* yok */ } location.reload(); };
 
 /** Editörü parolayla korur. Doğru parola bu tarayıcıda hatırlanır (Dosya → Kilitle ile silinir). */
-export default function Gate({ children }: { children: ReactNode }) {
+export default function Gate({ children, name = 'Yazı editörü' }: { children: ReactNode; name?: string }) {
   const [ok, setOk] = useState(stored);
   const [pw, setPw] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  useEffect(() => { document.title = ok ? 'Satranç vs. — Yazı editörü' : 'Satranç vs. — Giriş'; }, [ok]);
+  useEffect(() => { document.title = ok ? `Satranç vs. — ${name}` : 'Satranç vs. — Giriş'; }, [ok, name]);
   if (ok) return <>{children}</>;
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,7 +35,7 @@ export default function Gate({ children }: { children: ReactNode }) {
   return (
     <div className="ed-gate">
       <form onSubmit={submit}>
-        <h1>Yazı editörü</h1>
+        <h1>{name}</h1>
         <p>Devam etmek için parolayı girin.</p>
         <input type="password" autoFocus autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Parola" aria-label="Parola" />
         <button type="submit" disabled={!pw || busy}>{busy ? 'Denetleniyor…' : 'Giriş'}</button>
