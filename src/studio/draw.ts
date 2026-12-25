@@ -1,24 +1,32 @@
 // Slaytları canvas'a çizer (1080 px genişlik; yükseklik formata göre). Önizleme ve indirilen PNG aynı çizimdir;
-// ileride hikâye (1080×1920) ve reel kareleri de buradan çizilecek.
+// Hikâye ve reel kareleri de (1080×1920) buradan çizilir. Bir slayt üç katmandır: arka plan fotoğrafı, sabit çerçeve
+// (etiket, alt bilgi, karartma) ve içerik; reel'de fotoğraf yavaşça yakınlaşır, içerik belirir, tahta oynar.
 import imageMeta from '../data/image-meta.json';
-import type { Slide } from './slides';
+import { figurine, sceneSec, type Format, type Slide } from './slides';
 
 export const W = 1080;
 const M = 96;
+/** Biçime göre boy ve Instagram arayüzünün kapattığı yerler: üst 250 px (hesap adı), hikâyede alt 250 px, reel'de alt ~380 px (açıklama) ve sağ 184 px (düğmeler).
+ *  `sticker`: hikâyede bağlantı çıkartması için boş bırakılan yükseklik. */
+export const BOX: Record<Format, { H: number; top: number; foot: number; right: number; sticker: number }> = {
+  post: { H: 1350, top: 118, foot: 1350 - 128, right: M, sticker: 0 },
+  story: { H: 1920, top: 280, foot: 1920 - 294, right: M, sticker: 170 },
+  reel: { H: 1920, top: 280, foot: 1920 - 424, right: 184, sticker: 0 },
+};
 const C = { bg: '#0E0C0A', fg: '#F1E9DC', mute: '#A89A88', line: '#2E2620', accent: '#C8893E', light: '#f0d9b5', dark: '#b58863' };
 const META = imageMeta as Record<string, { w: number; h: number; kind: 'h' | 'v' | 's'; color?: boolean }>;
 export const kindOf = (src: string) => META[src]?.kind;
 
 type Ctx = CanvasRenderingContext2D;
 type Font = { family: 'Fraunces' | 'Newsreader' | 'JetBrains Mono'; weight: number; size: number; track?: number; lh?: number };
-const css = (f: Font, italic = false) => `${italic ? 'italic ' : ''}${f.weight} ${f.size}px ${f.family === 'Newsreader' ? "Eval, EvalPM, Figurine, " : ''}"${f.family}", serif`;
+const css = (f: Font, italic = false) => `${italic ? 'italic ' : ''}${f.weight} ${f.size}px ${f.family === 'JetBrains Mono' ? '' : f.family === 'Newsreader' ? 'Eval, EvalPM, Figurine, ' : 'Figurine, '}"${f.family}", serif`;
 const setFont = (c: Ctx, f: Font, italic = false) => { c.font = css(f, italic); (c as Ctx & { letterSpacing: string }).letterSpacing = `${(f.track ?? 0) * f.size}px`; };
 
 let fonts: Promise<unknown> | undefined;
 export const loadFonts = () => (fonts ??= Promise.all(['300 80px Fraunces', 'italic 300 80px Fraunces', '320 40px Newsreader', 'italic 320 40px Newsreader', '400 22px "JetBrains Mono"', '600 22px "JetBrains Mono"', '40px Eval', '40px EvalPM', '40px Figurine'].map((f) => document.fonts.load(f, 'AağşıİÇ♘±+'))));
 
 // ---- Metin: `*vurgu*` turuncu italik, "\n" satır sonu ----
-type Seg = { t: string; em: boolean };
+type Seg = { t: string; em: boolean; /** Taş simgesi: italiği yoktur, eğilmeden çizilir. */ up?: boolean };
 type Word = Seg[];
 type Line = { words: Word[]; w: number };
 const words = (text: string): Word[][] => {
@@ -28,12 +36,12 @@ const words = (text: string): Word[][] => {
     const out: Word[] = [[]];
     for (const part of para.split(/(\*)/)) {
       if (part === '*') { em = !em; continue; }
-      part.split(/([ \t]+)/).forEach((t) => { if (/^[ \t]+$/.test(t)) out.push([]); else if (t) out[out.length - 1].push({ t, em }); });
+      part.split(/([ \t]+)/).forEach((t) => { if (/^[ \t]+$/.test(t)) out.push([]); else for (const u of t.split(/([♔-♟])/)) if (u) out[out.length - 1].push({ t: u, em, up: /[♔-♟]/.test(u) }); });
     }
     return out.filter((w) => w.length);
   });
 };
-const wordW = (c: Ctx, f: Font, w: Word) => w.reduce((n, s) => { setFont(c, f, s.em); return n + c.measureText(s.t).width; }, 0);
+const wordW = (c: Ctx, f: Font, w: Word) => w.reduce((n, s) => { setFont(c, f, s.em && !s.up); return n + c.measureText(s.t).width; }, 0);
 function wrap(c: Ctx, text: string, f: Font, max: number): Line[] {
   setFont(c, f); const sp = c.measureText(' ').width; const out: Line[] = [];
   for (const para of words(text)) {
@@ -69,7 +77,7 @@ function paint(c: Ctx, b: Block, x: number, y: number, color = C.fg) {
   setFont(c, b.f); const sp = c.measureText(' ').width;
   b.lines.forEach((l, i) => {
     let px = x; const by = y + lh * i + lh / 2 + b.f.size * 0.32;
-    for (const w of l.words) { for (const s of w) { setFont(c, b.f, s.em); c.fillStyle = s.em ? C.accent : color; c.fillText(s.t, px, by); px += c.measureText(s.t).width; } px += sp; }
+    for (const w of l.words) { for (const s of w) { setFont(c, b.f, s.em && !s.up); c.fillStyle = s.em ? C.accent : color; c.fillText(s.t, px, by); px += c.measureText(s.t).width; } px += sp; }
   });
 }
 const MONO: Font = { family: 'JetBrains Mono', weight: 400, size: 22, track: 0.2 };
@@ -113,88 +121,172 @@ function motif(c: Ctx) {
   for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) if ((r + k) % 2 === 0) { c.fillStyle = r % 2 ? C.fg : C.accent; c.globalAlpha = 0.9; c.fillRect(W + M - (4 - k) * q, -M + r * q, q, q); }
   c.globalAlpha = 1;
 }
-function foot(c: Ctx, H: number, i: number, n: number, last: boolean) {
-  const y = H - 128; c.fillStyle = C.line; c.fillRect(M, y - 32, W - 2 * M, 1.5);
+function foot(c: Ctx, f: Format, i: number, n: number, last: boolean) {
+  const y = BOX[f].foot; const r = W - BOX[f].right; c.fillStyle = C.line; c.fillRect(M, y - 32, r - M, 1.5);
   logo(c, M, y, 44); const w = mono(c, 'SATRANÇ', M + 64, y + 30, C.fg); mono(c, 'VS.', M + 64 + w + 20, y + 30, C.accent);
-  mono(c, last || n < 2 ? '@SATRANCVS' : i === 0 ? 'KAYDIR →' : `${i + 1} / ${n}`, W - M, y + 30, last || n < 2 || i === 0 ? C.accent : C.mute, true);
+  const handle = f !== 'post' || last || n < 2;
+  mono(c, handle ? '@SATRANCVS' : i === 0 ? 'KAYDIR →' : `${i + 1} / ${n}`, r, y + 30, handle || i === 0 ? C.accent : C.mute, true);
 }
 
-async function board(c: Ctx, s: Slide, x: number, y: number, size: number) {
-  const q = size / 8; const files = 'abcdefgh'; const cells: (string | null)[] = [];
-  for (const ch of s.fen.split(' ')[0].replace(/\//g, '')) { if (/\d/.test(ch)) for (let k = 0; k < +ch; k++) cells.push(null); else cells.push((ch === ch.toUpperCase() ? 'w' : 'b') + ch.toUpperCase()); }
-  const pieces = new Map(await Promise.all([...new Set(cells.filter(Boolean) as string[])].map(async (p) => [p, await load(`/chesspublica/pieces/${p}.png`)] as const)));
-  const at = (sq: string) => { const f = files.indexOf(sq[0]); const r = 8 - +sq[1]; return s.flip ? [7 - f, 7 - r] : [f, r]; };
-  const last = [s.last.slice(0, 2), s.last.slice(2, 4)];
+// ---- Tahta ----
+const FILES = 'abcdefgh';
+type Img = HTMLImageElement | null;
+let pieces: Promise<Map<string, Img>> | undefined;
+const loadPieces = () => (pieces ??= Promise.all(['wK', 'wQ', 'wR', 'wB', 'wN', 'wP', 'bK', 'bQ', 'bR', 'bB', 'bN', 'bP'].map(async (p) => [p, await load(`/chesspublica/pieces/${p}.png`)] as const)).then((l) => new Map(l)));
+const cellsOf = (fen: string) => {
+  const out: (string | null)[] = [];
+  for (const ch of fen.split(' ')[0].replace(/\//g, '')) { if (/\d/.test(ch)) for (let k = 0; k < +ch; k++) out.push(null); else out.push((ch === ch.toUpperCase() ? 'w' : 'b') + ch.toUpperCase()); }
+  return out;
+};
+const idx = (sq: string) => (8 - +sq[1]) * 8 + FILES.indexOf(sq[0]);
+/** Hamle eden taşlar: [nereden, nereye]; rokta kale de. */
+export function movers(fen: string, last: string): [number, number][] {
+  const [a, b] = [idx(last.slice(0, 2)), idx(last.slice(2, 4))]; const out: [number, number][] = [[a, b]];
+  if (cellsOf(fen)[a]?.[1] === 'K' && Math.abs(a - b) === 2) out.push(b > a ? [a + 3, a + 1] : [a - 4, a - 1]);
+  return out;
+}
+type BoardView = { fen: string; flip: boolean; arrows: string; last: string };
+/** `slide`: hamle canlandırması; `fen` hamleden önceki konumdur, `last` oynanan hamle, `t` 0–1. */
+function board(c: Ctx, s: BoardView, set: Map<string, Img>, x: number, y: number, size: number, t?: number) {
+  const q = size / 8; const cells = cellsOf(s.fen); const mv = t === undefined ? [] : movers(s.fen, s.last);
+  const xy = (i: number) => { const [f, r] = [i % 8, Math.floor(i / 8)]; return s.flip ? [x + (7 - f) * q, y + (7 - r) * q] : [x + f * q, y + r * q]; };
+  const last = s.last ? [idx(s.last.slice(0, 2)), idx(s.last.slice(2, 4))] : [];
+  c.imageSmoothingQuality = 'high';
   for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
     const [px, py] = [x + f * q, y + r * q]; const [bf, br] = s.flip ? [7 - f, 7 - r] : [f, r]; const lite = (r + f) % 2 === 0;
     c.fillStyle = lite ? C.light : C.dark; c.fillRect(px, py, q + 0.5, q + 0.5);
-    if (s.last && last.includes(files[bf] + (8 - br))) { c.fillStyle = 'rgba(200,137,62,.45)'; c.fillRect(px, py, q, q); }
+    if (last.includes(br * 8 + bf)) { c.fillStyle = 'rgba(200,137,62,.45)'; c.fillRect(px, py, q, q); }
     c.font = `500 ${q * 0.17}px system-ui, sans-serif`; (c as Ctx & { letterSpacing: string }).letterSpacing = '0px'; c.fillStyle = lite ? C.dark : C.light; c.textBaseline = 'alphabetic';
     if (f === 0) { c.textAlign = 'left'; c.fillText(String(8 - br), px + q * 0.05, py + q * 0.2); }
-    if (r === 7) { c.textAlign = 'right'; c.fillText(files[bf], px + q * 0.95, py + q * 0.94); }
-    const p = cells[br * 8 + bf]; const img = p && pieces.get(p); if (img) c.drawImage(img, px, py, q, q);
+    if (r === 7) { c.textAlign = 'right'; c.fillText(FILES[bf], px + q * 0.95, py + q * 0.94); }
   }
-  for (const a of s.arrows.split(/[\s,]+/).filter((t) => /^([a-h][1-8]){2}$/.test(t))) {
-    const [f1, r1] = at(a.slice(0, 2)); const [f2, r2] = at(a.slice(2)); const [ax, ay, bx, by] = [x + (f1 + 0.5) * q, y + (r1 + 0.5) * q, x + (f2 + 0.5) * q, y + (r2 + 0.5) * q];
+  cells.forEach((p, i) => { const img = p && set.get(p); if (img && !mv.some(([a]) => a === i)) { const [px, py] = xy(i); c.drawImage(img, px, py, q, q); } });
+  for (const [a, b] of mv) { const img = cells[a] && set.get(cells[a]!); if (!img) continue; const [ax, ay] = xy(a); const [bx, by] = xy(b); c.drawImage(img, ax + (bx - ax) * t!, ay + (by - ay) * t!, q, q); }
+  for (const a of s.arrows.split(/[\s,]+/).filter((k) => /^([a-h][1-8]){2}$/.test(k))) {
+    const [ax, ay] = xy(idx(a.slice(0, 2))).map((v) => v + q / 2); const [bx, by] = xy(idx(a.slice(2))).map((v) => v + q / 2);
     const an = Math.atan2(by - ay, bx - ax); const hd = q * 0.36; const ex = bx - Math.cos(an) * hd; const ey = by - Math.sin(an) * hd;
     c.save(); c.globalAlpha = 0.8; c.fillStyle = c.strokeStyle = '#7A4A12'; c.lineWidth = q * 0.13; c.beginPath(); c.moveTo(ax, ay); c.lineTo(ex, ey); c.stroke();
     c.beginPath(); c.moveTo(bx, by); c.lineTo(ex - Math.sin(an) * hd * 0.6, ey + Math.cos(an) * hd * 0.6); c.lineTo(ex + Math.sin(an) * hd * 0.6, ey - Math.cos(an) * hd * 0.6); c.fill(); c.restore();
   }
 }
 
-/** Bir slaydı çizer. `i`/`n`: karuseldeki sırası. */
-export async function drawSlide(cv: HTMLCanvasElement, s: Slide, i: number, n: number, H = 1350) {
+// ---- Slayt katmanları ----
+type Layers = {
+  /** Tam genişlik arka plan fotoğrafı (`grow`: reel'de yavaş yakınlaşma çarpanı). */
+  back?: (c: Ctx, grow: number) => void;
+  chrome: HTMLCanvasElement; content: HTMLCanvasElement;
+  /** Oynayan tahta: sahnenin `t`. saniyesindeki başlık + tahta. */
+  play?: (c: Ctx, t: number) => void;
+};
+const layer = (H: number) => { const k = document.createElement('canvas'); k.width = W; k.height = H; return k; };
+const ease = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
+
+async function layers(s: Slide, i: number, n: number, format: Format): Promise<Layers> {
   await loadFonts();
-  const off = document.createElement('canvas'); off.width = W; off.height = H; const c = off.getContext('2d')!;
-  c.fillStyle = C.bg; c.fillRect(0, 0, W, H);
+  const { H, top, foot: fy, right, sticker } = BOX[format]; const tall = H > 1500;
+  const chrome = layer(H); const content = layer(H); const k = chrome.getContext('2d')!; const c = content.getContext('2d')!;
+  const out: Layers = { chrome, content };
   const img = (s.kind === 'kapak' || s.kind === 'fotograf') && s.photo ? await photo(s.photo) : null;
-  const bottom = H - 128 - 32; const cw = W - 2 * M; const top = 118;
+  const bottom = fy - 32 - sticker; const cw = W - M - right;
   let overPhoto = false;
   if (img) {
     const [iw, ih] = dims(img); const small = iw < 620;
     const credit = s.credit ? fit(c, s.credit, { family: 'JetBrains Mono', weight: 400, size: 20, lh: 1.45 }, cw, 60, 14) : null;
     const src = s.kind === 'kapak' && s.source; const extra = (src ? 66 : 0) + (credit ? credit.h + 18 : 0);
     // Metin alta yaslanır, fotoğraf kalan yeri doldurur; küçük dosyalar büyütülmez, çerçeveli durur.
-    const text = fit(c, s.title, s.kind === 'kapak' ? DISP(104) : { ...DISP(62), track: 0, lh: 1.18 }, cw, H * 0.34, 34);
-    const ty = bottom - 44 - extra - text.h;
+    const text = fit(c, s.title, s.kind === 'kapak' ? DISP(104) : { ...DISP(62), track: 0, lh: 1.18 }, cw, tall ? 430 : H * 0.34, 34);
+    let ty = bottom - 44 - extra - text.h; const wide = iw > ih;
     if (small) {
-      const bh = Math.min(ty - 60 - 176, 760); const bw = Math.min(cw, bh * (iw / ih)); const x = s.kind === 'kapak' ? M : (W - bw) / 2;
-      cover(c, img, s, x, 176, bw, bh); if (s.kind === 'kapak') { c.save(); c.beginPath(); c.rect(x + bw + 48, 0, W, H); c.clip(); motif(c); c.restore(); }
+      const y0 = top + 58; const bh = Math.min(ty - 60 - y0, 760); const bw = Math.min(cw, bh * (iw / ih)); const x = s.kind === 'kapak' ? M : M + (cw - bw) / 2;
+      cover(c, img, s, x, y0, bw, bh); if (s.kind === 'kapak') { k.save(); k.beginPath(); k.rect(x + bw + 48, 0, W, H); k.clip(); motif(k); k.restore(); }
     } else {
-      overPhoto = true; const wide = iw > ih; const ph = Math.min(ty + (wide ? 0 : 120), Math.max(wide ? 780 : 0, ty - 36));
-      cover(c, img, s, 0, 0, W, ph); fade(c, 0, 230, 0.78, 0); fade(c, ph - (wide ? 190 : 340), ph + 1, 0, 1);
+      // Dikey biçimde yatay fotoğraf en çok 980 px yüksekliğe büyütülür (dosyalar 800 px; daha fazlası bulanıklaşır).
+      overPhoto = true; let ph = Math.min(ty + (wide ? 0 : 120), Math.max(wide ? 780 : 0, ty - 36));
+      if (tall && wide) { ph = Math.min(ph, 980); ty = Math.max(ph + 20, ty - Math.max(0, ty - ph - 20) / 2); }
+      out.back = (g, grow) => { g.save(); g.beginPath(); g.rect(0, 0, W, ph); g.clip(); cover(g, img, { ...s, zoom: s.zoom * grow }, 0, 0, W, ph); g.restore(); };
+      fade(k, 0, top + 112, 0.78, 0); fade(k, ph - (wide ? 190 : 340), ph + 1, 0, 1);
     }
     paint(c, text, M, ty);
-    let y = bottom - extra;
-    if (src) { mono(c, s.source, M, y, C.mute); y += 40; }
+    if (src) mono(c, s.source, M, ty + text.h + 48, C.mute);
     if (credit) paint(c, credit, M, bottom - 22 - credit.h, '#8d8172');
   } else if (s.kind === 'kapak') {
-    motif(c); const t = fit(c, s.title, DISP(136), cw, H * 0.52, 48); const y = 400 + (bottom - 400 - t.h - 80) / 2;
+    motif(k); const t = fit(c, s.title, DISP(136), cw, H * (tall ? 0.42 : 0.52), 48); const y0 = Math.max(400, top + 90); const y = y0 + (bottom - y0 - t.h - 80) / 2;
     paint(c, t, M, y); mono(c, s.source, M, y + t.h + 72, C.mute);
-  } else if (s.kind === 'konum') {
-    const t = fit(c, s.title, DISP(76), cw, 170, 36); const f: Font = { ...MONO, size: 22, track: 0.04, lh: 1.5 };
-    const src = s.source ? fit(c, s.source, f, cw, 64, 14) : null; const size = Math.min(cw, bottom - 40 - (src ? src.h + 28 : 0) - (168 + t.h + 36));
-    const y = 168 + t.h + 36; const x = (W - size) / 2; paint(c, t, M, 168); await board(c, s, x, y, size);
+  } else if (s.kind === 'konum' || s.kind === 'oyun') {
+    const set = await loadPieces(); const play = s.kind === 'oyun' && s.line.length > 1;
+    const heads = (play ? [s.title, ...s.line.slice(1).map((p) => `*${figurine(p.san ?? '')}*`)] : [s.title]).map((t) => fit(c, t, DISP(tall ? 92 : 76), cw, tall ? 200 : 170, 36));
+    const th = play ? Math.max(...heads.map((h) => h.h)) : heads[0].h;
+    const src = s.source ? fit(c, s.source, { ...MONO, size: 22, track: 0.04, lh: 1.5 }, cw, 64, 14) : null; const sh = src ? src.h + 28 : 0; const y0 = top + 50;
+    const size = Math.min(cw, bottom - 40 - sh - (y0 + th + 36)); const spare = Math.max(0, bottom - 40 - sh - size - (y0 + th + 36)) / 2.4;
+    const ty = y0 + spare; const y = ty + th + 36; const x = M + (cw - size) / 2;
     if (src) paint(c, src, M, y + size + 28, C.mute);
+    const view = { flip: s.flip, arrows: s.arrows, last: s.last, fen: s.fen };
+    if (!play) { paint(c, heads[0], M, ty); board(c, view, set, x, y, size); }
+    else out.play = (g, t) => {
+      // 0…sec: soru ve geri sayım çizgisi; sonra her `moveSec`'te bir hamle (taş 0,4 sn'de kayar).
+      const after = t - s.sec; const m = after < 0 ? 0 : Math.min(s.line.length - 1, Math.floor(after / s.moveSec) + 1);
+      paint(g, heads[m], M, ty + (th - heads[m].h));
+      const run = m ? (after - (m - 1) * s.moveSec) / Math.min(0.4, s.moveSec * 0.6) : 1;
+      const mv = m ? (s.line[m].last ?? ['', '']).join('') : s.last;
+      if (m && run < 1) board(g, { ...view, arrows: '', fen: s.line[m - 1].fen, last: mv }, set, x, y, size, ease(run));
+      else board(g, { ...view, arrows: m ? '' : s.arrows, fen: s.line[m].fen, last: mv }, set, x, y, size);
+      if (!m) { g.fillStyle = C.accent; g.fillRect(x, y - 14, size * Math.min(1, Math.max(0, 1 - t / s.sec)), 6); }
+    };
   } else if (s.kind === 'alinti') {
-    c.fillStyle = C.accent; setFont(c, { family: 'Fraunces', weight: 300, size: 300 }); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('“', M - 14, 400);
-    const src = s.source ? fit(c, `— ${s.source}`, { family: 'JetBrains Mono', weight: 400, size: 22, track: 0.02, lh: 1.6 }, cw, 150, 16) : null;
-    const room = bottom - 60 - 330 - (src ? src.h + 48 : 0); const t = fit(c, s.title, { ...PROSE(68), lh: 1.3 }, cw, room, 26); const y = 330 + Math.max(0, (room - t.h) / 2.6);
+    c.fillStyle = C.accent; setFont(c, { family: 'Fraunces', weight: 300, size: 300 }); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('“', M - 14, top + 282);
+    const src = s.source ? fit(c, `— ${s.source}`, { family: 'JetBrains Mono', weight: 400, size: 22, track: 0.02, lh: 1.6 }, cw, 150, 16) : null; const y0 = top + 212;
+    const room = bottom - 60 - y0 - (src ? src.h + 48 : 0); const t = fit(c, s.title, { ...PROSE(tall ? 74 : 68), lh: 1.3 }, cw, room, 26); const y = y0 + Math.max(0, (room - t.h) / 2.6);
     paint(c, t, M, y); if (src) paint(c, src, M, y + t.h + 48, C.mute);
   } else {
-    const t = fit(c, s.title, s.kind === 'kapanis' ? DISP(124) : { ...DISP(92), track: -0.005, lh: 1.14 }, cw, H * (s.body ? 0.36 : 0.6), 34);
-    const b = s.body ? fit(c, s.body, PROSE(46), cw, H * 0.3, 26) : null; const bt = s.button; const src = s.kind === 'kapanis' && s.source;
-    const total = t.h + (b ? 56 + b.h : 0) + (src ? 62 : 0) + (bt ? 150 : 0); let y = 170 + Math.max(0, (bottom - 170 - 40 - total) / 2);
+    const y0 = top + 52; const t = fit(c, s.title, s.kind === 'kapanis' ? DISP(124) : { ...DISP(92), track: -0.005, lh: 1.14 }, cw, (bottom - y0) * (s.body ? 0.42 : 0.8), 34);
+    const b = s.body ? fit(c, s.body, PROSE(46), cw, (bottom - y0) * 0.35, 26) : null; const bt = s.button; const src = s.kind === 'kapanis' && s.source;
+    const total = t.h + (b ? 56 + b.h : 0) + (src ? 62 : 0) + (bt ? 150 : 0); let y = y0 + Math.max(0, (bottom - y0 - 40 - total) / 2);
     paint(c, t, M, y); y += t.h; if (b) { y += 56; paint(c, b, M, y, 'rgba(241,233,220,.95)'); y += b.h; }
     if (src) { y += 62; mono(c, s.source, M, y, C.mute); }
     if (bt) { const f: Font = { family: 'JetBrains Mono', weight: 600, size: 26, track: 0.08 }; setFont(c, f); const w = c.measureText(bt).width; y += 60; c.fillStyle = C.accent; c.fillRect(M, y, w + 86, 88); mono(c, bt, M + 44, y + 54, C.bg, false, f); }
   }
-  mono(c, s.label, M, top, overPhoto ? C.fg : C.accent);
-  foot(c, H, i, n, s.kind === 'kapanis');
-  cv.width = W; cv.height = H; cv.getContext('2d')!.drawImage(off, 0, 0);
+  if (overPhoto && tall && s.label) { setFont(k, MONO); k.fillStyle = 'rgba(14,12,10,.78)'; k.fillRect(M - 20, top - 40, k.measureText(s.label).width + 36, 64); }
+  mono(k, s.label, M, top, overPhoto ? C.fg : C.accent);
+  foot(k, format, i, n, s.kind === 'kapanis');
+  return out;
 }
 
-export async function slideBlob(s: Slide, i: number, n: number, H?: number): Promise<Blob> {
-  const cv = document.createElement('canvas'); await drawSlide(cv, s, i, n, H);
+/** Bir slaydı durağan çizer. `i`/`n`: karuseldeki sırası. */
+export async function drawSlide(cv: HTMLCanvasElement, s: Slide, i: number, n: number, format: Format = 'post') {
+  const l = await layers(s, i, n, format);
+  cv.width = W; cv.height = BOX[format].H; const c = cv.getContext('2d')!;
+  c.fillStyle = C.bg; c.fillRect(0, 0, W, cv.height); l.back?.(c, 1); c.drawImage(l.chrome, 0, 0); c.drawImage(l.content, 0, 0); l.play?.(c, 0);
+}
+
+export async function slideBlob(s: Slide, i: number, n: number, format: Format = 'post'): Promise<Blob> {
+  const cv = document.createElement('canvas'); await drawSlide(cv, s, i, n, format);
   return new Promise((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error('PNG üretilemedi'))), 'image/png'));
+}
+
+/** Yalnızca önizlemede: hikâyede bağlantı çıkartmasının konacağı boş yer (PNG'ye girmez). */
+export function stickerGuide(c: Ctx) {
+  const { foot: y, sticker } = BOX.story; c.save(); c.strokeStyle = 'rgba(200,137,62,.8)'; c.setLineDash([12, 10]); c.lineWidth = 3; c.strokeRect(M, y - 32 - sticker + 22, W - 2 * M, sticker - 44); c.restore();
+  mono(c, 'BAĞLANTI ÇIKARTMASI BURAYA', M + 40, y - 32 - sticker / 2 + 8, C.accent);
+}
+
+// ---- Reel ----
+export type Reel = { total: number; starts: number[]; frame: (c: Ctx, t: number) => void };
+/** Sahneleri hazırlar; `frame(c, t)` herhangi bir anın karesini çizer (önizleme ve MP4 aynı kareleri kullanır). */
+export async function prepareReel(slides: Slide[]): Promise<Reel> {
+  const ls = await Promise.all(slides.map((s, i) => layers(s, i, slides.length, 'reel')));
+  const durs = slides.map(sceneSec); const starts: number[] = []; let total = 0; for (const d of durs) { starts.push(total); total += d; }
+  const H = BOX.reel.H;
+  return {
+    total, starts,
+    frame(c, at) {
+      const t = Math.min(Math.max(0, at), total - 0.001); let i = starts.length - 1; while (i && starts[i] > t) i--;
+      const l = ls[i]; const lt = t - starts[i]; const left = durs[i] - lt;
+      // İlk kare kapak görseli olarak da kullanılır: açılışta karartma/belirme yok. Son sahne kararmadan biter.
+      const inn = i === 0 ? 1 : ease(lt / 0.5); const outn = i === ls.length - 1 ? 1 : ease(left / 0.3); const a = Math.min(inn, outn);
+      c.globalAlpha = 1; c.fillStyle = C.bg; c.fillRect(0, 0, W, H);
+      c.globalAlpha = a; l.back?.(c, 1 + 0.07 * (lt / durs[i]));
+      c.globalAlpha = 1; c.drawImage(l.chrome, 0, 0);
+      c.save(); c.globalAlpha = a; c.translate(0, (1 - inn) * 36); c.drawImage(l.content, 0, 0); l.play?.(c, lt); c.restore();
+    },
+  };
 }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { extract, mainline, plain, creditOf, accentTitle } from '../src/studio/extract.ts';
-import { autoSlides, caption } from '../src/studio/slides.ts';
+import { autoSlides, autoReel, autoStory, sceneSec, caption } from '../src/studio/slides.ts';
 
 const ARTICLES = JSON.parse(fs.readFileSync(new URL('../src/data/articles.json', import.meta.url)));
 const get = (id, file) => { const a = ARTICLES.find((x) => x.id === id); return [a, extract(a, fs.readFileSync(new URL(`../src/content/${file}.md`, import.meta.url), 'utf8'))]; };
@@ -31,4 +31,14 @@ test('a real article gives a full carousel', () => {
 test('puzzle marker decides the board position (Palavan – Euwe: Black to move, seen from Black)', () => {
   const [, m] = get('palavan', 'selim-palavan'); const b = m.boards.find((x) => x.puzzle);
   assert.equal(b.positions[b.start].fen.split(' ')[1], 'b'); assert.equal(b.flip, true);
+});
+test('story asks and answers; reel plays from the question', () => {
+  const [a, m] = get('atfil', 'at-ve-fil');
+  assert.deepEqual(autoStory(a, m).map((s) => s.label), ['YENİ YAZI · ÖZEL DOSYA', 'HAMLE SİZDE', 'CEVAP', 'YAZIDAN']);
+  const r = autoReel(a, m); assert.deepEqual(r.map((s) => s.kind), ['kapak', 'metin', 'oyun', 'kapanis']);
+  assert.equal(r[2].line[0].fen, r[2].fen); assert.equal(r[2].line.length, 9);
+  assert.ok(r.reduce((n, s) => n + sceneSec(s), 0) < 60);
+});
+test('every article gives a story and a reel, with or without games and photos', () => {
+  for (const a of ARTICLES) for (const f of [autoStory, autoReel]) assert.ok(f(a, extract(a, '')).length >= 1, a.id);
 });
