@@ -11,7 +11,8 @@ import Preview from './Preview';
 import GameEditor from './GameEditor';
 import FenEditor from './FenEditor';
 import Ribbon, { type Actions } from './Ribbon';
-import { refAt } from './doc-chunks';
+import { outlineOf, refAt } from './doc-chunks';
+import { LichessError, fetchLichess } from './lichess';
 import { BLOCKS, insertAtCursor, insertBlock, linePrefix, wrap } from './md-commands';
 import { descendants, initialState, loadState, saveState, uid, type FNode, type Meta, type State } from './store';
 import { download, exportTreeZip, exportZip } from './export';
@@ -36,10 +37,21 @@ export default function EditorApp() {
   const [showRight, setShowRight] = useState(true);
   const [followPrev, setFollowPrev] = useState(() => flag('sv-ed-follow', true));
   useEffect(() => { try { localStorage.setItem('sv-ed-follow', followPrev ? '1' : '0'); } catch { /* depolama kapalı */ } }, [followPrev]);
-  const [tab, setTab] = useState<'onizleme' | 'tahta' | 'sorunlar'>('onizleme');
+  const [tab, setTab] = useState<'onizleme' | 'tahta' | 'sorunlar' | 'anahat'>('onizleme');
   const [light, setLight] = useState(false);
   const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help' | 'hist'>(null);
   const [pgnText, setPgnText] = useState('');
+  const [liUrl, setLiUrl] = useState('');
+  const [liBusy, setLiBusy] = useState(false);
+  const [liErr, setLiErr] = useState('');
+  const [spell, setSpell] = useState(() => flag('sv-ed-spell', false));
+  useEffect(() => { try { localStorage.setItem('sv-ed-spell', spell ? '1' : '0'); } catch { /* depolama kapalı */ } }, [spell]);
+  const getFromLichess = async () => {
+    setLiBusy(true); setLiErr('');
+    try { setPgnText(await fetchLichess(liUrl)); }
+    catch (e) { setLiErr(e instanceof LichessError ? e.message : 'Beklenmeyen bir hata oluştu.'); }
+    finally { setLiBusy(false); }
+  };
   const editor = useRef<CodeEditorHandle>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const lock = useWriterLock();
@@ -193,7 +205,7 @@ export default function EditorApp() {
     insFen: withView((v) => insertBlock(v, BLOCKS.fen)), insFenHalf: withView((v) => insertBlock(v, BLOCKS.fenHalf)),
     insGame: withView((v) => insertBlock(v, BLOCKS.game)), insPlayer: withView((v) => insertBlock(v, BLOCKS.player)), insStudy: withView((v) => insertBlock(v, BLOCKS.study)),
     insD: withView((v) => insertAtCursor(v, ' [D] ')), insP: withView((v) => insertAtCursor(v, ' [P] ')),
-    pastePgn: () => { setPgnText(''); setDlg('pgn'); },
+    pastePgn: () => { setPgnText(''); setLiUrl(''); setLiErr(''); setDlg('pgn'); },
     problems: () => { setShowRight(true); setTab('sorunlar'); },
     toggleTree: () => setShowTree((x) => !x), togglePreview: () => setShowRight((x) => !x), toggleTheme: () => setLight((x) => !x),
     exportZip: () => { if (file) exportZip(file); },
@@ -218,6 +230,8 @@ export default function EditorApp() {
     v.focus();
   };
 
+  const outline = useMemo(() => outlineOf(content), [content]);
+  const curOutline = outline.reduce((acc, o, i) => (o.from <= cursor ? i : acc), -1);
   const words = content.trim() ? content.trim().split(/\s+/).length : 0;
   const errs = problems.filter((p) => p.severity === 'error').length;
   const warns = problems.length - errs;
@@ -280,6 +294,7 @@ export default function EditorApp() {
                 <MenubarCheckboxItem checked={showTree} onCheckedChange={setShowTree}>Dosya paneli</MenubarCheckboxItem>
                 <MenubarCheckboxItem checked={showRight} onCheckedChange={setShowRight}>Önizleme / tahta paneli</MenubarCheckboxItem>
                 <MenubarCheckboxItem checked={followPrev} onCheckedChange={setFollowPrev}>Önizleme imleci izlesin</MenubarCheckboxItem>
+                <MenubarCheckboxItem checked={spell} onCheckedChange={setSpell}>Yazım denetimi (Türkçe)</MenubarCheckboxItem>
                 <MenubarCheckboxItem checked={light} onCheckedChange={setLight}>Açık tema önizleme</MenubarCheckboxItem>
               </MenubarContent>
             </MenubarMenu>
@@ -293,7 +308,7 @@ export default function EditorApp() {
                 <MenubarSeparator />
                 <MenubarItem onSelect={a.insFen}>FEN diyagramı</MenubarItem>
                 <MenubarItem onSelect={a.insGame}>Oyun (PGN)</MenubarItem>
-                <MenubarItem onSelect={a.pastePgn}>PGN yapıştır…</MenubarItem>
+                <MenubarItem onSelect={a.pastePgn}>PGN yapıştır / Lichess’ten al…</MenubarItem>
                 <MenubarItem onSelect={a.insMore}>“Devamı gelecek”</MenubarItem>
               </MenubarContent>
             </MenubarMenu>
@@ -340,7 +355,7 @@ export default function EditorApp() {
             <div className="ed-desk">
               {file ? (
                 <div className="ed-page">
-                  <CodeEditor ref={editor} docKey={file.id} value={content} onChange={setContent} onCursor={setCursor} onProblems={setProblems} allow={allowList as unknown[]} />
+                  <CodeEditor ref={editor} spellcheck={spell} docKey={file.id} value={content} onChange={setContent} onCursor={setCursor} onProblems={setProblems} allow={allowList as unknown[]} />
                 </div>
               ) : <div className="ed-empty">Soldan bir yazı seçin ya da yenisini oluşturun.</div>}
             </div>
@@ -353,6 +368,7 @@ export default function EditorApp() {
                   <div className="ed-rtabs">
                     <button className={tab === 'onizleme' ? 'on' : ''} onClick={() => setTab('onizleme')}>Önizleme</button>
                     <button className={tab === 'tahta' ? 'on' : ''} onClick={() => setTab('tahta')} disabled={!ref}>Tahta{ref ? ' •' : ''}</button>
+                    <button className={tab === 'anahat' ? 'on' : ''} onClick={() => setTab('anahat')}>Anahat</button>
                     <button className={tab === 'sorunlar' ? 'on' : ''} onClick={() => setTab('sorunlar')}>Sorunlar{problems.length ? ` (${problems.length})` : ''}</button>
                   </div>
                   <div className="ed-rbody">
@@ -360,6 +376,16 @@ export default function EditorApp() {
                     <div style={{ display: tab === 'onizleme' ? 'block' : 'none', height: '100%' }}><Preview md={content} meta={file?.meta} light={light} cursor={cursor} follow={followPrev && tab === 'onizleme'} /></div>
                     {tab === 'tahta' && ref?.kind === 'game' && <GameEditor gref={ref} onReplace={replace} />}
                     {tab === 'tahta' && ref?.kind === 'fen' && <FenEditor fref={ref} onReplace={replace} />}
+                    {tab === 'anahat' && (
+                      <div className="ed-outline">
+                        {outline.length === 0 && <p className="ok">Henüz başlık (###) ya da oyun yok.</p>}
+                        {outline.map((o, i) => (
+                          <button key={i} className={`${o.kind}${i === curOutline ? ' cur' : ''}`} style={{ paddingLeft: 10 + (o.kind === 'heading' ? (o.level - 1) * 14 : 28) }} onClick={() => jump({ from: o.from, to: o.to, message: '', severity: 'warning' })}>
+                            {o.kind === 'game' ? '♞ ' : ''}{o.title}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     {tab === 'sorunlar' && (
                       <div className="ed-problems">
                         {problems.length === 0 && <p className="ok"><CheckCircle2 size={16} /> Oyunlarda sorun bulunmadı.</p>}
@@ -411,7 +437,12 @@ export default function EditorApp() {
       </Dialog>
       <Dialog open={dlg === 'pgn'} onOpenChange={(o) => !o && setDlg(null)}>
         <DialogContent>
-          <DialogHeader><DialogTitle>PGN yapıştır</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>PGN yapıştır ya da Lichess’ten al</DialogTitle></DialogHeader>
+          <div className="ed-li-row">
+            <input value={liUrl} onChange={(e) => setLiUrl(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && liUrl.trim() && !liBusy) void getFromLichess(); }} placeholder="Lichess oyun, Study ya da Study bölümü bağlantısı" aria-label="Lichess bağlantısı" />
+            <button className="ed-btn" disabled={!liUrl.trim() || liBusy} onClick={getFromLichess}>{liBusy ? 'Alınıyor…' : 'Getir'}</button>
+          </div>
+          {liErr && <p className="ed-li-err" role="alert">{liErr}</p>}
           <textarea className="ed-pgn" rows={12} value={pgnText} onChange={(e) => setPgnText(e.target.value)} placeholder={'[Event "…"]\n[White "…"]\n[Black "…"]\n\n1. e4 e5 …'} />
           <DialogFooter><button className="ed-btn" onClick={insertPgn}>Ekle</button></DialogFooter>
         </DialogContent>

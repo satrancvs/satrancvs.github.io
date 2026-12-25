@@ -95,13 +95,15 @@ export function lintDoc(doc: string, allow: unknown[] = []): Problem[] {
 }
 
 const CodeEditor = forwardRef<CodeEditorHandle, {
-  value: string; onChange: (v: string) => void; onCursor: (pos: number) => void; onProblems: (p: Problem[]) => void; allow: unknown[]; docKey: string;
-}>(function CodeEditor({ value, onChange, onCursor, onProblems, allow, docKey }, ref) {
+  value: string; onChange: (v: string) => void; onCursor: (pos: number) => void; onProblems: (p: Problem[]) => void; allow: unknown[]; docKey: string; spellcheck?: boolean;
+}>(function CodeEditor({ value, onChange, onCursor, onProblems, allow, docKey, spellcheck }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
-  const cb = useRef({ onChange, onCursor, onProblems, allow });
-  cb.current = { onChange, onCursor, onProblems, allow };
+  const cb = useRef({ onChange, onCursor, onProblems, allow, spell: !!spellcheck });
+  cb.current = { onChange, onCursor, onProblems, allow, spell: !!spellcheck };
   const lang = useRef(new Compartment());
+  const spell = useRef(new Compartment());
+  const spellAttrs = (on: boolean) => EditorView.contentAttributes.of({ spellcheck: on ? 'true' : 'false', lang: 'tr', autocorrect: 'off', autocapitalize: 'off' });
   useImperativeHandle(ref, () => ({ view: () => view.current, openSearch: () => view.current && openSearchPanel(view.current) }));
 
   useEffect(() => {
@@ -119,6 +121,7 @@ const CodeEditor = forwardRef<CodeEditorHandle, {
         lineNumbers(), history(), drawSelection(), highlightActiveLine(), bracketMatching(), search({ top: true }), lintGutter(), lintSource, pgnPlugin,
         keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap, indentWithTab]),
         lang.current.of(markdown()),
+        spell.current.of(spellAttrs(cb.current.spell)),
         syntaxHighlighting(hl),
         EditorView.lineWrapping,
         EditorView.updateListener.of((u) => {
@@ -130,6 +133,8 @@ const CodeEditor = forwardRef<CodeEditorHandle, {
     view.current = new EditorView({ state, parent: host.current! });
     return () => view.current?.destroy();
   }, [docKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { view.current?.dispatch({ effects: spell.current.reconfigure(spellAttrs(!!spellcheck)) }); }, [spellcheck]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Belge dışarıdan değiştiyse (ör. oyun düzenleyici yazdı) editörü eşitle.
   useEffect(() => {

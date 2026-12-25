@@ -3,6 +3,7 @@ import { Chess } from 'chess.js';
 import { FlipVertical } from 'lucide-react';
 import MiniBoard, { fenToMap, mapToPlacement, PIECE_BASE } from './MiniBoard';
 import type { FenRef } from './doc-chunks';
+import { analysisUrl } from './lichess';
 
 const PIECES = ['K', 'Q', 'R', 'B', 'N', 'P'];
 const CROPS = ['', 'top-half', 'bottom-half', 'top-left-quarter', 'top-right-quarter', 'bottom-left-quarter', 'bottom-right-quarter'];
@@ -26,7 +27,7 @@ export default function FenEditor({ fref, onReplace }: { fref: FenRef; onReplace
   const set = (i: number, v: string) => { const p = [...parts]; while (p.length < 6) p.push(['', 'w', '-', '-', '0', '1'][p.length]); p[i] = v; write(p.join(' ')); };
   return (
     <div className="ed-game">
-      <div className="ed-panel-title"><b>FEN diyagramı</b><span>{ok ? 'Geçerli konum' : 'Şah/taş sayısı uyumsuz olabilir'}</span></div>
+      <div className="ed-panel-title"><b>FEN diyagramı</b><span>{ok ? 'Geçerli konum' : 'Şah/taş sayısı uyumsuz olabilir'} · <a className="ed-li" href={analysisUrl(fref.fen)} target="_blank" rel="noopener noreferrer">Lichess’te aç ↗</a></span></div>
       <div className="ed-board-row"><MiniBoard fen={fref.fen} flip={flip} onSquare={click} size={320} /></div>
       <div className="ed-palette">
         {['w', 'b'].map((c) => (

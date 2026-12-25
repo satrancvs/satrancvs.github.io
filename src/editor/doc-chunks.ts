@@ -89,3 +89,23 @@ export function anchorAt(doc: string, pos: number): Anchor {
   const k = keyOf(first).slice(0, 28);
   return k.length >= 6 ? { kind: 'text', key: k } : null;
 }
+
+/* ---- Anahat: başlıklar ve oyunlar ---- */
+export type OutlineItem = { kind: 'heading' | 'game'; level: number; title: string; from: number; to: number };
+
+export function outlineOf(doc: string): OutlineItem[] {
+  const cs = chunksWithPos(doc);
+  const out: OutlineItem[] = [];
+  for (let i = 0; i < cs.length; i++) {
+    const t = cs[i].text.trim();
+    const h = t.match(/^(#{1,6})\s+(.+)/);
+    if (h) { out.push({ kind: 'heading', level: h[1].length, title: h[2].replace(/[*=_`]/g, '').trim(), from: cs[i].from, to: cs[i].to }); continue; }
+    if (/^\[Event\s/.test(t)) {
+      const mv = cs[i + 1] && /^\s*(\d+\s*\.|\{)/.test(cs[i + 1].text) ? cs[i + 1] : null;
+      const w = tagValue(t, 'White'), b = tagValue(t, 'Black'), r = tagValue(t, 'Round');
+      out.push({ kind: 'game', level: 0, title: `${r ? r + '. tur · ' : ''}${w ?? '?'} – ${b ?? '?'}`, from: cs[i].from, to: mv ? mv.to : cs[i].to });
+      if (mv) i++;
+    }
+  }
+  return out;
+}

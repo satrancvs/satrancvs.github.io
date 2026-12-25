@@ -4,6 +4,7 @@ import MiniBoard from './MiniBoard';
 import { Chess } from 'chess.js';
 import { find, gameAt, lastId, nodeById, parseMovetext, playMove, removeFrom, step, writeMovetext, type Line, type PNode, type Tree } from './pgn-tree';
 import { setTag, tagValue, type GameRef } from './doc-chunks';
+import { PASTE_URL, analysisUrl } from './lichess';
 
 const SUF = ['!', '?', '!!', '??', '!?', '?!'];
 const EVAL = ['=', '∞', '⩲', '⩱', '±', '∓', '+-', '-+', '□'];
@@ -80,6 +81,8 @@ export default function GameEditor({ gref, onReplace }: { gref: GameRef; onRepla
         <button title="İleri" onClick={() => setSel(step(tree, sel, 1))}><ChevronRight size={16} /></button>
         <button title="Sona" onClick={() => setSel(lastId(tree))}><ChevronsRight size={16} /></button>
         <button title="Tahtayı çevir" onClick={() => setFlip(!flip)}><FlipVertical size={16} /></button>
+        {game && <a className="ed-li" href={analysisUrl(game.fen())} target="_blank" rel="noopener noreferrer" title="Bu konumu Lichess analiz tahtasında aç">Lichess’te aç ↗</a>}
+        <a className="ed-li" href={PASTE_URL} target="_blank" rel="noopener noreferrer" title="Oyunun PGN’ini panoya kopyalar ve Lichess’in yapıştırma sayfasını açar" onClick={() => { void navigator.clipboard?.writeText(`${header}\n\n${movesText}`); }}>PGN’i Lichess’e ↗</a>
         <button title="Bu hamleyi ve sonrasını sil" onClick={del} disabled={!node}><Trash2 size={16} /></button>
       </div>
       <div className="ed-moves">
