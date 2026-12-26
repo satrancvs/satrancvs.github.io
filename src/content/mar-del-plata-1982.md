@@ -1,4 +1,4 @@
-Bu yazı, geçtiğimiz aylarda yaşamını yitiren Hollandalı Büyük Usta **Jan Timman**'ın (1951-2026) kariyerinden bir turnuvaya odaklanacak. Timman'ın reyting listesinde dönemin dünya şampiyonu **Anatoly Karpov**'un ardından ==ikinci sırada== yer aldığı 1982 senesine gideceğiz. Arjantin'in iyileştirici havasında Timman'ın partilerinin öğretici anlarına odaklanacağız.
+Bu yazı, geçtiğimiz aylarda yaşamını yitiren Hollandalı Büyük Usta **Jan Timman**'ın (1951-2026) kariyerinden bir turnuvaya odaklanacak. Timman'ın reyting listesinde dönemin dünya şampiyonu **Anatoly Karpov**'un ardından ==ikinci sırada== yer aldığı 1982 senesine gideceğiz. Arjantin'in şifalı havasında Timman'ın partilerinin öğretici anlarına odaklanacağız.
 
 Oyunların önemli anlarında okuyucuyu Timman ile birlikte hamleleri bulmaya davet ediyorum. Timman'ın turnuva oyunlarını incelerken satranç tarihinin başka efsane isimlerine de elbette değinme şansımız olacak. Benim için öğretici olan bu denemenin okuyucu için de faydalı olacağını umuyorum.
 
