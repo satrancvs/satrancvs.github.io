@@ -35,7 +35,8 @@ await page.goto(URL_); await page.waitForSelector('.cm-content');
 assert.ok(await page.isDisabled('.ed-export.pub')); console.log('ok   an ordinary local file cannot be published');
 await page.click('.ed-rail:not(.right)'); await page.click('.ed-published .ed-draft:has-text("Mar del Plata")');
 await page.waitForFunction(() => document.querySelector('.ed-doc-title')?.value.startsWith('Mar del Plata'));
-const D = '.ed-pub', GO = `${D} button:has-text("Onayla ve yayınla")`;
+const D = '.ed-pub', GO = `${D} button:text-is("Yayınla")`, ASK = '.ed-ask';
+const go = async () => { await page.click(GO); await page.click(`${ASK} >> text=Evet, yayınla`); await page.waitForSelector(ASK, { state: 'detached' }); };
 const openPub = async () => { await page.click('.ed-export.pub'); await page.waitForSelector(D); };
 const close = async () => { await page.click(`${D} .ed-btn.ghost`); await page.waitForSelector(D, { state: 'detached' }); };
 const type = async (t) => { await page.waitForTimeout(300); await page.click('.cm-content'); await page.waitForTimeout(200); await page.keyboard.press('Control+End'); await page.waitForTimeout(200); await page.keyboard.press('Control+End'); await page.evaluate((x) => navigator.clipboard.writeText(x), t); await page.keyboard.press('Control+v'); await page.waitForTimeout(200); };
@@ -55,9 +56,17 @@ await type(TXT); await page.fill('.ed-doc-dek', 'Yeni dek cümlesi.');
 await openPub(); await page.waitForSelector(GO);
 assert.match(await page.$eval(`${D} .ed-diff ins`, (e) => e.textContent), /Yeni|dek/); assert.ok((await page.textContent(D)).includes('Editörden eklenen ı ğ ş paragraf.'));
 if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
-gh.deny = true; await page.click(GO); await page.waitForSelector(`${D} >> text=yazma izni yok`); gh.deny = false; console.log('ok   a key without write access gives a clear message');
-gh.race = true; const before = gh.head; await page.click(GO); await page.waitForSelector(`${D} >> text=Bu arada site değişti`); assert.equal(gh.head, before); console.log('ok   if main moves meanwhile nothing is overwritten');
-await page.waitForSelector(GO); await page.click(GO); await page.waitForSelector(`${D} >> text=yayına alınıyor`);
+{ // son onay: Vazgeç hiçbir şey göndermez
+  const h = gh.head; await page.click(GO); await page.waitForSelector(`${ASK} >> text=Sitede yayınlanacak, emin misiniz?`);
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Vazgeç'); await page.waitForTimeout(400);
+  if (process.env.SHOT3) await page.screenshot({ path: process.env.SHOT3 });
+  await page.click(`${ASK} >> text=Vazgeç`); await page.waitForSelector(ASK, { state: 'detached' });
+  await page.click(GO); await page.waitForSelector(ASK); await page.keyboard.press('Escape'); await page.waitForSelector(ASK, { state: 'detached' });
+  await page.waitForTimeout(500); assert.equal(gh.head, h); assert.ok(await page.isEnabled(GO)); console.log('ok   a last confirmation is asked; cancelling sends nothing');
+}
+gh.deny = true; await go(); await page.waitForSelector(`${D} >> text=yazma izni yok`); gh.deny = false; console.log('ok   a key without write access gives a clear message');
+gh.race = true; const before = gh.head; await go(); await page.waitForSelector(`${D} >> text=Bu arada site değişti`); assert.equal(gh.head, before); console.log('ok   if main moves meanwhile nothing is overwritten');
+await page.waitForSelector(GO); await go(); await page.waitForSelector(`${D} >> text=yayına alınıyor`);
 assert.equal(gh.files[MD], read(MD) + TXT);
 const was = JSON.parse(read(JS)), now = JSON.parse(gh.files[JS]); was.find((a) => a.id === 'kapak').excerpt = 'Yeni dek cümlesi.'; assert.deepEqual(now, was);
 assert.equal(gh.files[JS].split('\n').filter((l, i) => l !== read(JS).split('\n')[i]).length, 1);
@@ -70,4 +79,4 @@ await openPub(); await page.waitForSelector(`${D} >> text=sitede de değişmiş`
 if (process.env.SHOT2) await page.screenshot({ path: process.env.SHOT2 });
 await page.check(`${D} input[type=checkbox]`); assert.ok(await page.isEnabled(GO)); await close(); console.log('ok   a change made on the site meanwhile needs explicit consent');
 await page.waitForTimeout(1200); await page.reload(); await page.waitForSelector('.cm-content'); await openPub(); await page.waitForSelector(`${D} >> text=sitede de değişmiş`); console.log('ok   the base survives a reload');
-assert.deepEqual(errors, []); await browser.close(); console.log('\n10 passed');
+assert.deepEqual(errors, []); await browser.close(); console.log('\n11 passed');

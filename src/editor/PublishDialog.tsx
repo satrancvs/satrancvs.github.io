@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { checkMarkdown } from '@/lib/check-markdown.js';
 import allowList from '../../scripts/check-games.allow.json';
 import imageMeta from '../data/image-meta.json';
@@ -51,6 +52,7 @@ export default function PublishDialog({ open, onClose, file, path, pub, onPublis
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
+  const [ask, setAsk] = useState(false);
   const has = !!getToken();
   const mine = pub?.fileId === file.id ? pub : null;
   const load = async () => { setSite(null); setOver(false); try { setSite(await loadSite(path)); } catch (e) { setMsg(why(e)); } };
@@ -66,11 +68,12 @@ export default function PublishDialog({ open, onClose, file, path, pub, onPublis
   const changed = !!plan && (plan.body !== null || plan.fields.length > 0);
   const can = changed && !errors.length && !busy && (!plan.conflict.length || over);
 
+  const title = file.meta?.title?.trim() || file.name;
+
   const go = async () => {
     if (!site || !plan || !can) return;
     setBusy(true); setMsg('');
     try {
-      const title = file.meta?.title?.trim() || file.name;
       const sha = await publish(path, site, plan, `Yazı güncellendi: ${title}\n\nEditörden yayınlandı.`);
       onPublished({ fileId: file.id, title, sha, phase: 'wait' }, { content: file.content, meta: { ...file.meta, comments: undefined } });
       setSite({ ...site, body: plan.body ?? site.body, json: plan.json ?? site.json });
@@ -107,9 +110,22 @@ export default function PublishDialog({ open, onClose, file, path, pub, onPublis
         </div>
         <DialogFooter>
           {!has && <button className="ed-btn" onClick={onKey}>Anahtar gir…</button>}
-          {changed && <button className="ed-btn" disabled={!can} onClick={go}>{busy ? 'Gönderiliyor…' : 'Onayla ve yayınla'}</button>}
+          {changed && <button className="ed-btn" disabled={!can} onClick={() => setAsk(true)}>{busy ? 'Gönderiliyor…' : 'Yayınla'}</button>}
           <button className="ed-btn ghost" disabled={busy} onClick={onClose}>{changed ? 'Vazgeç' : 'Kapat'}</button>
         </DialogFooter>
+        {/* Son onay: hiçbir şey bu düğmeye basılmadan gönderilmez; odak “Vazgeç”te açılır. */}
+        <AlertDialog open={ask} onOpenChange={setAsk}>
+          <AlertDialogContent className="ed-ask">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Sitede yayınlanacak, emin misiniz?</AlertDialogTitle>
+              <AlertDialogDescription>“{title.replace(/\s+/g, ' ')}” yazısındaki değişiklikler birkaç dakika içinde satrancvs.com’da herkese görünür.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="ed-btn ghost">Vazgeç</AlertDialogCancel>
+              <AlertDialogAction className="ed-btn" onClick={() => void go()}>Evet, yayınla</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </DialogContent>
     </Dialog>
   );
