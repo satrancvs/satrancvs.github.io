@@ -1,4 +1,4 @@
-// Sitede yayınlanmamış yazılar (articles.json'da `unlisted`/`draft`): editörde sol panelde listelenir, tıklayınca yerel bir kopya olarak açılır.
+// Sitedeki yazılar (yayınlanmamış = articles.json'da `unlisted`/`draft`, ve yayındakiler): editörde sol panelde listelenir, tıklayınca yerel bir kopya olarak açılır.
 import data from '../data/articles.json';
 import type { Meta } from './store';
 
@@ -14,16 +14,31 @@ const fileOf = (a: { id: string; slug: string }) => { const b = a.slug.match(/^s
 export type SiteDraft = { id: string; title: string; group: string; file: string; meta: Meta };
 export const SITE_DRAFTS_ROOT = 'site-drafts-root';
 export const SITE_DRAFTS_NAME = 'Site taslakları';
+export const SITE_PUBLISHED_ROOT = 'site-published-root';
+const PUBLISHED_GROUP = 'Yayındaki yazılar';
 const groupOf = (a: Entry) => (a.slug.startsWith('taslak/') ? 'Taslaklar' : a.slug.startsWith('satranca-ilk-adim/') ? 'Satranca ilk adım (kitap bölümleri)' : 'Diğer');
 const order = ['Taslaklar', 'Satranca ilk adım (kitap bölümleri)', 'Diğer'];
 
-export const siteDrafts: SiteDraft[] = (data as Entry[])
-  .filter((a) => (a.unlisted || a.draft) && fileOf(a) in FILES)
+const hidden = (a: Entry) => !!(a.unlisted || a.draft);
+const listOf = (want: (a: Entry) => boolean): SiteDraft[] => (data as Entry[])
+  .filter((a) => want(a) && fileOf(a) in FILES)
   .map((a) => ({
-    id: a.id, title: a.title, group: groupOf(a), file: fileOf(a),
+    id: a.id, title: a.title, group: hidden(a) ? groupOf(a) : PUBLISHED_GROUP, file: fileOf(a),
     meta: { title: a.title, dek: a.dek, author: a.author, translator: a.translator, cat: a.cat, date: a.date, slug: a.slug },
-  }))
+  }));
+
+export const siteDrafts: SiteDraft[] = listOf(hidden)
   .sort((x, y) => order.indexOf(x.group) - order.indexOf(y.group));
+
+export const sitePublished: SiteDraft[] = listOf((a) => !hidden(a));
+
+/** Kopyanın konacağı klasör ve dosya adı. Yayındaki yazı `src/content`'teki dosyasının adını alır: İndir ile gelen dosya doğrudan onun yerine konabilir. */
+export const copyTarget = (d: SiteDraft) => {
+  const slug = d.meta.slug?.replace(/^.*\//, '') || d.id;
+  if (d.group !== PUBLISHED_GROUP) return { root: SITE_DRAFTS_ROOT, folder: SITE_DRAFTS_NAME, name: `${slug}.md` };
+  const base = d.file.replace(/^.*\//, '');
+  return { root: SITE_PUBLISHED_ROOT, folder: PUBLISHED_GROUP, name: base === 'index.md' ? `${slug}.md` : base };
+};
 
 export const loadDraft = (d: SiteDraft): Promise<string> => FILES[d.file]();
 

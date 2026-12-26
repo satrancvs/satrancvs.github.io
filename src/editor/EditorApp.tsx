@@ -16,7 +16,7 @@ import { BLOCKS, insertAtCursor, insertBlock, linePrefix, wrap } from './md-comm
 import { descendants, initialState, loadState, saveState, uid, type FNode, type Meta, type State } from './store';
 import { download, exportTreeZip } from './export';
 import SharedDialog from './SharedDialog';
-import { SITE_DRAFTS_NAME, SITE_DRAFTS_ROOT, loadDraft, siteDrafts } from './site-drafts';
+import { copyTarget, loadDraft, siteDrafts, sitePublished } from './site-drafts';
 import { useShared } from './useShared';
 import { SHARED_ROOT, sharedPath, underShared } from './shared-core';
 import { clearLink, fsSupported, loadLink, openFolder, permission, saveFolder, saveLink, type Link } from './fs-access';
@@ -240,13 +240,14 @@ export default function EditorApp() {
   const openDraft = async (id: string) => {
     const copy = stRef.current?.nodes.find((n) => n.draftId === id);
     if (copy) { update((n) => n, copy.id); setShowTree(false); return; }
-    const d = siteDrafts.find((x) => x.id === id);
+    const d = [...siteDrafts, ...sitePublished].find((x) => x.id === id);
     if (!d) return;
     const content = await loadDraft(d);
+    const to = copyTarget(d);
     const nid = uid();
     update((ns) => [
-      ...(ns.some((n) => n.id === SITE_DRAFTS_ROOT) ? ns : [...ns, { id: SITE_DRAFTS_ROOT, parentId: null, type: 'folder' as const, name: SITE_DRAFTS_NAME, content: '', updatedAt: Date.now() }]),
-      { id: nid, parentId: SITE_DRAFTS_ROOT, type: 'file' as const, name: `${d.meta.slug?.replace(/^.*\//, '') || d.id}.md`, content, meta: d.meta, draftId: d.id, updatedAt: Date.now() },
+      ...(ns.some((n) => n.id === to.root) ? ns : [...ns, { id: to.root, parentId: null, type: 'folder' as const, name: to.folder, content: '', updatedAt: Date.now() }]),
+      { id: nid, parentId: to.root, type: 'file' as const, name: to.name, content, meta: d.meta, draftId: d.id, updatedAt: Date.now() },
     ], nid);
     setShowTree(false);
   };

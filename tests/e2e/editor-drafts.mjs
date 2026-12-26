@@ -20,4 +20,17 @@ assert.equal(await page.$$eval('.ed-row:has-text("buyuk-philidor")', (r) => r.le
 await page.click('.ed-drafts .ed-draft:has-text("Philidor")');
 await page.click('.ed-rail:not(.right)'); await page.waitForSelector('.ed-tree');
 assert.equal(await page.$$eval('.ed-row:has-text("buyuk-philidor")', (r) => r.length), 1); console.log('ok   opening again reuses the same copy (no duplicate)');
-assert.deepEqual(errors, []); await browser.close(); console.log('\n3 passed');
+// Yayındaki yazılar en altta; kopya kendi klasöründe, src/content'teki dosya adıyla
+const pub = await page.$$eval('.ed-published .ed-draft span', (s) => s.map((x) => x.textContent));
+const all = JSON.parse((await import('node:fs')).readFileSync(new URL('../../src/data/articles.json', import.meta.url), 'utf8'));
+assert.equal(pub.length, all.filter((a) => !a.unlisted && !a.draft).length);
+if (process.env.SHOT) { await page.waitForTimeout(400); await page.screenshot({ path: process.env.SHOT }); }
+for (let i = 0; i < pub.length; i++) {
+  if (!(await page.$('.ed-published'))) await page.click('.ed-rail:not(.right)');
+  await page.click(`.ed-published .ed-draft >> nth=${i}`);
+  await page.waitForFunction((t) => document.querySelector('.ed-doc-title')?.value === t && document.querySelector('.cm-content').textContent.length > 300, pub[i]);
+}
+await page.click('.ed-rail:not(.right)'); await page.waitForSelector('.ed-row:has-text("karlsruhe-ve-yol-ayrimlari.md")');
+assert.equal(await page.$$eval('.ed-published em', (e) => e.length), pub.length);
+console.log(`ok   ${pub.length} published articles listed at the bottom, each opens as a local copy`);
+assert.deepEqual(errors, []); await browser.close(); console.log('\n4 passed');
