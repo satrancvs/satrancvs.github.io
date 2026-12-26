@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Download, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Download, Moon, Sun, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { zipSync } from 'fflate';
 import data from '../data/articles.json';
@@ -228,7 +228,7 @@ export default function StudioApp() {
         </section>
         <aside className="st-side">
           <h2>{at + 1}. {UNIT[format]} · {KIND_NAME[cur.kind]}</h2>
-          <div className="st-theme"><div className="st-tabs" role="group" aria-label="Tema">{[false, true].map((light) => <button key={String(light)} aria-pressed={!!cur.light === light} className={!!cur.light === light ? 'on' : ''} onClick={() => set({ light })}>{light ? 'Açık' : 'Koyu'}</button>)}</div>
+          <div className="st-theme"><div className="st-icons"><Icon label={cur.light ? 'Koyu temaya geç' : 'Açık temaya geç'} onClick={() => set({ light: !cur.light })}>{cur.light ? <Moon size={18} /> : <Sun size={18} />}</Icon></div>
             <button disabled={slides.every((s) => !!s.light === !!cur.light)} onClick={() => setSlides((l) => l.map((s) => ({ ...s, light: !!cur.light })))}>Tümüne uygula</button></div>
           <Inspector key={cur.id} s={cur} m={m} f={format} set={set} />
           <h2>Gönderi açıklaması</h2>
