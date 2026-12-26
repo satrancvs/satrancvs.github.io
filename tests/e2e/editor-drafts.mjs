@@ -35,19 +35,17 @@ for (let i = 0; i < pub.length; i++) {
 await page.click('.ed-rail:not(.right)'); await page.waitForSelector('.ed-row:has-text("karlsruhe-ve-yol-ayrimlari.md")');
 assert.equal(await page.$$eval('.ed-published em', (e) => e.length), pub.length);
 console.log(`ok   ${pub.length} published articles listed at the bottom, each opens as a local copy`);
-// Dek'siz eski kopya (ör. dek'i `excerpt`'te olan yazı) yeniden açılınca tamamlanır; elle silinmiş dek ('') boş kalır
-const setDek = async (v) => {
+// Dek'siz eski kopya (ör. dek'i `excerpt`'te olan yazı) editör açılırken (listeden tıklamadan) tamamlanır; elle silinmiş dek ('') boş kalır
+const setDek = async (v, linked = true) => {
   await page.goto(new URL('/favicon.svg', page.url()).href); // editör kapalıyken yazılır, otomatik kayıt üstüne binmez
-  await page.evaluate((v) => new Promise((ok, no) => { const r = indexedDB.open('keyval-store'); r.onerror = no; r.onsuccess = () => {
+  await page.evaluate(([v, linked]) => new Promise((ok, no) => { const r = indexedDB.open('keyval-store'); r.onerror = no; r.onsuccess = () => {
     const st = r.result.transaction('keyval', 'readwrite').objectStore('keyval'); const g = st.get('sv-editor-tree-v1');
-    g.onsuccess = () => { const t = g.result; t.nodes.find((n) => n.draftId === 'kapak').meta.dek = v; t.openId = t.nodes.find((n) => n.draftId === 'zebra').id; st.put(t, 'sv-editor-tree-v1').onsuccess = () => { r.result.close(); ok(); }; }; }; }), v);
+    g.onsuccess = () => { const t = g.result; const k = t.nodes.find((n) => n.name === 'mar-del-plata-1982.md'); k.meta.dek = v; if (!linked) delete k.draftId; t.openId = k.id; st.put(t, 'sv-editor-tree-v1').onsuccess = () => { r.result.close(); ok(); }; }; }; }), [v, linked]);
   await page.goto(process.env.EDITOR_URL || 'http://localhost:4173/editor/'); await page.waitForSelector('.cm-content');
-  if (!(await page.$('.ed-published'))) await page.click('.ed-rail:not(.right)');
-  await page.click('.ed-published .ed-draft:has-text("Mar del Plata")');
   await page.waitForFunction(() => document.querySelector('.ed-doc-title')?.value.startsWith('Mar del Plata')); await page.waitForTimeout(300);
   return page.$eval('.ed-doc-dek', (e) => e.value);
 };
 await page.waitForTimeout(1200);
-assert.match(await setDek(undefined), /^İlk turda Larsen/); assert.equal(await setDek(''), '');
+assert.match(await setDek(undefined), /^İlk turda Larsen/); assert.equal(await setDek(''), ''); assert.match(await setDek(undefined, false), /^İlk turda Larsen/);
 console.log('ok   an old copy without a dek is completed, a cleared dek stays empty');
 assert.deepEqual(errors, []); await browser.close(); console.log('\n5 passed');

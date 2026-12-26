@@ -1,6 +1,6 @@
 // Sitedeki yazılar (yayınlanmamış = articles.json'da `unlisted`/`draft`, ve yayındakiler): editörde sol panelde listelenir, tıklayınca yerel bir kopya olarak açılır.
 import data from '../data/articles.json';
-import type { Meta } from './store';
+import type { Meta, State } from './store';
 
 type Entry = { id: string; slug: string; title: string; dek?: string; excerpt?: string; author?: string; translator?: string; cat?: string; date?: string; unlisted?: boolean; draft?: boolean };
 // Gövdeler yalnızca açılınca yüklenir (ayrı parçalar).
@@ -38,6 +38,16 @@ export const copyTarget = (d: SiteDraft) => {
   if (d.group !== PUBLISHED_GROUP) return { root: SITE_DRAFTS_ROOT, folder: SITE_DRAFTS_NAME, name: `${slug}.md` };
   const base = d.file.replace(/^.*\//, '');
   return { root: SITE_PUBLISHED_ROOT, folder: PUBLISHED_GROUP, name: base === 'index.md' ? `${slug}.md` : base };
+};
+
+/** Dek'i hiç gelmemiş eski kopyaları (site kopyası ya da aynı başlıklı dosya) sitedeki dek'le tamamlar; elle silinen dek ('') olduğu gibi kalır. Editör açılırken çalışır. */
+export const fillDeks = (s: State): State => {
+  const all = [...siteDrafts, ...sitePublished];
+  return { ...s, nodes: s.nodes.map((n) => {
+    if (n.type !== 'file' || n.meta?.dek !== undefined) return n;
+    const dek = all.find((d) => (n.draftId ? d.id === n.draftId : !!n.meta?.title && d.title === n.meta.title))?.meta.dek;
+    return dek ? { ...n, meta: { ...n.meta, dek }, updatedAt: Date.now() } : n;
+  }) };
 };
 
 export const loadDraft = (d: SiteDraft): Promise<string> => FILES[d.file]();

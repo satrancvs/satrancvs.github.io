@@ -16,7 +16,7 @@ import { BLOCKS, insertAtCursor, insertBlock, linePrefix, wrap } from './md-comm
 import { descendants, initialState, loadState, saveState, uid, type FNode, type Meta, type State } from './store';
 import { download, exportTreeZip } from './export';
 import SharedDialog from './SharedDialog';
-import { copyTarget, loadDraft, siteDrafts, sitePublished } from './site-drafts';
+import { copyTarget, fillDeks, loadDraft, siteDrafts, sitePublished } from './site-drafts';
 import { useShared } from './useShared';
 import { SHARED_ROOT, sharedPath, underShared } from './shared-core';
 import { clearLink, fsSupported, loadLink, openFolder, permission, saveFolder, saveLink, type Link } from './fs-access';
@@ -84,7 +84,7 @@ export default function EditorApp() {
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const [histTab, setHistTab] = useState<'surum' | 'silinen'>('surum');
 
-  useEffect(() => { loadState().then(setSt); }, []);
+  useEffect(() => { loadState().then((s) => setSt(fillDeks(s))); }, []);
   // Tarayıcının depolamayı kendiliğinden silmesini engellemek için kalıcı depolama iste.
   useEffect(() => { navigator.storage?.persist?.().then(setPersisted).catch(() => setPersisted(false)); }, []);
   // Otomatik kayıt (IndexedDB) + sürüm geçmişi. Yalnızca "yazar" sekme kaydeder.
@@ -241,13 +241,8 @@ export default function EditorApp() {
   // Sitedeki yayınlanmamış yazı: ilk açılışta yerel bir kopya (başlık/dek/yazar dahil) "Site taslakları" klasörüne konur; sonra aynı kopya açılır.
   const openDraft = async (id: string) => {
     const copy = stRef.current?.nodes.find((n) => n.draftId === id);
+    if (copy) { update((n) => n, copy.id); setShowTree(false); return; }
     const d = [...siteDrafts, ...sitePublished].find((x) => x.id === id);
-    if (copy) {
-      // Dek'i hiç gelmemiş eski kopya (yazının dek'i `excerpt` alanındaysa) sitedekiyle tamamlanır; elle silinen dek ('') olduğu gibi kalır.
-      const dek = copy.meta?.dek === undefined ? d?.meta.dek : undefined;
-      update((ns) => (dek ? ns.map((n) => (n.id === copy.id ? { ...n, meta: { ...n.meta, dek }, updatedAt: Date.now() } : n)) : ns), copy.id);
-      setShowTree(false); return;
-    }
     if (!d) return;
     const content = await loadDraft(d);
     const to = copyTarget(d);
@@ -543,7 +538,7 @@ export default function EditorApp() {
           <div>
             <p><b>Editör başka bir sekmede açık.</b></p>
             <p>İki sekme aynı kayda yazarsa biri ötekinin değişikliklerini siler. Bu sekmede yazmak için buraya geçebilirsiniz; öteki sekme salt-okunur kalır ve kaydetmez. (Bu sekmede görünen yazılar eski olabilir; geçişte son kayıt yeniden yüklenir.)</p>
-            <button className="ed-btn" onClick={() => loadState().then((s) => { setSt(s); lock.takeOver(); })}>Bu sekmede devam et</button>
+            <button className="ed-btn" onClick={() => loadState().then((s) => { setSt(fillDeks(s)); lock.takeOver(); })}>Bu sekmede devam et</button>
           </div>
         </div>
       )}
