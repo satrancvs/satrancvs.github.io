@@ -58,7 +58,9 @@ export default function EditorApp() {
   const [followPrev, setFollowPrev] = useState(() => flag('sv-ed-follow', true));
   useEffect(() => { try { localStorage.setItem('sv-ed-follow', followPrev ? '1' : '0'); } catch { /* depolama kapalı */ } }, [followPrev]);
   const [tab, setTab] = useState<'onizleme' | 'tahta' | 'sorunlar' | 'anahat' | 'yorumlar'>('onizleme');
-  const [light, setLight] = useState(false);
+  // Önizleme teması (varsayılan koyu); seçim hatırlanır
+  const [light, setLight] = useState(() => { try { return localStorage.getItem('sv-ed-light') === '1'; } catch { return false; } });
+  useEffect(() => { try { localStorage.setItem('sv-ed-light', light ? '1' : '0'); } catch { /* depolama kapalı */ } }, [light]);
   const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help' | 'hist' | 'share'>(null);
   const [pgnText, setPgnText] = useState('');
   const [liUrl, setLiUrl] = useState('');
@@ -491,7 +493,7 @@ export default function EditorApp() {
                   </div>
                   <div className="ed-rbody">
                     {/* Önizleme sekme değişince yeniden kurulmasın diye gizlenir, kaldırılmaz. */}
-                    <div style={{ display: tab === 'onizleme' ? 'block' : 'none', height: '100%' }}><Preview md={content} meta={file?.meta} light={light} cursor={cursor} follow={followPrev && tab === 'onizleme'} /></div>
+                    <div style={{ display: tab === 'onizleme' ? 'block' : 'none', height: '100%' }}><Preview md={content} meta={file?.meta} light={light} onLight={setLight} cursor={cursor} follow={followPrev && tab === 'onizleme'} /></div>
                     {tab === 'tahta' && ref?.kind === 'game' && <GameEditor gref={ref} onReplace={replace} />}
                     {tab === 'tahta' && ref?.kind === 'fen' && <FenEditor fref={ref} onReplace={replace} />}
                     {tab === 'yorumlar' && (
