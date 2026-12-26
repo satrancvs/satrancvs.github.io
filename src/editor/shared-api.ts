@@ -12,7 +12,7 @@ export const setToken = (t: string) => { try { if (t) localStorage.setItem(TOKEN
 
 export class ApiError extends Error { constructor(public status: number, msg: string) { super(msg); } }
 
-async function call(method: string, url: string, body?: unknown, accept = 'application/vnd.github+json'): Promise<Response> {
+export async function call(method: string, url: string, body?: unknown, accept = 'application/vnd.github+json'): Promise<Response> {
   const tok = getToken();
   const res = await fetch(url.startsWith('http') ? url : `${API}${url}`, {
     method, cache: 'no-cache',
@@ -21,7 +21,7 @@ async function call(method: string, url: string, body?: unknown, accept = 'appli
   });
   return res;
 }
-const fail = async (res: Response): Promise<never> => { let m = ''; try { m = (await res.json()).message ?? ''; } catch { /* */ } throw new ApiError(res.status, m || `GitHub ${res.status}`); };
+export const fail = async (res: Response): Promise<never> => { let m = ''; try { m = (await res.json()).message ?? ''; } catch { /* */ } throw new ApiError(res.status, m || `GitHub ${res.status}`); };
 
 const enc = (path: string) => `${DIR}/${path}`.split('/').map(encodeURIComponent).join('/');
 export const META_SUFFIX = '.meta.json';

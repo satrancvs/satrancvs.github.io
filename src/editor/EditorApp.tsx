@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { redo, undo } from '@codemirror/commands';
-import { PanelLeftOpen, PanelRightOpen, AlertTriangle, CheckCircle2, Cloud, FileDown, FolderSync, Users } from 'lucide-react';
+import { PanelLeftOpen, PanelRightOpen, AlertTriangle, CheckCircle2, Cloud, FileDown, FolderSync, Send, Users } from 'lucide-react';
 import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarShortcut, MenubarTrigger, MenubarCheckboxItem } from '@/components/ui/menubar';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import allowList from '../../scripts/check-games.allow.json';
@@ -16,7 +16,8 @@ import { BLOCKS, insertAtCursor, insertBlock, linePrefix, wrap } from './md-comm
 import { descendants, initialState, loadState, saveState, uid, type FNode, type Meta, type State } from './store';
 import { download, exportTreeZip } from './export';
 import SharedDialog from './SharedDialog';
-import { copyTarget, fillDeks, loadDraft, siteDrafts, sitePublished } from './site-drafts';
+import PublishDialog, { usePublishState } from './PublishDialog';
+import { copyTarget, fillDeks, contentName, loadDraft, publishPath, siteDrafts, sitePublished } from './site-drafts';
 import { useShared } from './useShared';
 import { SHARED_ROOT, sharedPath, underShared } from './shared-core';
 import { clearLink, fsSupported, loadLink, openFolder, permission, saveFolder, saveLink, type Link } from './fs-access';
@@ -61,7 +62,7 @@ export default function EditorApp() {
   // Önizleme teması (varsayılan koyu); seçim hatırlanır
   const [light, setLight] = useState(() => { try { return localStorage.getItem('sv-ed-light') === '1'; } catch { return false; } });
   useEffect(() => { try { localStorage.setItem('sv-ed-light', light ? '1' : '0'); } catch { /* depolama kapalı */ } }, [light]);
-  const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help' | 'hist' | 'share'>(null);
+  const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help' | 'hist' | 'share' | 'pub'>(null);
   const [pgnText, setPgnText] = useState('');
   const [liUrl, setLiUrl] = useState('');
   const [liBusy, setLiBusy] = useState(false);
@@ -74,6 +75,7 @@ export default function EditorApp() {
     catch (e) { setLiErr(e instanceof LichessError ? e.message : 'Beklenmeyen bir hata oluştu.'); }
     finally { setLiBusy(false); }
   };
+  const [pub, setPub] = usePublishState();
   const editor = useRef<CodeEditorHandle>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const lock = useWriterLock();
@@ -249,7 +251,7 @@ export default function EditorApp() {
     const nid = uid();
     update((ns) => [
       ...(ns.some((n) => n.id === to.root) ? ns : [...ns, { id: to.root, parentId: null, type: 'folder' as const, name: to.folder, content: '', updatedAt: Date.now() }]),
-      { id: nid, parentId: to.root, type: 'file' as const, name: to.name, content, meta: d.meta, draftId: d.id, updatedAt: Date.now() },
+      { id: nid, parentId: to.root, type: 'file' as const, name: to.name, content, meta: d.meta, draftId: d.id, site: { content, meta: d.meta }, updatedAt: Date.now() },
     ], nid);
     setShowTree(false);
   };
@@ -338,6 +340,8 @@ export default function EditorApp() {
   }, [ref, content, cursor]);
   const outline = useMemo(() => outlineOf(content), [content]);
   const curOutline = outline.reduce((acc, o, i) => (o.from <= cursor ? i : acc), -1);
+  const allow = useMemo(() => { const f = contentName(file?.draftId); return f ? allowList.filter((x) => x.file === f).map((x) => ({ ...x, file: 'yazı.md' })) : []; }, [file?.draftId]);
+  const pubPath = publishPath(file?.draftId);
   const words = content.trim() ? content.trim().split(/\s+/).length : 0;
   const errs = problems.filter((p) => p.severity === 'error').length;
   const warns = problems.length - errs;
@@ -381,6 +385,7 @@ export default function EditorApp() {
                 <MenubarItem disabled={!file} onSelect={() => { setHistTab('surum'); setDlg('hist'); }}>Sürüm geçmişi…</MenubarItem>
                 <MenubarItem onSelect={() => { setHistTab('silinen'); setDlg('hist'); }}>Silinenler…</MenubarItem>
                 <MenubarSeparator />
+                <MenubarItem disabled={!pubPath || !writer} onSelect={() => setDlg('pub')}>Sitede yayınla…</MenubarItem>
                 <MenubarItem disabled={!file} onSelect={() => file && download(file.name, file.content)}>İndir (.md)</MenubarItem>
                 <MenubarSeparator />
                 <MenubarItem onSelect={lockEditor}>Kilitle (parolayı unut)</MenubarItem>
@@ -459,6 +464,7 @@ export default function EditorApp() {
         <div className="ed-save" title={save === 'err' ? 'Tarayıcı depolaması kullanılamıyor: yazıyı .md olarak indirin' : persisted === false ? 'Tarayıcı depolamayı gerekirse silebilir: yedek için klasör bağlayın ya da Dosya → Tümünü indir' : 'Tarayıcı depolaması kalıcı'}>
           <Cloud size={15} /> {save === 'ok' ? `Tarayıcıda kaydedildi${savedAt ? ' · ' + new Date(savedAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : ''}` : save === 'dirty' ? 'Kaydediliyor…' : 'Kaydedilemedi!'}
         </div>
+        <button className="ed-export pub" disabled={!pubPath || !writer} title={pubPath ? 'Değişiklikleri sitede yayınla (önce karşılaştırma gösterilir)' : 'Yalnızca “Sitedeki yayınlanmış yazılar” listesinden açılan yazılar yayınlanabilir'} onClick={() => setDlg('pub')}><Send size={15} /> {pub?.phase === 'wait' ? 'Yayına alınıyor…' : 'Yayınla'}</button>
         <button className="ed-export" disabled={!file} title="Yazıyı .md dosyası olarak indir" onClick={() => file && download(file.name, file.content)}><FileDown size={15} /> İndir</button>
       </header>
       <Ribbon a={a} flags={{ preview: showRight, tree: showTree, light, inComment }} collapsed={!ribbonOpen} onToggle={() => setRibbonOpen((x) => !x)} />
@@ -468,7 +474,7 @@ export default function EditorApp() {
               {file ? (
                 <div className="ed-page" onPointerDownCapture={() => setRibbonOpen(false)} onKeyDownCapture={(e) => { if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) setRibbonOpen(false); }}>
                   <TitleBlock meta={file.meta} onChange={setMeta} onMore={() => setDlg('info')} />
-                  <CodeEditor ref={editor} spellcheck={spell} comments={comments} activeComment={activeCmt} onRanges={onRanges} onCommentClick={clickComment} docKey={file.id} value={content} onChange={setContent} onCursor={setCursor} onProblems={setProblems} allow={allowList as unknown[]} />
+                  <CodeEditor ref={editor} spellcheck={spell} comments={comments} activeComment={activeCmt} onRanges={onRanges} onCommentClick={clickComment} docKey={file.id} value={content} onChange={setContent} onCursor={setCursor} onProblems={setProblems} allow={allow} />
                 </div>
               ) : <div className="ed-empty">Soldan bir yazı seçin ya da yenisini oluşturun.</div>}
             </div>
@@ -541,6 +547,10 @@ export default function EditorApp() {
             <button className="ed-btn" onClick={() => loadState().then((s) => { setSt(fillDeks(s)); lock.takeOver(); })}>Bu sekmede devam et</button>
           </div>
         </div>
+      )}
+      {file && pubPath && (
+        <PublishDialog open={dlg === 'pub'} onClose={() => setDlg(null)} file={file} path={pubPath} pub={pub} onKey={() => setDlg('share')}
+          onPublished={(p, base) => { setPub(p); snapshot(file, 'manual'); update((ns) => ns.map((n) => (n.id === p.fileId ? { ...n, site: base } : n))); }} />
       )}
       <SharedDialog open={dlg === 'share'} onClose={() => setDlg(null)} status={shared.status} nameOf={(id) => { const n = st.nodes.find((x) => x.id === id); return n ? sharedPath(st.nodes, n) : id; }} onSync={() => void shared.sync()} onResolve={(id, how) => void shared.resolve(id, how)} />
       <Dialog open={dlg === 'info'} onOpenChange={(o) => !o && setDlg(null)}>
