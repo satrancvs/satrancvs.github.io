@@ -2,7 +2,7 @@
 // Hikâye ve reel kareleri de (1080×1920) buradan çizilir. Bir slayt üç katmandır: arka plan fotoğrafı, sabit çerçeve
 // (etiket, alt bilgi, karartma) ve içerik; reel'de fotoğraf yavaşça yakınlaşır, içerik belirir, tahta oynar.
 import imageMeta from '../data/image-meta.json';
-import { figurine, sceneSec, type Format, type Slide } from './slides';
+import { BRAND, cornerText, figurine, sceneSec, type Format, type Slide } from './slides';
 
 export const W = 1080;
 const M = 96;
@@ -21,6 +21,10 @@ const themeOf = (s: Slide): Theme => (s.light ? LIGHT : DARK);
 const SQ = { light: '#f0d9b5', dark: '#b58863' };
 const META = imageMeta as Record<string, { w: number; h: number; kind: 'h' | 'v' | 's'; color?: boolean }>;
 export const kindOf = (src: string) => META[src]?.kind;
+/** Büyütülmeyen, çerçeveli çizilen küçük dosya (kapakta yanında kare deseni durur). */
+export const isSmall = (src: string) => (META[src]?.w ?? 0) < 620;
+/** Sitedeki kural: `color` işaretli fotoğraflar ve kitap kapakları renkli, ötekiler siyah-beyaz. */
+export const inColor = (src: string) => !!META[src]?.color || /adventurous-way|chess-for-zebras/.test(src);
 
 type Ctx = CanvasRenderingContext2D;
 type Font = { family: 'Fraunces' | 'Newsreader' | 'JetBrains Mono'; weight: number; size: number; track?: number; lh?: number };
@@ -70,6 +74,7 @@ function balanced(c: Ctx, text: string, f: Font, max: number): Line[] {
 type Block = { lines: Line[]; f: Font; h: number };
 /** Metni verilen kutuya sığan en büyük puntoyla dizer. */
 function fit(c: Ctx, text: string, f: Font, maxW: number, maxH: number, min: number): Block {
+  if (!text.trim()) return { lines: [], f, h: 0 };
   let size = f.size;
   for (;;) {
     const g = { ...f, size }; const lines = balanced(c, text, g, maxW); const h = lines.length * size * (f.lh ?? 1.1);
@@ -100,7 +105,7 @@ const load = (src: string) => new Promise<HTMLImageElement | null>((ok) => { con
 function photo(src: string) {
   if (!cache.has(src)) cache.set(src, (async () => {
     const own = src.startsWith('data:'); const img = await load(own ? src : `/${src}`);
-    if (!img || own || META[src]?.color || /adventurous-way|chess-for-zebras/.test(src)) return img;
+    if (!img || own || inColor(src)) return img;
     const k = document.createElement('canvas'); k.width = img.naturalWidth; k.height = img.naturalHeight;
     const c = k.getContext('2d')!; c.drawImage(img, 0, 0); const d = c.getImageData(0, 0, k.width, k.height);
     for (let i = 0; i < d.data.length; i += 4) d.data[i] = d.data[i + 1] = d.data[i + 2] = 0.2126 * d.data[i] + 0.7152 * d.data[i + 1] + 0.0722 * d.data[i + 2];
@@ -127,11 +132,19 @@ function motif(C: Theme, c: Ctx) {
   for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) if ((r + k) % 2 === 0) { c.fillStyle = r % 2 ? C.fg : C.brand; c.globalAlpha = 0.9; c.fillRect(W + M - (4 - k) * q, -M + r * q, q, q); }
   c.globalAlpha = 1;
 }
-function foot(C: Theme, c: Ctx, f: Format, i: number, n: number, last: boolean) {
-  const y = BOX[f].foot; const r = W - BOX[f].right; c.fillStyle = C.line; c.fillRect(M, y - 32, r - M, 1.5);
-  logo(C, c, M, y, 44); const w = mono(c, 'SATRANÇ', M + 64, y + 30, C.fg); mono(c, 'VS.', M + 64 + w + 20, y + 30, C.accent);
-  const handle = f !== 'post' || last || n < 2;
-  mono(c, handle ? '@SATRANCVS' : i === 0 ? 'KAYDIR →' : `${i + 1} / ${n}`, r, y + 30, handle || i === 0 ? C.accent : C.mute, true);
+function foot(C: Theme, c: Ctx, s: Slide, f: Format, i: number, n: number) {
+  const y = BOX[f].foot; const r = W - BOX[f].right; const off = s.off ?? {}; let x = M;
+  if (!off.rule) { c.fillStyle = C.line; c.fillRect(M, y - 32, r - M, 1.5); }
+  if (!off.logo) { logo(C, c, M, y, 44); x += 64; }
+  // Uzun yazılar küçülerek sığar: marka adı satırın en çok %60'ını alır, sağdaki yazı kalan yeri.
+  const width = (t: string, m: Font) => { setFont(c, m); return Math.max(0, c.measureText(t).width - (m.track ?? 0) * m.size); };
+  const sized = (w: number, max: number): Font => ({ ...MONO, size: MONO.size * Math.min(1, max / Math.max(1, w)) });
+  if (!off.brand) {
+    let em = false; const list = (s.brand ?? BRAND).split(/(\*)/).flatMap((p) => { if (p === '*') { em = !em; return []; } return p.split(/\s+/).filter(Boolean).map((t) => ({ t, em })); });
+    const m = sized(list.reduce((a, w) => a + width(w.t, MONO) + 20, -20), (r - M) * 0.6);
+    for (const w of list) x += mono(c, w.t, x, y + 30, w.em ? C.accent : C.fg, false, m) + (20 * m.size) / MONO.size;
+  }
+  if (!off.corner) { const t = s.corner ?? cornerText(s, i, n, f); if (t) mono(c, t, r, y + 30, s.corner === undefined && /^\d+ \/ \d+$/.test(t) ? C.mute : C.accent, true, sized(width(t, MONO), r - x - 30)); }
 }
 
 // ---- Tahta ----
@@ -151,7 +164,7 @@ export function movers(fen: string, last: string): [number, number][] {
   if (cellsOf(fen)[a]?.[1] === 'K' && Math.abs(a - b) === 2) out.push(b > a ? [a + 3, a + 1] : [a - 4, a - 1]);
   return out;
 }
-type BoardView = { fen: string; flip: boolean; arrows: string; last: string };
+type BoardView = { fen: string; flip: boolean; arrows: string; last: string; /** `false`: çizilmez. */ coords?: boolean; mark?: boolean };
 /** `slide`: hamle canlandırması; `fen` hamleden önceki konumdur, `last` oynanan hamle, `t` 0–1. */
 function board(c: Ctx, s: BoardView, set: Map<string, Img>, x: number, y: number, size: number, t?: number) {
   const q = size / 8; const cells = cellsOf(s.fen); const mv = t === undefined ? [] : movers(s.fen, s.last);
@@ -161,7 +174,8 @@ function board(c: Ctx, s: BoardView, set: Map<string, Img>, x: number, y: number
   for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
     const [px, py] = [x + f * q, y + r * q]; const [bf, br] = s.flip ? [7 - f, 7 - r] : [f, r]; const lite = (r + f) % 2 === 0;
     c.fillStyle = lite ? SQ.light : SQ.dark; c.fillRect(px, py, q + 0.5, q + 0.5);
-    if (last.includes(br * 8 + bf)) { c.fillStyle = 'rgba(200,137,62,.45)'; c.fillRect(px, py, q, q); }
+    if (s.mark !== false && last.includes(br * 8 + bf)) { c.fillStyle = 'rgba(200,137,62,.45)'; c.fillRect(px, py, q, q); }
+    if (s.coords === false) continue;
     c.font = `500 ${q * 0.17}px system-ui, sans-serif`; (c as Ctx & { letterSpacing: string }).letterSpacing = '0px'; c.fillStyle = lite ? SQ.dark : SQ.light; c.textBaseline = 'alphabetic';
     if (f === 0) { c.textAlign = 'left'; c.fillText(String(8 - br), px + q * 0.05, py + q * 0.2); }
     if (r === 7) { c.textAlign = 'right'; c.fillText(FILES[bf], px + q * 0.95, py + q * 0.94); }
@@ -187,9 +201,11 @@ type Layers = {
 const layer = (H: number) => { const k = document.createElement('canvas'); k.width = W; k.height = H; return k; };
 const ease = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 
-async function layers(s: Slide, i: number, n: number, format: Format): Promise<Layers> {
+const TEXTS = ['label', 'title', 'body', 'source', 'button', 'credit', 'arrows'] as const;
+async function layers(raw: Slide, i: number, n: number, format: Format): Promise<Layers> {
+  const off = raw.off ?? {}; const s = { ...raw }; for (const k of TEXTS) if (off[k]) s[k] = '';
   await loadFonts(); const C = themeOf(s);
-  const { H, top, foot: fy, right, sticker } = BOX[format]; const tall = H > 1500;
+  const { H, top, foot: fy, right } = BOX[format]; const sticker = off.sticker ? 0 : BOX[format].sticker; const tall = H > 1500;
   const chrome = layer(H); const content = layer(H); const k = chrome.getContext('2d')!; const c = content.getContext('2d')!;
   const out: Layers = { chrome, content };
   const img = (s.kind === 'kapak' || s.kind === 'fotograf') && s.photo ? await photo(s.photo) : null;
@@ -204,7 +220,7 @@ async function layers(s: Slide, i: number, n: number, format: Format): Promise<L
     let ty = bottom - 44 - extra - text.h; const wide = iw > ih;
     if (small) {
       const y0 = top + 58; const bh = Math.min(ty - 60 - y0, 760); const bw = Math.min(cw, bh * (iw / ih)); const x = s.kind === 'kapak' ? M : M + (cw - bw) / 2;
-      cover(c, img, s, x, y0, bw, bh); if (s.kind === 'kapak') { k.save(); k.beginPath(); k.rect(x + bw + 48, 0, W, H); k.clip(); motif(C, k); k.restore(); }
+      cover(c, img, s, x, y0, bw, bh); if (s.kind === 'kapak' && !off.motif) { k.save(); k.beginPath(); k.rect(x + bw + 48, 0, W, H); k.clip(); motif(C, k); k.restore(); }
     } else {
       // Dikey biçimde yatay fotoğraf en çok 980 px yüksekliğe büyütülür (dosyalar 800 px; daha fazlası bulanıklaşır).
       overPhoto = true; let ph = Math.min(ty + (wide ? 0 : 120), Math.max(wide ? 780 : 0, ty - 36));
@@ -216,7 +232,7 @@ async function layers(s: Slide, i: number, n: number, format: Format): Promise<L
     if (src) mono(c, s.source, M, ty + text.h + 48, C.mute);
     if (credit) paint(C, c, credit, M, bottom - 22 - credit.h, C.dim);
   } else if (s.kind === 'kapak') {
-    motif(C, k); const t = fit(c, s.title, DISP(136), cw, H * (tall ? 0.42 : 0.52), 48); const y0 = Math.max(400, top + 90); const y = y0 + (bottom - y0 - t.h - 80) / 2;
+    if (!off.motif) motif(C, k); const t = fit(c, s.title, DISP(136), cw, H * (tall ? 0.42 : 0.52), 48); const y0 = Math.max(400, top + 90); const y = y0 + (bottom - y0 - t.h - 80) / 2;
     paint(C, c, t, M, y); mono(c, s.source, M, y + t.h + 72, C.mute);
   } else if (s.kind === 'konum' || s.kind === 'oyun') {
     const set = await loadPieces(); const play = s.kind === 'oyun' && s.line.length > 1;
@@ -226,21 +242,21 @@ async function layers(s: Slide, i: number, n: number, format: Format): Promise<L
     const size = Math.min(cw, bottom - 40 - sh - (y0 + th + 36)); const spare = Math.max(0, bottom - 40 - sh - size - (y0 + th + 36)) / 2.4;
     const ty = y0 + spare; const y = ty + th + 36; const x = M + (cw - size) / 2;
     if (src) paint(C, c, src, M, y + size + 28, C.mute);
-    const view = { flip: s.flip, arrows: s.arrows, last: s.last, fen: s.fen };
+    const view = { flip: s.flip, arrows: s.arrows, last: s.last, fen: s.fen, coords: !off.coords, mark: !off.last };
     if (!play) { paint(C, c, heads[0], M, ty); board(c, view, set, x, y, size); }
     else out.play = (g, t) => {
       // 0…sec: soru ve geri sayım çizgisi; sonra her `moveSec`'te bir hamle (taş 0,4 sn'de kayar).
       const after = t - s.sec; const m = after < 0 ? 0 : Math.min(s.line.length - 1, Math.floor(after / s.moveSec) + 1);
-      paint(C, g, heads[m], M, ty + (th - heads[m].h));
+      if (!m || !off.moves) paint(C, g, heads[m], M, ty + (th - heads[m].h));
       const run = m ? (after - (m - 1) * s.moveSec) / Math.min(0.4, s.moveSec * 0.6) : 1;
       const mv = m ? (s.line[m].last ?? ['', '']).join('') : s.last;
       if (m && run < 1) board(g, { ...view, arrows: '', fen: s.line[m - 1].fen, last: mv }, set, x, y, size, ease(run));
       else board(g, { ...view, arrows: m ? '' : s.arrows, fen: s.line[m].fen, last: mv }, set, x, y, size);
-      if (!m) { g.fillStyle = C.accent; g.fillRect(x, y - 14, size * Math.min(1, Math.max(0, 1 - t / s.sec)), 6); }
+      if (!m && !off.timer) { g.fillStyle = C.accent; g.fillRect(x, y - 14, size * Math.min(1, Math.max(0, 1 - t / s.sec)), 6); }
     };
   } else if (s.kind === 'alinti') {
-    c.fillStyle = C.accent; setFont(c, { family: 'Fraunces', weight: 300, size: 300 }); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('“', M - 14, top + 282);
-    const src = s.source ? fit(c, `— ${s.source}`, { family: 'JetBrains Mono', weight: 400, size: 22, track: 0.02, lh: 1.6 }, cw, 150, 16) : null; const y0 = top + 212;
+    if (!off.quote) { c.fillStyle = C.accent; setFont(c, { family: 'Fraunces', weight: 300, size: 300 }); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('“', M - 14, top + 282); }
+    const src = s.source ? fit(c, `— ${s.source}`, { family: 'JetBrains Mono', weight: 400, size: 22, track: 0.02, lh: 1.6 }, cw, 150, 16) : null; const y0 = top + (off.quote ? 60 : 212);
     const room = bottom - 60 - y0 - (src ? src.h + 48 : 0); const t = fit(c, s.title, { ...PROSE(tall ? 74 : 68), lh: 1.3 }, cw, room, 26); const y = y0 + Math.max(0, (room - t.h) / 2.6);
     paint(C, c, t, M, y); if (src) paint(C, c, src, M, y + t.h + 48, C.mute);
   } else {
@@ -252,12 +268,16 @@ async function layers(s: Slide, i: number, n: number, format: Format): Promise<L
     if (bt) { const f: Font = { family: 'JetBrains Mono', weight: 600, size: 26, track: 0.08 }; setFont(c, f); const w = c.measureText(bt).width; y += 60; c.fillStyle = C.accent; c.fillRect(M, y, w + 86, 88); mono(c, bt, M + 44, y + 54, C.bg, false, f); }
   }
   // Etiketin zemini: dikey biçimlerde ve (fotoğrafın üstü karartılmadığı için) açık temada.
-  if (overPhoto && (tall || s.light) && s.label) { setFont(k, MONO); k.fillStyle = `rgba(${C.rgb},${s.light ? 0.9 : 0.78})`; k.fillRect(M - 20, top - 40, k.measureText(s.label).width + 36, 64); }
+  if (overPhoto && (tall || s.light) && s.label && !off.labelBg) { setFont(k, MONO); k.fillStyle = `rgba(${C.rgb},${s.light ? 0.9 : 0.78})`; k.fillRect(M - 20, top - 40, k.measureText(s.label).width + 36, 64); }
   mono(k, s.label, M, top, overPhoto ? C.fg : C.accent);
-  foot(C, k, format, i, n, s.kind === 'kapanis');
+  foot(C, k, s, format, i, n);
   return out;
 }
 
+/** Yalnızca tahta (açılış ekranındaki fotoğrafsız yazıların kartı). */
+export async function drawBoard(cv: HTMLCanvasElement, fen: string, flip: boolean, size = 640) {
+  const set = await loadPieces(); cv.width = cv.height = size; board(cv.getContext('2d')!, { fen, last: '', arrows: '', flip }, set, 0, 0, size);
+}
 /** Bir slaydı durağan çizer. `i`/`n`: karuseldeki sırası. */
 export async function drawSlide(cv: HTMLCanvasElement, s: Slide, i: number, n: number, format: Format = 'post') {
   const l = await layers(s, i, n, format);
@@ -272,6 +292,7 @@ export async function slideBlob(s: Slide, i: number, n: number, format: Format =
 
 /** Yalnızca önizlemede: hikâyede bağlantı çıkartmasının konacağı boş yer (PNG'ye girmez). */
 export function stickerGuide(c: Ctx, s: Slide) {
+  if (s.off?.sticker) return;
   const C = themeOf(s);
   const { foot: y, sticker } = BOX.story; c.save(); c.strokeStyle = C.accent; c.setLineDash([12, 10]); c.lineWidth = 3; c.strokeRect(M, y - 32 - sticker + 22, W - 2 * M, sticker - 44); c.restore();
   mono(c, 'BAĞLANTI ÇIKARTMASI BURAYA', M + 40, y - 32 - sticker / 2 + 8, C.accent);
