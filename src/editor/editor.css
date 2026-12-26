@@ -205,3 +205,5 @@ body.ed-resizing iframe { pointer-events: none; } body.ed-resizing { user-select
 .ed-pub-over { display: flex; gap: 6px; align-items: center; margin-top: 6px; font-size: 13px; font-weight: 600; }
 .ed-share .ed-diff { white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid #dadce0; padding: 4px 8px; background: #fafbfc; }
 .ed-diff del, .ed-del { background: #fce8e6; color: #a50e0e; } .ed-diff ins, .ed-ins { background: #e6f4ea; color: #0d652d; text-decoration: none; }
+
+.ed-keys > div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e8ecf3; font-size: 14px; } .ed-keys kbd { background: #f1f4f9; border: 1px solid #d5dbe6; border-radius: 6px; padding: 1px 8px; font-size: 12.5px; }

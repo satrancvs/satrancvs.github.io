@@ -26,5 +26,34 @@ const pressed = (l) => page.$eval(`.rbody .rb:has-text("${l}")`, (b) => b.getAtt
 for (const l of ['İmleci izle', 'Yazım denetimi']) { const was = await pressed(l); await page.click(`.rbody >> text=${l}`); assert.notEqual(await pressed(l), was); }
 await page.click('.rt >> text=Giriş'); await page.click('.rbody >> text=Bul ve değiştir'); await page.waitForSelector('.cm-search');
 console.log('ok   menus do not repeat the ribbon; settings and search live in the ribbon');
+// hiçbir komut iki sekmede (ya da hem menüde hem şeritte) durmaz
+await page.keyboard.press('Escape');
+const all = [];
+for (const t of ['Giriş', 'Ekle', 'Satranç', 'Görünüm']) {
+  await page.click(`.rt >> text=${t}`);
+  all.push(...await page.$$eval('.rbody .rb', (b) => b.map((x) => x.textContent.trim())));
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT.replace('.png', `-${t}.png`), clip: { x: 0, y: 0, width: 1500, height: 190 } });
+}
+for (const m of ['Dosya', 'Yardım']) {
+  await page.click(`.ed-menubar >> text=${m}`); await page.waitForSelector('[role=menuitem]');
+  all.push(...await page.$$eval('[role=menu] [role=menuitem]', (b) => b.map((x) => x.textContent.trim())));
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT.replace('.png', `-${m}.png`), clip: { x: 0, y: 0, width: 420, height: 420 } });
+  await page.keyboard.press('Escape'); await page.waitForSelector('[role=menu]', { state: 'detached' });
+}
+assert.equal(new Set(all).size, all.length, 'yinelenen komut: ' + all.filter((x, i) => all.indexOf(x) !== i)); console.log(`ok   ${all.length} commands, none repeated`);
+
+// yeni bloklar önizlemede gerçekten çizilir
+await page.click('.cm-content'); await page.keyboard.press('Control+a'); await page.keyboard.insertText('Giriş paragrafı.');
+page.on('dialog', (d) => d.accept('https://www.youtube.com/watch?v=ck6lcXo7vMA&t=1m5s'));
+for (const [t, ls] of [['Ekle', ['Şiir', 'Fotoğraf sırası', 'YouTube videosu', 'Tablo', 'Ayırıcı çizgi']], ['Satranç', ['Diyagram sırası']]]) for (const l of ls) { await page.click(`.rt >> text=${t}`); await page.click(`.rbody >> text=${l}`); }
+await page.click('.rt >> text=Görünüm'); if (!(await page.$('.ed-preview'))) await page.click('.rbody >> text=Önizleme');
+const fr = page.frameLocator('iframe[src*="preview"]');
+for (const q of ['.quote-poem', '.fig-row', 'iframe[src*="ck6lcXo7vMA?start=65"]', '.art-table', '.art-hr', '.art-fen-row']) { await fr.locator(q).first().waitFor({ state: 'attached', timeout: 15000 }); }
+console.log('ok   every new block renders in the preview');
+if (process.env.SHOT) { await fr.locator('.quote-poem').first().scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await page.screenshot({ path: process.env.SHOT.replace('.png', '-blok.png') }); }
+// seçili metin alıntıya çevrilir
+await page.click('.cm-content'); await page.keyboard.press('Control+a'); await page.keyboard.insertText('Seçili cümle.'); await page.keyboard.press('Control+a');
+await page.click('.rt >> text=Ekle'); await page.click('.rbody >> text=Alıntı');
+assert.equal((await page.$eval('.cm-content', (e) => e.innerText)).trim(), '> Seçili cümle.'); console.log('ok   Alıntı converts the selection');
 assert.deepEqual(errors, []);
 await browser.close();
