@@ -4,7 +4,7 @@ import { Chess } from 'chess.js';
 import { splitChunks } from '../lib/split-chunks.js';
 import { toTypography } from '../lib/curly.js';
 
-export type Entry = { id: string; slug: string; title: string; titleLines?: [string, string]; dek?: string; excerpt?: string; author: string; authorLang?: string; authorLabel?: string; translator?: string; cat?: string; cats?: string[]; date?: string; photo?: boolean; thumb?: string; thumbAlt?: string; diagram?: string; diagramOrientation?: 'white' | 'black'; draft?: boolean; unlisted?: boolean };
+export type Entry = { id: string; slug: string; title: string; titleLines?: [string, string]; dek?: string; excerpt?: string; author: string; authorLang?: string; authorLabel?: string; translator?: string; cat?: string; cats?: string[]; date?: string; photo?: boolean; /** Yazının sayısı (sitedeki kural); yoksa döneminden bulunur. */ issue?: number; thumb?: string; thumbAlt?: string; diagram?: string; diagramOrientation?: 'white' | 'black'; draft?: boolean; unlisted?: boolean };
 export type Photo = { src: string; alt: string; credit: string; caption: string; /** Dikey kırpma odağı (0 üst, 1 alt). */ fy: number };
 export type Quote = { text: string; source: string };
 export type Position = { fen: string; last?: [string, string]; san?: string };

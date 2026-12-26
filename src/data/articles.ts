@@ -1,3 +1,4 @@
+import { LIST_ORDER } from './list-order';
 import { splitArticle } from '@/components/ArticleBody';
 import timmanMd from '@/content/mar-del-plata-1982.md?raw';
 import muglaMd from '@/content/amman-mugla.md?raw';
@@ -77,9 +78,7 @@ export const PUBLISHED = ARTICLES.filter((a) => !a.draft && !a.unlisted);
 // `unlisted`: sayfası var (adresi bilen açar) ama ana sayfada, listede, sekmelerde ve sitemap'te yoktur; arama motorlarına `noindex` verilir (vite.config.ts).
 const REACHABLE = ARTICLES.filter((a) => !a.draft);
 
-// "Bu Sayıdaki Tüm yazılar" listesinin sırası (a1, b2, …). Kapak ve "Öne çıkanlar" articles.json sırasını izler, liste bundan bağımsızdır.
-// Burada olmayan (yeni) yazılar listenin sonuna, articles.json sırasıyla eklenir.
-const LIST_ORDER = ['giris', 'dunya-sampiyonasi', 'kapak', 'karlsruhe', 'atfil', 'aronian', 'mugla', 'zebra', 'palavan', 'ilk-adim'];
+// Listenin sırası: list-order.ts (stüdyo da kullanır).
 const rank = (a: Article) => { const i = LIST_ORDER.indexOf(a.id); return i >= 0 ? i : LIST_ORDER.length + ARTICLES.indexOf(a); };
 export const LISTED = [...PUBLISHED].sort((x, y) => rank(x) - rank(y));
 // `issue` (articles.json): yazının hangi sayıda göründüğü; yoksa Sayı 1. "Tüm yazılar" listesindeki Sayı 1 / Sayı 2 sekmeleri buna göre süzer.

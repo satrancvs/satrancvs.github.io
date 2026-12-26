@@ -1,17 +1,10 @@
-// Stüdyo'nun açılış ekranı: bütün yazılar bölümler halinde; bir karta tıklanınca o yazı açılır.
+// Stüdyo'nun açılış ekranı: sayılar ve her sayının yazıları, yeniden eskiye; bir karta tıklanınca o yazı açılır.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { loadBody } from '../editor/site-drafts';
 import { toTypography } from '../lib/curly.js';
 import { drawBoard, inColor, kindOf } from './draw';
+import type { IssueEntry } from './issues';
 import { extract, TOP_PHOTO, type Board, type Entry } from './extract';
-
-type Section = { id: string; title: string; note: string; items: Entry[] };
-const isChapter = (a: Entry) => a.slug.startsWith('satranca-ilk-adim/');
-export const sectionsOf = (all: Entry[]): Section[] => [
-  { id: 'yayinda', title: 'Yayındaki yazılar', note: 'Sitede herkese açık', items: all.filter((a) => !a.draft && !a.unlisted) },
-  { id: 'taslaklar', title: 'Taslaklar', note: 'Henüz yayınlanmadı', items: all.filter((a) => (a.draft || a.unlisted) && !isChapter(a)) },
-  { id: 'kitap', title: 'Satranca ilk adım', note: 'Kitabın bölümleri', items: all.filter((a) => (a.draft || a.unlisted) && isChapter(a)) },
-].filter((s) => s.items.length);
 
 type Pic = { src: string } | { board: Board } | null;
 /** Kartın görseli: yazının ilk fotoğrafı; yoksa ilk oyunu/diyagramı; o da yoksa marka deseni (null). */
@@ -42,10 +35,10 @@ function Picture({ a }: { a: Entry }) {
 }
 
 const corners = (a: Entry) => (a.cats ?? (a.cat ? [a.cat] : [])).join(' · ');
+const info = (x: IssueEntry) => `${x.whole.period} · ${x.whole.items.length} yazı${x.whole.upcoming ? ' · Hazırlanıyor' : ''}`;
 let lastY = 0; // Yazıdan menüye dönünce kalınan yer.
 
-export default function Gallery({ entries, onOpen }: { entries: Entry[]; onOpen: (id: string) => void }) {
-  const sections = sectionsOf(entries);
+export default function Gallery({ issues, onOpen }: { issues: IssueEntry[]; onOpen: (id: string) => void }) {
   useLayoutEffect(() => { window.scrollTo(0, lastY); }, []);
   const open = (id: string) => (e: React.MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); lastY = window.scrollY; onOpen(id); };
   const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -54,16 +47,20 @@ export default function Gallery({ entries, onOpen }: { entries: Entry[]; onOpen:
       <header className="st-top">
         <h1 className="st-brand"><img src="/favicon.svg" alt="" width={26} height={26} /><span>Satranç <em>vs.</em></span><small>Stüdyo</small></h1>
         <span className="st-gap" />
-        <nav className="sg-nav" aria-label="Bölümler">{sections.map((s) => <button key={s.id} onClick={() => jump(s.id)}>{s.title}</button>)}</nav>
+        <nav className="sg-nav" aria-label="Bölümler"><button onClick={() => jump('sayilar')}>Sayılar</button>{issues.map((x) => <button key={x.id} onClick={() => jump(x.id)}>{x.title}</button>)}</nav>
       </header>
       <main className="sg-main">
-        <p className="sg-lead">Hangi yazıyı <em>paylaşıyoruz?</em></p>
-        {sections.map((s) => <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`}>
-          <div className="sg-head"><h2 id={`${s.id}-h`}>{s.title}</h2><p>{s.note} · {s.items.length} {s.id === 'kitap' ? 'bölüm' : 'yazı'}</p></div>
-          {s.id === 'kitap'
-            ? <ul className="sg-list">{s.items.map((a) => <li key={a.id}><a href={`?yazi=${a.id}`} onClick={open(a.id)}><small>{a.cat?.split(' · ')[1] ?? ''}</small><span>{toTypography(a.title)}</span></a></li>)}</ul>
-            : <ul className={`sg-grid${s.id === 'yayinda' ? ' lead' : ''}`}>{s.items.map((a) => <li key={a.id}><a href={`?yazi=${a.id}`} onClick={open(a.id)}>
-              <Picture a={a} /><small>{corners(a) || 'Satranç vs.'}</small><strong>{toTypography(a.title)}</strong><span lang={a.authorLang}>{a.author}</span></a></li>)}</ul>}
+        <p className="sg-lead">Ne <em>paylaşıyoruz?</em></p>
+        <section id="sayilar" aria-labelledby="sayilar-h">
+          <div className="sg-head"><h2 id="sayilar-h">Sayılar</h2><p>Bütün sayı için tek içerik</p></div>
+          <ul className="sg-issues">{issues.map((x) => <li key={x.id}><a href={`?yazi=${x.id}`} onClick={open(x.id)}>
+            <span className="sg-strip">{x.whole.items.slice(0, 4).map((a) => <Picture key={a.id} a={a} />)}</span>
+            <strong>{x.title}</strong><span>{info(x)}</span></a></li>)}</ul>
+        </section>
+        {issues.map((x) => <section key={x.id} id={x.id} aria-labelledby={`${x.id}-h`}>
+          <div className="sg-head"><h2 id={`${x.id}-h`}>{x.title}</h2><p>{info(x)}</p></div>
+          <ul className={`sg-grid${x.whole.upcoming ? '' : ' lead'}`}>{x.whole.items.map((a) => <li key={a.id}><a href={`?yazi=${a.id}`} onClick={open(a.id)}>
+            <Picture a={a} /><small>{corners(a) || 'Satranç vs.'}</small><strong>{toTypography(a.title)}</strong><span lang={a.authorLang}>{a.author}</span></a></li>)}</ul>
         </section>)}
       </main>
     </div>

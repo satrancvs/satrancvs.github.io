@@ -254,6 +254,23 @@ async function layers(raw: Slide, i: number, n: number, format: Format): Promise
       else board(g, { ...view, arrows: m ? '' : s.arrows, fen: s.line[m].fen, last: mv }, set, x, y, size);
       if (!m && !off.timer) { g.fillStyle = C.accent; g.fillRect(x, y - 14, size * Math.min(1, Math.max(0, 1 - t / s.sec)), 6); }
     };
+  } else if (s.kind === 'liste') {
+    // Satırlar “Başlık | Yazar”; numaralar sitedeki listenin a1, b2, … kareleri. Punto, bütün satırlar sığana dek küçülür.
+    const y0 = top + 50; const head = fit(c, s.title, DISP(tall ? 104 : 92), cw, 200, 40); const y1 = y0 + head.h + (head.h ? 40 : 0); const room = bottom - 34 - y1;
+    const rows = s.body.split('\n').map((r) => r.trim()).filter(Boolean).map((r) => { const [t, ...by] = r.split('|'); return { t: t.trim(), by: off.authors ? '' : by.join('|').trim() }; });
+    const nw = off.nums ? 0 : 88; let size = tall ? 48 : 44; let list: { b: Block; by: string }[] = []; let used = 0;
+    const small = () => Math.max(21, size * 0.56);
+    for (; ; size -= 1) {
+      list = rows.map((r) => ({ b: fit(c, r.t, { family: 'Fraunces', weight: 400, size, track: -0.01, lh: 1.16 }, cw - nw, 1e6, size), by: r.by }));
+      used = list.reduce((a, r) => a + r.b.h + (r.by ? small() * 1.5 : 0) + size * 0.62, 0); if (used <= room || size <= 16) break;
+    }
+    const gap = size * 0.62 + Math.min(size * 0.7, Math.max(0, room - used) / Math.max(1, rows.length)); let y = y1;
+    paint(C, c, head, M, y0);
+    list.forEach((r, k) => {
+      if (!off.lines) { c.fillStyle = C.line; c.fillRect(M, y, cw, 1.5); }
+      y += gap / 2; if (nw) mono(c, `${FILES[k % 8]}${k + 1}`, M, y + size * 0.88, C.accent, false, { ...MONO, size: Math.min(26, size * 0.62), track: 0.06 });
+      paint(C, c, r.b, M + nw, y); y += r.b.h; if (r.by) { mono(c, r.by, M + nw, y + small() * 1.05, C.mute, false, { ...MONO, size: small(), track: 0.02 }); y += small() * 1.5; } y += gap / 2;
+    });
   } else if (s.kind === 'alinti') {
     if (!off.quote) { c.fillStyle = C.accent; setFont(c, { family: 'Fraunces', weight: 300, size: 300 }); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('“', M - 14, top + 282); }
     const src = s.source ? fit(c, `— ${s.source}`, { family: 'JetBrains Mono', weight: 400, size: 22, track: 0.02, lh: 1.6 }, cw, 150, 16) : null; const y0 = top + (off.quote ? 60 : 212);
