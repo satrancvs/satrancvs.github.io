@@ -4,7 +4,7 @@ import { Chess } from 'chess.js';
 import { splitChunks } from '../lib/split-chunks.js';
 import { toTypography } from '../lib/curly.js';
 
-export type Entry = { id: string; slug: string; title: string; titleLines?: [string, string]; dek?: string; excerpt?: string; author: string; authorLang?: string; authorLabel?: string; translator?: string; cat?: string; cats?: string[]; date?: string; thumb?: string; thumbAlt?: string; diagram?: string; diagramOrientation?: 'white' | 'black'; draft?: boolean; unlisted?: boolean };
+export type Entry = { id: string; slug: string; title: string; titleLines?: [string, string]; dek?: string; excerpt?: string; author: string; authorLang?: string; authorLabel?: string; translator?: string; cat?: string; cats?: string[]; date?: string; photo?: boolean; thumb?: string; thumbAlt?: string; diagram?: string; diagramOrientation?: 'white' | 'black'; draft?: boolean; unlisted?: boolean };
 export type Photo = { src: string; alt: string; credit: string; caption: string; /** Dikey kırpma odağı (0 üst, 1 alt). */ fy: number };
 export type Quote = { text: string; source: string };
 export type Position = { fen: string; last?: [string, string]; san?: string };
@@ -81,10 +81,14 @@ function gameBoard(header: string, moves: string): Board | undefined {
   };
 }
 
+/** `photo: true` olan yazının (Timman) en üstteki fotoğrafı gövdede değil sayfa kodundadır (`PhotoCredit.tsx`); künyesi değişirse burada da değişmeli (test eder). */
+export const TOP_PHOTO = { src: 'images/jan-timman-1973.jpg', alt: 'Jan Timman, AVRO satranç turnuvası, 1973 (siyah-beyaz fotoğraf)', caption: 'Jan Timman, 1973 · Fotoğraf: Rob Mieremet / Anefo · Hollanda Ulusal Arşivi · Lisans: CC0 1.0 (Kamu Bağışı) · Kaynak: Wikimedia Commons' };
+
 /** `tall`: dikey dosyalarda (portre) kırpma üstten başlar ki yüz kesilmesin. */
 export function extract(a: Entry, md: string, tall: (src: string) => boolean = () => false): Material {
   const focus = (src: string) => (tall(src) ? 0.12 : 0.5);
   const out: Material = { photos: [], quotes: [], lines: [], boards: [] };
+  if (a.photo) out.photos.push({ ...TOP_PHOTO, credit: creditOf(TOP_PHOTO.caption), fy: focus(TOP_PHOTO.src) });
   if (a.thumb) out.photos.push({ src: a.thumb.replace(/^\//, ''), alt: a.thumbAlt ?? '', credit: '', caption: '', fy: focus(a.thumb.replace(/^\//, '')) });
   const chunks: string[] = md.trim() ? splitChunks(md) : [];
   const seen = new Set<string>();
