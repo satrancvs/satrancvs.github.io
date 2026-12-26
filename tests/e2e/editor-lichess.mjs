@@ -26,7 +26,7 @@ await page.click('.cm-content'); await page.keyboard.press('Control+a');
 await page.keyboard.insertText('# Ana Başlık\n\nGiriş paragrafı burada.\n\n### Alt Bölüm\n\nBaşka bir paragraf.\n\n');
 
 // 1) Lichess'ten al
-await page.click('text=Ekle'); await page.click('text=PGN yapıştır / Lichess’ten al…');
+await page.click('.rt >> text=Satranç'); await page.click('.rbody >> text=PGN / Lichess’ten al');
 await page.fill('input[aria-label="Lichess bağlantısı"]', 'merhaba');
 await page.click('button:has-text("Getir")');
 await page.waitForSelector('.ed-li-err');
@@ -67,7 +67,7 @@ ok('outline click jumps; current section highlighted');
 // 4) Yazım denetimi anahtarı
 const attr = () => page.$eval('.cm-content', (e) => [e.getAttribute('spellcheck'), e.getAttribute('lang')].join('/'));
 assert.equal(await attr(), 'false/tr');
-await page.click('text=Görünüm'); await page.click('text=Yazım denetimi (Türkçe)'); await page.keyboard.press('Escape');
+await page.click('.rt >> text=Görünüm'); await page.click('.rbody >> text=Yazım denetimi');
 assert.equal(await attr(), 'true/tr');
 ok('spellcheck toggle (off by default, lang=tr)');
 

@@ -1,18 +1,18 @@
 import { useState } from 'react';
-import { Bold, Code2, Eye, Heading2, Heading3, Highlighter, Image as ImageIcon, Italic, Link2, List, ListOrdered, Moon, PanelLeft, Quote, Redo2, Sun, Undo2, Grid2x2, MessageSquarePlus, Square, Ellipsis, ChevronUp, ChevronDown, Swords, Puzzle, PlayCircle, BookOpen, Dumbbell, AlertCircle, FileText } from 'lucide-react';
+import { Bold, Code2, Eye, Heading2, Heading3, Highlighter, Image as ImageIcon, Italic, Link2, List, ListOrdered, PanelLeft, Quote, Redo2, Undo2, Grid2x2, MessageSquarePlus, Square, Ellipsis, ChevronUp, ChevronDown, Swords, Puzzle, PlayCircle, BookOpen, Dumbbell, AlertCircle, FileText, LocateFixed, Search, SpellCheck } from 'lucide-react';
 
 export type Actions = Record<string, () => void>;
 
-function Btn({ icon, label, onClick, active, disabled }: { icon: JSX.Element; label: string; onClick: () => void; active?: boolean; disabled?: boolean }) {
+function Btn({ icon, label, onClick, active, disabled, hint }: { icon: JSX.Element; label: string; onClick: () => void; active?: boolean; disabled?: boolean; hint?: string }) {
   return (
-    <button type="button" className={`rb${active ? ' on' : ''}`} onClick={onClick} disabled={disabled} title={label} onMouseDown={(e) => e.preventDefault()}>
+    <button type="button" className={`rb${active ? ' on' : ''}`} onClick={onClick} disabled={disabled} aria-pressed={active} title={hint ? `${label} (${hint})` : label} onMouseDown={(e) => e.preventDefault()}>
       {icon}<span>{label}</span>
     </button>
   );
 }
 const Group = ({ name, children }: { name: string; children: React.ReactNode }) => <div className="rg"><div className="rg-b">{children}</div><div className="rg-n">{name}</div></div>;
 
-export default function Ribbon({ a, flags, collapsed, onToggle }: { a: Actions; flags: { preview: boolean; tree: boolean; light: boolean; inComment: boolean }; collapsed: boolean; onToggle: () => void }) {
+export default function Ribbon({ a, flags, collapsed, onToggle }: { a: Actions; flags: { preview: boolean; tree: boolean; inComment: boolean; follow: boolean; spell: boolean }; collapsed: boolean; onToggle: () => void }) {
   const [tab, setTab] = useState<'giris' | 'ekle' | 'satranc' | 'gorunum'>('giris');
   const tabs = [['giris', 'Giriş'], ['ekle', 'Ekle'], ['satranc', 'Satranç'], ['gorunum', 'Görünüm']] as const;
   const s = 15;
@@ -24,10 +24,10 @@ export default function Ribbon({ a, flags, collapsed, onToggle }: { a: Actions; 
       </div>
       <div className="rbody" hidden={collapsed}>
         {tab === 'giris' && (<>
-          <Group name="Geri al"><Btn icon={<Undo2 size={s} />} label="Geri al" onClick={a.undo} /><Btn icon={<Redo2 size={s} />} label="Yinele" onClick={a.redo} /></Group>
+          <Group name="Geri al"><Btn icon={<Undo2 size={s} />} label="Geri al" hint="Ctrl+Z" onClick={a.undo} /><Btn icon={<Redo2 size={s} />} label="Yinele" hint="Ctrl+Y" onClick={a.redo} /></Group>
           <Group name="Yazı">
-            <Btn icon={<Bold size={s} />} label="Kalın" onClick={a.bold} />
-            <Btn icon={<Italic size={s} />} label="İtalik" onClick={a.italic} />
+            <Btn icon={<Bold size={s} />} label="Kalın" hint="Ctrl+B" onClick={a.bold} />
+            <Btn icon={<Italic size={s} />} label="İtalik" hint="Ctrl+I" onClick={a.italic} />
             <Btn icon={<Highlighter size={s} />} label="Vurgu" onClick={a.highlight} />
             <Btn icon={<Code2 size={s} />} label="Kod" onClick={a.code} />
           </Group>
@@ -39,6 +39,7 @@ export default function Ribbon({ a, flags, collapsed, onToggle }: { a: Actions; 
             <Btn icon={<Quote size={s} />} label="Alıntı" onClick={a.quoteLine} />
           </Group>
           <Group name="Bağlantı"><Btn icon={<Link2 size={s} />} label="Bağlantı" onClick={a.link} /></Group>
+          <Group name="Bul"><Btn icon={<Search size={s} />} label="Bul ve değiştir" hint="Ctrl+F" onClick={a.find} /></Group>
         </>)}
         {tab === 'ekle' && (<>
           <Group name="Blok">
@@ -47,7 +48,7 @@ export default function Ribbon({ a, flags, collapsed, onToggle }: { a: Actions; 
             <Btn icon={<ImageIcon size={s} />} label="Fotoğraf" onClick={a.insImage} />
             <Btn icon={<Ellipsis size={s} />} label="Devamı gelecek" onClick={a.insMore} />
           </Group>
-          <Group name="Yorum"><Btn icon={<MessageSquarePlus size={s} />} label="Yorum ekle" onClick={a.addComment} /></Group>
+          <Group name="Yorum"><Btn icon={<MessageSquarePlus size={s} />} label="Yorum ekle" hint="Ctrl+Alt+M" onClick={a.addComment} /></Group>
           <Group name="Satranç"><Btn icon={<Grid2x2 size={s} />} label="FEN diyagramı" onClick={a.insFen} /><Btn icon={<Swords size={s} />} label="Oyun" onClick={a.insGame} /></Group>
         </>)}
         {tab === 'satranc' && (<>
@@ -56,7 +57,7 @@ export default function Ribbon({ a, flags, collapsed, onToggle }: { a: Actions; 
           </Group>
           <Group name="Oyun">
             <Btn icon={<Swords size={s} />} label="Yeni oyun" onClick={a.insGame} />
-            <Btn icon={<FileText size={s} />} label="PGN yapıştır" onClick={a.pastePgn} />
+            <Btn icon={<FileText size={s} />} label="PGN / Lichess’ten al" hint="PGN yapıştır ya da Lichess bağlantısından getir" onClick={a.pastePgn} />
             <Btn icon={<PlayCircle size={s} />} label="Oynatıcı oyunu" onClick={a.insPlayer} />
             <Btn icon={<BookOpen size={s} />} label="Çalışma oyunu" onClick={a.insStudy} />
           </Group>
@@ -71,7 +72,10 @@ export default function Ribbon({ a, flags, collapsed, onToggle }: { a: Actions; 
             <Btn icon={<PanelLeft size={s} />} label="Dosya paneli" onClick={a.toggleTree} active={flags.tree} />
             <Btn icon={<Eye size={s} />} label="Önizleme" onClick={a.togglePreview} active={flags.preview} />
           </Group>
-          <Group name="Tema"><Btn icon={flags.light ? <Moon size={s} /> : <Sun size={s} />} label={flags.light ? 'Koyu önizleme' : 'Açık önizleme'} onClick={a.toggleTheme} /></Group>
+          <Group name="Ayarlar">
+            <Btn icon={<LocateFixed size={s} />} label="İmleci izle" hint="önizleme, imlecin olduğu yere kayar" onClick={a.toggleFollow} active={flags.follow} />
+            <Btn icon={<SpellCheck size={s} />} label="Yazım denetimi" hint="Türkçe" onClick={a.toggleSpell} active={flags.spell} />
+          </Group>
         </>)}
       </div>
     </div>

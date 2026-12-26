@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { redo, undo } from '@codemirror/commands';
 import { PanelLeftOpen, PanelRightOpen, AlertTriangle, CheckCircle2, Cloud, FileDown, FolderSync, Send, Users } from 'lucide-react';
-import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarShortcut, MenubarTrigger, MenubarCheckboxItem } from '@/components/ui/menubar';
+import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger } from '@/components/ui/menubar';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import allowList from '../../scripts/check-games.allow.json';
 import CodeEditor, { applyFix, type CodeEditorHandle, type Problem } from './CodeEditor';
@@ -310,7 +310,8 @@ export default function EditorApp() {
     addComment: () => startComment(),
     pastePgn: () => { setPgnText(''); setLiUrl(''); setLiErr(''); setDlg('pgn'); },
     problems: () => { setShowRight(true); setTab('sorunlar'); },
-    toggleTree: () => setShowTree((x) => !x), togglePreview: () => setShowRight((x) => !x), toggleTheme: () => setLight((x) => !x),
+    toggleTree: () => setShowTree((x) => !x), togglePreview: () => setShowRight((x) => !x),
+    toggleFollow: () => setFollowPrev((x) => !x), toggleSpell: () => setSpell((x) => !x), find: () => editor.current?.openSearch(),
   };
 
   const insertPgn = () => {
@@ -370,6 +371,7 @@ export default function EditorApp() {
         <div className="ed-titlebox">
           <input className="ed-title" value={file?.name ?? ''} disabled={!file} onChange={(e) => update((ns) => ns.map((n) => (n.id === file?.id ? { ...n, name: e.target.value } : n)))} aria-label="Dosya adı" />
           <Menubar className="ed-menubar">
+            {/* Şeritte olan komut menüde tekrarlanmaz: menüde yalnızca Dosya ve Yardım var. */}
             <MenubarMenu>
               <MenubarTrigger>Dosya</MenubarTrigger>
               <MenubarContent>
@@ -390,57 +392,6 @@ export default function EditorApp() {
                 <MenubarSeparator />
                 <MenubarItem onSelect={lockEditor}>Kilitle (parolayı unut)</MenubarItem>
                 <MenubarItem onSelect={() => exportTreeZip(st.nodes)}>Tümünü indir (.zip)</MenubarItem>
-                <MenubarItem disabled={!file} onSelect={() => setDlg('info')}>Yazı bilgisi…</MenubarItem>
-              </MenubarContent>
-            </MenubarMenu>
-            <MenubarMenu>
-              <MenubarTrigger>Düzen</MenubarTrigger>
-              <MenubarContent>
-                <MenubarItem onSelect={a.undo}>Geri al <MenubarShortcut>Ctrl+Z</MenubarShortcut></MenubarItem>
-                <MenubarItem onSelect={a.redo}>Yinele <MenubarShortcut>Ctrl+Y</MenubarShortcut></MenubarItem>
-                <MenubarSeparator />
-                <MenubarItem onSelect={() => editor.current?.openSearch()}>Bul ve değiştir <MenubarShortcut>Ctrl+F</MenubarShortcut></MenubarItem>
-              </MenubarContent>
-            </MenubarMenu>
-            <MenubarMenu>
-              <MenubarTrigger>Görünüm</MenubarTrigger>
-              <MenubarContent>
-                <MenubarCheckboxItem checked={showTree} onCheckedChange={setShowTree}>Dosya paneli</MenubarCheckboxItem>
-                <MenubarCheckboxItem checked={showRight} onCheckedChange={setShowRight}>Önizleme / tahta paneli</MenubarCheckboxItem>
-                <MenubarCheckboxItem checked={followPrev} onCheckedChange={setFollowPrev}>Önizleme imleci izlesin</MenubarCheckboxItem>
-                <MenubarCheckboxItem checked={spell} onCheckedChange={setSpell}>Yazım denetimi (Türkçe)</MenubarCheckboxItem>
-                <MenubarCheckboxItem checked={light} onCheckedChange={setLight}>Açık tema önizleme</MenubarCheckboxItem>
-              </MenubarContent>
-            </MenubarMenu>
-            <MenubarMenu>
-              <MenubarTrigger>Ekle</MenubarTrigger>
-              <MenubarContent>
-                <MenubarItem onSelect={a.h3}>Başlık (###)</MenubarItem>
-                <MenubarItem onSelect={a.insQuote}>Alıntı kutusu</MenubarItem>
-                <MenubarItem onSelect={a.insExercise}>Çalışma kutusu</MenubarItem>
-                <MenubarItem onSelect={a.insImage}>Fotoğraf</MenubarItem>
-                <MenubarSeparator />
-                <MenubarItem onSelect={a.insFen}>FEN diyagramı</MenubarItem>
-                <MenubarItem onSelect={a.insGame}>Oyun (PGN)</MenubarItem>
-                <MenubarItem onSelect={a.pastePgn}>PGN yapıştır / Lichess’ten al…</MenubarItem>
-                <MenubarItem onSelect={a.insMore}>“Devamı gelecek”</MenubarItem>
-                <MenubarSeparator />
-                <MenubarItem onSelect={a.addComment}>Yorum ekle <MenubarShortcut>Ctrl+Alt+M</MenubarShortcut></MenubarItem>
-              </MenubarContent>
-            </MenubarMenu>
-            <MenubarMenu>
-              <MenubarTrigger>Biçim</MenubarTrigger>
-              <MenubarContent>
-                <MenubarItem onSelect={a.bold}>Kalın <MenubarShortcut>Ctrl+B</MenubarShortcut></MenubarItem>
-                <MenubarItem onSelect={a.italic}>İtalik <MenubarShortcut>Ctrl+I</MenubarShortcut></MenubarItem>
-                <MenubarItem onSelect={a.highlight}>Vurgu (==)</MenubarItem>
-                <MenubarItem onSelect={a.code}>Kod</MenubarItem>
-              </MenubarContent>
-            </MenubarMenu>
-            <MenubarMenu>
-              <MenubarTrigger>Araçlar</MenubarTrigger>
-              <MenubarContent>
-                <MenubarItem onSelect={a.problems}>Oyun denetimi ({errs} hata, {warns} uyarı)</MenubarItem>
                 <MenubarItem disabled={!file} onSelect={() => setDlg('info')}>Yazı bilgisi…</MenubarItem>
               </MenubarContent>
             </MenubarMenu>
@@ -467,7 +418,7 @@ export default function EditorApp() {
         <button className="ed-export pub" disabled={!pubPath || !writer} title={pubPath ? 'Değişiklikleri sitede yayınla (önce karşılaştırma gösterilir)' : 'Yalnızca “Sitedeki yayınlanmış yazılar” listesinden açılan yazılar yayınlanabilir'} onClick={() => setDlg('pub')}><Send size={15} /> {pub?.phase === 'wait' ? 'Yayına alınıyor…' : 'Yayınla'}</button>
         <button className="ed-export" disabled={!file} title="Yazıyı .md dosyası olarak indir" onClick={() => file && download(file.name, file.content)}><FileDown size={15} /> İndir</button>
       </header>
-      <Ribbon a={a} flags={{ preview: showRight, tree: showTree, light, inComment }} collapsed={!ribbonOpen} onToggle={() => setRibbonOpen((x) => !x)} />
+      <Ribbon a={a} flags={{ preview: showRight, tree: showTree, inComment, follow: followPrev, spell }} collapsed={!ribbonOpen} onToggle={() => setRibbonOpen((x) => !x)} />
       <div className="ed-main">
         {!showTree && <button className="ed-rail" title="Yazılar panelini aç" aria-label="Yazılar panelini aç" onClick={() => setShowTree(true)}><PanelLeftOpen size={18} /></button>}
         <div className="ed-desk">

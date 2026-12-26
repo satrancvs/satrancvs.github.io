@@ -20,5 +20,11 @@ await goTo('yorum', 2);
 assert.deepEqual(Object.values(await dis()), [false, false]); console.log('ok   [D]/[P] enabled inside a game comment');
 await page.click('.rt >> text=Görünüm');
 assert.ok(!(await page.$$eval('.rbody .rb', (b) => b.map((x) => x.textContent))).some((t) => t.includes('Siteye aktar'))); console.log('ok   no stray export button in Görünüm');
+if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+assert.deepEqual(await page.$$eval('.ed-menubar > button', (b) => b.map((x) => x.textContent)), ['Dosya', 'Yardım']);
+const pressed = (l) => page.$eval(`.rbody .rb:has-text("${l}")`, (b) => b.getAttribute('aria-pressed'));
+for (const l of ['İmleci izle', 'Yazım denetimi']) { const was = await pressed(l); await page.click(`.rbody >> text=${l}`); assert.notEqual(await pressed(l), was); }
+await page.click('.rt >> text=Giriş'); await page.click('.rbody >> text=Bul ve değiştir'); await page.waitForSelector('.cm-search');
+console.log('ok   menus do not repeat the ribbon; settings and search live in the ribbon');
 assert.deepEqual(errors, []);
 await browser.close();

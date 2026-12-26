@@ -18,14 +18,14 @@ const h = await page.$eval('.ed-resize', (e) => { const r = e.getBoundingClientR
 await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x - 560, h.y, { steps: 8 }); await page.mouse.up();
 await page.waitForTimeout(600);
 i = await info(); assert.ok(i.w > 800 && i.wide, JSON.stringify(i)); console.log(`ok   wide panel → desktop layout (frame ${i.w}px)`);
-// yalnızca iki seçenek: Panel ve Masaüstü (piksel yazısı yok)
-const pills = await page.$$eval('.ed-devbar > button', (b) => b.map((x) => x.textContent.trim()));
-assert.deepEqual(pills, ['Panel', 'Masaüstü']); console.log('ok   only Panel and Masaüstü pills: ' + pills.join(', '));
-await page.click('.ed-devbar >> text=Masaüstü'); await page.waitForTimeout(600);
+// metinsiz iki geçiş düğmesi: genişlik ve tema
+const btns = await page.$$eval('.ed-devbar button', (b) => b.map((x) => [x.textContent.trim(), x.title]));
+assert.deepEqual(btns, [['', 'Masaüstü genişliğinde göster'], ['', 'Açık temada göster']]); console.log('ok   two icon-only toggles');
+await page.click('.ed-devbar button[title^=Masaüstü]'); await page.waitForTimeout(600);
 i = await info(); assert.equal(i.w, 1280); assert.ok(i.wide); console.log('ok   Masaüstü → 1280 px frame, desktop layout');
 const fw = await page.$eval('.ed-frame', (e) => e.getBoundingClientRect().width), dw = await page.$eval('.ed-dock', (e) => e.getBoundingClientRect().width);
 assert.ok(fw <= dw + 2); console.log(`ok   scaled to fit the panel (${Math.round(fw)} ≤ ${Math.round(dw)} px)`);
-await page.click('.ed-devbar >> text=Panel'); await page.waitForTimeout(600);
+await page.click('.ed-devbar button[title^=Panel]'); await page.waitForTimeout(600);
 // paneli daralt: yeniden mobil düzen
 const h2 = await page.$eval('.ed-resize', (e) => { const r = e.getBoundingClientRect(); return { x: r.left + 3, y: r.top + r.height / 2 }; });
 await page.mouse.move(h2.x, h2.y); await page.mouse.down(); await page.mouse.move(h2.x + 560, h2.y, { steps: 8 }); await page.mouse.up();
@@ -37,12 +37,12 @@ await page.mouse.move(h3.x, h3.y); await page.mouse.down(); await page.mouse.mov
 assert.ok(await page.$eval('.ed-devbar', (e) => e.scrollWidth <= e.clientWidth && e.clientHeight < 45), 'the bar fits on one line at the narrowest panel');
 const isLight = () => pf().evaluate(() => !!document.querySelector('.ed-preview.sk-light'));
 assert.equal(await isLight(), false);
-await page.click('.ed-devtheme >> text=Açık'); await page.waitForTimeout(300); assert.equal(await isLight(), true);
+await page.click('.ed-devbar button[title^=Açık]'); await page.waitForTimeout(300); assert.equal(await isLight(), true);
 if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
 await page.reload(); await page.waitForSelector('.cm-content');
 if (!(await page.$('.ed-devbar'))) await page.click('.ed-rail.right');
 await page.waitForFunction(() => document.querySelector('iframe')?.contentDocument?.querySelector('.ed-preview.sk-light')?.textContent.includes('Bu paragraf'), null, { timeout: 15000 });
-await page.click('.ed-devtheme >> text=Koyu'); await page.waitForTimeout(300); assert.equal(await isLight(), false);
+await page.click('.ed-devbar button[title^=Koyu]'); await page.waitForTimeout(300); assert.equal(await isLight(), false);
 console.log('ok   theme toggle: light / dark, remembered after a reload');
 assert.deepEqual(errors, []); console.log('\n7 passed');
 await browser.close();

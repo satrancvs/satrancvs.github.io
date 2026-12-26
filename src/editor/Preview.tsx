@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { Monitor, Moon, PanelRight, Sun } from 'lucide-react';
 import type { Meta } from './store';
 import type { PreviewMsg } from './PreviewPage';
 
 const DESKTOP = 1280;   // "Masaüstü" görünümünde çerçevenin genişliği (panele sığmıyorsa küçültülür)
 type Mode = 'panel' | 'desktop';
+/** Metinsiz geçiş düğmesi: simge, tıklayınca geçilecek hali gösterir. */
+const Toggle = ({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) => <button type="button" title={label} aria-label={label} onClick={onClick}>{children}</button>;
 
 /**
  * Sitedeki yazı sayfasının aynısı (ArticleBody + site.css), `editor/preview.html` içinde bir iframe'de çizilir.
@@ -43,12 +45,8 @@ export default function Preview({ md, meta, light, onLight, cursor = 0, follow =
   return (
     <div className="ed-prevhost">
       <div className="ed-devbar" role="group" aria-label="Önizleme görünümü">
-        <button className={!desktop ? 'on' : ''} aria-pressed={!desktop} title="Panelin genişliğine uyar" onClick={() => setMode('panel')}>Panel</button>
-        <button className={desktop ? 'on' : ''} aria-pressed={desktop} title="Masaüstü genişliğinde göster (panele sığacak şekilde küçültülür)" onClick={() => setMode('desktop')}>Masaüstü</button>
-        <span className="ed-devtheme" role="group" aria-label="Önizleme teması">
-          <button className={!light ? 'on' : ''} aria-pressed={!light} title="Koyu temada göster" onClick={() => onLight(false)}><Moon size={13} /> Koyu</button>
-          <button className={light ? 'on' : ''} aria-pressed={light} title="Açık temada göster" onClick={() => onLight(true)}><Sun size={13} /> Açık</button>
-        </span>
+        <Toggle label={desktop ? 'Panel genişliğinde göster' : 'Masaüstü genişliğinde göster'} onClick={() => setMode(desktop ? 'panel' : 'desktop')}>{desktop ? <PanelRight size={16} /> : <Monitor size={16} />}</Toggle>
+        <Toggle label={light ? 'Koyu temada göster' : 'Açık temada göster'} onClick={() => onLight(!light)}>{light ? <Moon size={16} /> : <Sun size={16} />}</Toggle>
       </div>
       <div ref={area} className="ed-devarea">
         <div className="ed-devwrap" style={desktop ? { width: DESKTOP * scale } : undefined}>

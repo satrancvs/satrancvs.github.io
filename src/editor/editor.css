@@ -134,8 +134,7 @@ body { background: #f9fbfd; font-family: system-ui, -apple-system, 'Segoe UI', R
 /* Önizleme çerçevesi: Panel (panel genişliği) ya da Masaüstü (1280 px, panele sığacak kadar küçültülmüş). */
 .ed-prevhost { height: 100%; display: flex; flex-direction: column; background: #eceff4; }
 .ed-devbar { display: flex; gap: 4px; align-items: center; padding: 6px 8px; border-bottom: 1px solid #e3e8ef; background: #f6f8fc; }
-.ed-devbar button { border: 1px solid #d5dbe6; background: #fff; border-radius: 14px; padding: 3px 12px; font-size: 12px; cursor: pointer; color: #444; } .ed-devbar button.on { background: #d3e3fd; border-color: #a8c7fa; color: #0b57d0; font-weight: 600; }
-.ed-devtheme { display: flex; gap: 4px; margin-left: auto; } .ed-devtheme button { display: inline-flex; align-items: center; gap: 4px; }
+.ed-devbar { justify-content: flex-end; } .ed-devbar button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 28px; border: 1px solid #d5dbe6; background: #fff; border-radius: 8px; cursor: pointer; color: #444; } .ed-devbar button:hover { background: #eaf1fb; color: #0b57d0; }
 .ed-devarea { flex: 1; min-height: 0; overflow: hidden; } .ed-devwrap { height: 100%; margin: 0 auto; overflow: hidden; }
 .ed-frame { border: 0; display: block; background: #0b0b0b; }
 
