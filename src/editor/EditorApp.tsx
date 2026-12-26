@@ -303,7 +303,7 @@ export default function EditorApp() {
     bold: withView((v) => wrap(v, '**')), italic: withView((v) => wrap(v, '*')), highlight: withView((v) => wrap(v, '==')), code: withView((v) => wrap(v, '`')),
     h3: withView((v) => linePrefix(v, '### ')), h4: withView((v) => linePrefix(v, '#### ')), ul: withView((v) => linePrefix(v, '- ')), ol: withView((v) => linePrefix(v, '1. ')),
     link: withView((v) => { const url = window.prompt('Adres', 'https://'); if (url) wrap(v, '[', `](${url})`, 'bağlantı metni'); }),
-    insQuote: withView((v) => (v.state.selection.main.empty ? insertBlock(v, BLOCKS.quote) : linePrefix(v, '> '))), insPoem: withView((v) => insertBlock(v, BLOCKS.poem)), insExercise: withView((v) => insertBlock(v, BLOCKS.exercise)), insImage: withView((v) => insertBlock(v, BLOCKS.image)), insMore: withView((v) => insertBlock(v, BLOCKS.more)),
+    insQuote: withView((v) => (v.state.selection.main.empty ? insertBlock(v, BLOCKS.quote) : linePrefix(v, '> '))), insExercise: withView((v) => insertBlock(v, BLOCKS.exercise)), insImage: withView((v) => insertBlock(v, BLOCKS.image)), insMore: withView((v) => insertBlock(v, BLOCKS.more)),
     insImages: withView((v) => insertBlock(v, BLOCKS.images)), insTable: withView((v) => insertBlock(v, BLOCKS.table)), insHr: withView((v) => insertBlock(v, BLOCKS.hr)),
     insVideo: withView((v) => {
       const url = window.prompt('YouTube adresi', '');

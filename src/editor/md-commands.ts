@@ -54,7 +54,6 @@ export const BLOCKS = {
   player: '[Event "Etkinlik"]\n[Site "Yer"]\n[Date "2026.01.01"]\n[White "Beyaz"]\n[Black "Siyah"]\n[Result "*"]\n[View "player"]\n\n1. e4 e5 *',
   study: '[Event "Etkinlik"]\n[Site "Yer"]\n[Date "2026.01.01"]\n[White "Beyaz"]\n[Black "Siyah"]\n[Result "*"]\n[View "study"]\n\n1. e4 e5 *',
   quote: '> Alıntı metni.\n>\n> — Kaynak',
-  poem: '> [şiir]\n> Birinci dize,<br>\n> ikinci dize.\n>\n> — Şair',
   images: '![Açıklama](images/birinci.jpg "Altyazı")\n![Açıklama](images/ikinci.jpg "Altyazı")',
   table: '| Sütun 1 | Sütun 2 |\n| --- | --- |\n| Hücre | Hücre |\n| Hücre | Hücre |',
   hr: '***',
