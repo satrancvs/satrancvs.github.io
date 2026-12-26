@@ -12,7 +12,7 @@ import FenEditor from './FenEditor';
 import Ribbon, { type Actions } from './Ribbon';
 import { outlineOf, refAt } from './doc-chunks';
 import { LichessError, fetchLichess } from './lichess';
-import { BLOCKS, insertAtCursor, insertBlock, linePrefix, wrap } from './md-commands';
+import { BLOCKS, insertAtCursor, insertBlock, linePrefix, videoBlock, wrap } from './md-commands';
 import { descendants, initialState, loadState, saveState, uid, type FNode, type Meta, type State } from './store';
 import { download, exportTreeZip } from './export';
 import SharedDialog from './SharedDialog';
@@ -62,7 +62,7 @@ export default function EditorApp() {
   // Önizleme teması (varsayılan koyu); seçim hatırlanır
   const [light, setLight] = useState(() => { try { return localStorage.getItem('sv-ed-light') === '1'; } catch { return false; } });
   useEffect(() => { try { localStorage.setItem('sv-ed-light', light ? '1' : '0'); } catch { /* depolama kapalı */ } }, [light]);
-  const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help' | 'hist' | 'share' | 'pub'>(null);
+  const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help' | 'hist' | 'share' | 'pub' | 'keys'>(null);
   const [pgnText, setPgnText] = useState('');
   const [liUrl, setLiUrl] = useState('');
   const [liBusy, setLiBusy] = useState(false);
@@ -301,9 +301,17 @@ export default function EditorApp() {
   const a: Actions = {
     undo: withView((v) => { undo(v); v.focus(); }), redo: withView((v) => { redo(v); v.focus(); }),
     bold: withView((v) => wrap(v, '**')), italic: withView((v) => wrap(v, '*')), highlight: withView((v) => wrap(v, '==')), code: withView((v) => wrap(v, '`')),
-    h3: withView((v) => linePrefix(v, '### ')), h4: withView((v) => linePrefix(v, '#### ')), ul: withView((v) => linePrefix(v, '- ')), ol: withView((v) => linePrefix(v, '1. ')), quoteLine: withView((v) => linePrefix(v, '> ')),
+    h3: withView((v) => linePrefix(v, '### ')), h4: withView((v) => linePrefix(v, '#### ')), ul: withView((v) => linePrefix(v, '- ')), ol: withView((v) => linePrefix(v, '1. ')),
     link: withView((v) => { const url = window.prompt('Adres', 'https://'); if (url) wrap(v, '[', `](${url})`, 'bağlantı metni'); }),
-    insQuote: withView((v) => insertBlock(v, BLOCKS.quote)), insExercise: withView((v) => insertBlock(v, BLOCKS.exercise)), insImage: withView((v) => insertBlock(v, BLOCKS.image)), insMore: withView((v) => insertBlock(v, BLOCKS.more)),
+    insQuote: withView((v) => (v.state.selection.main.empty ? insertBlock(v, BLOCKS.quote) : linePrefix(v, '> '))), insPoem: withView((v) => insertBlock(v, BLOCKS.poem)), insExercise: withView((v) => insertBlock(v, BLOCKS.exercise)), insImage: withView((v) => insertBlock(v, BLOCKS.image)), insMore: withView((v) => insertBlock(v, BLOCKS.more)),
+    insImages: withView((v) => insertBlock(v, BLOCKS.images)), insTable: withView((v) => insertBlock(v, BLOCKS.table)), insHr: withView((v) => insertBlock(v, BLOCKS.hr)),
+    insVideo: withView((v) => {
+      const url = window.prompt('YouTube adresi', '');
+      if (!url) return;
+      const block = videoBlock(url.trim());
+      if (block) insertBlock(v, block); else window.alert('Bu bir YouTube video adresi gibi görünmüyor.');
+    }),
+    insFens: withView((v) => insertBlock(v, BLOCKS.fens)),
     insFen: withView((v) => insertBlock(v, BLOCKS.fen)),
     insGame: withView((v) => insertBlock(v, BLOCKS.game)), insPlayer: withView((v) => insertBlock(v, BLOCKS.player)), insStudy: withView((v) => insertBlock(v, BLOCKS.study)),
     insD: withView((v) => insertAtCursor(v, ' [D] ')), insP: withView((v) => insertAtCursor(v, ' [P] ')),
@@ -371,33 +379,31 @@ export default function EditorApp() {
         <div className="ed-titlebox">
           <input className="ed-title" value={file?.name ?? ''} disabled={!file} onChange={(e) => update((ns) => ns.map((n) => (n.id === file?.id ? { ...n, name: e.target.value } : n)))} aria-label="Dosya adı" />
           <Menubar className="ed-menubar">
-            {/* Şeritte olan komut menüde tekrarlanmaz: menüde yalnızca Dosya ve Yardım var. */}
+            {/* Şeritte, üst çubukta (Paylaşılan, Yayınla, İndir) ya da sayfada (Diğer bilgiler…) olan komut menüde tekrarlanmaz. */}
             <MenubarMenu>
               <MenubarTrigger>Dosya</MenubarTrigger>
               <MenubarContent>
                 <MenubarItem onSelect={() => newItem('file', null)}>Yeni yazı</MenubarItem>
                 <MenubarItem onSelect={() => newItem('folder', null)}>Yeni klasör</MenubarItem>
-                <MenubarSeparator />
                 <MenubarItem onSelect={() => fileInput.current?.click()}>İçe aktar (.md)…</MenubarItem>
+                {fsSupported && <MenubarSeparator />}
                 {fsSupported && <MenubarItem onSelect={openDir}>Bilgisayardan klasör aç…</MenubarItem>}
                 {fsSupported && <MenubarItem onSelect={saveDir}>Klasöre şimdi kaydet</MenubarItem>}
                 {fsSupported && fs && <MenubarItem onSelect={unlink}>Klasör bağlantısını kes</MenubarItem>}
-                <MenubarItem onSelect={() => setDlg('share')}>Paylaşılan klasör ve GitHub anahtarı…</MenubarItem>
                 <MenubarSeparator />
                 <MenubarItem disabled={!file} onSelect={() => { setHistTab('surum'); setDlg('hist'); }}>Sürüm geçmişi…</MenubarItem>
                 <MenubarItem onSelect={() => { setHistTab('silinen'); setDlg('hist'); }}>Silinenler…</MenubarItem>
-                <MenubarSeparator />
-                <MenubarItem disabled={!pubPath || !writer} onSelect={() => setDlg('pub')}>Sitede yayınla…</MenubarItem>
-                <MenubarItem disabled={!file} onSelect={() => file && download(file.name, file.content)}>İndir (.md)</MenubarItem>
+                <MenubarItem onSelect={() => exportTreeZip(st.nodes)}>Tümünü indir (.zip)</MenubarItem>
                 <MenubarSeparator />
                 <MenubarItem onSelect={lockEditor}>Kilitle (parolayı unut)</MenubarItem>
-                <MenubarItem onSelect={() => exportTreeZip(st.nodes)}>Tümünü indir (.zip)</MenubarItem>
-                <MenubarItem disabled={!file} onSelect={() => setDlg('info')}>Yazı bilgisi…</MenubarItem>
               </MenubarContent>
             </MenubarMenu>
             <MenubarMenu>
               <MenubarTrigger>Yardım</MenubarTrigger>
-              <MenubarContent><MenubarItem onSelect={() => setDlg('help')}>Biçim rehberi</MenubarItem></MenubarContent>
+              <MenubarContent>
+                <MenubarItem onSelect={() => setDlg('help')}>Biçim rehberi</MenubarItem>
+                <MenubarItem onSelect={() => setDlg('keys')}>Klavye kısayolları</MenubarItem>
+              </MenubarContent>
             </MenubarMenu>
           </Menubar>
         </div>
@@ -526,6 +532,15 @@ export default function EditorApp() {
           {liErr && <p className="ed-li-err" role="alert">{liErr}</p>}
           <textarea className="ed-pgn" rows={12} value={pgnText} onChange={(e) => setPgnText(e.target.value)} placeholder={'[Event "…"]\n[White "…"]\n[Black "…"]\n\n1. e4 e5 …'} />
           <DialogFooter><button className="ed-btn" onClick={insertPgn}>Ekle</button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={dlg === 'keys'} onOpenChange={(o) => !o && setDlg(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Klavye kısayolları</DialogTitle></DialogHeader>
+          <dl className="ed-keys">
+            {[['Kaydet ve sürüm geçmişine ekle', 'Ctrl+S'], ['Geri al', 'Ctrl+Z'], ['Yinele', 'Ctrl+Y'], ['Kalın', 'Ctrl+B'], ['İtalik', 'Ctrl+I'], ['Bul ve değiştir', 'Ctrl+F'], ['Yorum', 'Ctrl+Alt+M'], ['Açık paneli kapat', 'Esc']].map(([l, k]) => <div key={k}><dt>{l}</dt><dd><kbd>{k}</kbd></dd></div>)}
+          </dl>
+          <p className="ed-help">Mac’te Ctrl yerine ⌘ kullanın.</p>
         </DialogContent>
       </Dialog>
       <Dialog open={dlg === 'help'} onOpenChange={(o) => !o && setDlg(null)}>
