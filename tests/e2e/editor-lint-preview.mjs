@@ -93,9 +93,8 @@ assert.ok(visible, 'hedef paragraf görünür değil');
 ok('preview scrolled to the paragraph under the cursor (scrollTop ' + Math.round(st) + ')');
 
 // kapalıyken kaymaz
-await page.click('text=Görünüm');
-await page.click('text=Önizleme imleci izlesin');
-await page.keyboard.press('Escape');
+await page.click('.rt >> text=Görünüm');
+await page.click('.rbody >> text=İmleci izle');
 await goTo('Dolgu paragrafı numara 2:');
 await page.waitForTimeout(1200);
 assert.ok(Math.abs((await scrollTop()) - st) < 5, 'kapalıyken kaydı');
