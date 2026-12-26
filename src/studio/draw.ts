@@ -21,6 +21,8 @@ const themeOf = (s: Slide): Theme => (s.light ? LIGHT : DARK);
 const SQ = { light: '#f0d9b5', dark: '#b58863' };
 const META = imageMeta as Record<string, { w: number; h: number; kind: 'h' | 'v' | 's'; color?: boolean }>;
 export const kindOf = (src: string) => META[src]?.kind;
+/** Sitedeki kural: `color` işaretli fotoğraflar ve kitap kapakları renkli, ötekiler siyah-beyaz. */
+export const inColor = (src: string) => !!META[src]?.color || /adventurous-way|chess-for-zebras/.test(src);
 
 type Ctx = CanvasRenderingContext2D;
 type Font = { family: 'Fraunces' | 'Newsreader' | 'JetBrains Mono'; weight: number; size: number; track?: number; lh?: number };
@@ -100,7 +102,7 @@ const load = (src: string) => new Promise<HTMLImageElement | null>((ok) => { con
 function photo(src: string) {
   if (!cache.has(src)) cache.set(src, (async () => {
     const own = src.startsWith('data:'); const img = await load(own ? src : `/${src}`);
-    if (!img || own || META[src]?.color || /adventurous-way|chess-for-zebras/.test(src)) return img;
+    if (!img || own || inColor(src)) return img;
     const k = document.createElement('canvas'); k.width = img.naturalWidth; k.height = img.naturalHeight;
     const c = k.getContext('2d')!; c.drawImage(img, 0, 0); const d = c.getImageData(0, 0, k.width, k.height);
     for (let i = 0; i < d.data.length; i += 4) d.data[i] = d.data[i + 1] = d.data[i + 2] = 0.2126 * d.data[i] + 0.7152 * d.data[i + 1] + 0.0722 * d.data[i + 2];
@@ -259,6 +261,10 @@ async function layers(s: Slide, i: number, n: number, format: Format): Promise<L
 }
 
 /** Bir slaydı durağan çizer. `i`/`n`: karuseldeki sırası. */
+/** Yalnızca tahta (açılış ekranındaki fotoğrafsız yazıların kartı). */
+export async function drawBoard(cv: HTMLCanvasElement, fen: string, flip: boolean, size = 640) {
+  const set = await loadPieces(); cv.width = cv.height = size; board(cv.getContext('2d')!, { fen, last: '', arrows: '', flip }, set, 0, 0, size);
+}
 export async function drawSlide(cv: HTMLCanvasElement, s: Slide, i: number, n: number, format: Format = 'post') {
   const l = await layers(s, i, n, format);
   cv.width = W; cv.height = BOX[format].H; const c = cv.getContext('2d')!;

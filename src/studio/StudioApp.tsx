@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Download, Moon, Sun, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Download, LayoutGrid, Moon, Plus, Sun, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { zipSync } from 'fflate';
 import data from '../data/articles.json';
@@ -7,6 +7,7 @@ import { download } from '../editor/export';
 import { extract, type Entry, type Material } from './extract';
 import { AUTO, blank, boardFields, caption, FORMAT_NAME, KIND_NAME, playFields, sceneSec, type Format, type Kind, type Slide } from './slides';
 import { BOX, drawSlide, kindOf, prepareReel, slideBlob, stickerGuide, type Reel } from './draw';
+import Gallery from './Gallery';
 import './studio.css';
 
 /** Metinsiz düğme: adı ipucunda ve ekran okuyucuda. */
@@ -136,8 +137,17 @@ function Inspector({ s, m, f, set }: { s: Slide; m: Material; f: Format; set: (p
   );
 }
 
+const idFromUrl = () => { const q = new URLSearchParams(location.search).get('yazi'); return ENTRIES.some((a) => a.id === q) ? q! : ''; };
+
+/** Adres `?yazi=<id>` ise o yazı, değilse bütün yazıların menüsü (tarayıcının geri düğmesi de menüye döner). */
 export default function StudioApp() {
-  const [id, setId] = useState(() => { const q = new URLSearchParams(location.search).get('yazi'); return ENTRIES.some((a) => a.id === q) ? q! : GROUPS[0][1][0].id; });
+  const [id, setId] = useState(idFromUrl);
+  useEffect(() => { history.scrollRestoration = 'manual'; const f = () => setId(idFromUrl()); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, []);
+  const go = (x: string) => { history.pushState(null, '', x ? `?yazi=${x}` : location.pathname); setId(x); };
+  return id ? <Studio id={id} setId={go} /> : <Gallery entries={ENTRIES} onOpen={go} />;
+}
+
+function Studio({ id, setId }: { id: string; setId: (id: string) => void }) {
   const a = useMemo(() => ENTRIES.find((x) => x.id === id)!, [id]);
   const [m, setM] = useState<Material | null>(null);
   const [format, setFormat] = useState<Format>('post'); const [sets, setSets] = useState<Sets>({ post: [], story: [], reel: [] }); const slides = sets[format];
@@ -145,10 +155,12 @@ export default function StudioApp() {
   const [text, setText] = useState(''); const [sel, setSel] = useState('');
   const [video, setVideo] = useState<File | null>(null); const [prog, setProg] = useState(-1); const stop = useRef<AbortController | null>(null);
   const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
-  const loaded = useRef('');
+  const loaded = useRef(''); const pending = useRef<(() => void) | null>(null);
+  // Yazıdan (menüye ya da başka yazıya) çıkarken bekleyen kayıt hemen yazılır, süren video üretimi durur.
+  useEffect(() => () => { pending.current?.(); pending.current = null; stop.current?.abort(); }, [id]);
   useEffect(() => {
     let live = true; setM(null); loaded.current = '';
-    history.replaceState(null, '', `?yazi=${id}`);
+    window.scrollTo(0, 0);
     loadBody(a).then((md) => {
       if (!live) return; const mat = extract(a, md, (src) => (kindOf(src) ?? 'h') !== 'h'); const old = read(id); const sl = old?.sets?.reel?.length ? old.sets : make(a, mat);
       setM(mat); setSets(sl); setText(old?.text ?? caption(a, sl.post, mat)); setSel(''); loaded.current = id;
@@ -157,7 +169,8 @@ export default function StudioApp() {
   }, [id, a]);
   useEffect(() => {
     if (loaded.current !== id || !slides.length) return;
-    const t = setTimeout(() => { try { localStorage.setItem(KEY(id), JSON.stringify({ sets, text })); } catch { setMsg('Tarayıcının depolama alanı dolu: değişiklikler kaydedilemedi, görselleri indirin.'); } }, 300);
+    const save = () => { pending.current = null; try { localStorage.setItem(KEY(id), JSON.stringify({ sets, text })); } catch { setMsg('Tarayıcının depolama alanı dolu: değişiklikler kaydedilemedi, görselleri indirin.'); } };
+    pending.current = save; const t = setTimeout(save, 300);
     return () => clearTimeout(t);
   }, [id, sets, slides.length, text]);
   // Yazı ya da reel değişince hazır video eskir; süren kodlama iptal edilir.
@@ -197,6 +210,7 @@ export default function StudioApp() {
     <div className="st">
       <header className="st-top">
         <h1 className="st-brand"><img src="/favicon.svg" alt="" width={26} height={26} /><span>Satranç <em>vs.</em></span><small>Stüdyo</small></h1>
+        <span className="st-icons"><Icon label="Tüm yazılar" onClick={() => setId('')}><LayoutGrid size={18} /></Icon></span>
         <select aria-label="Yazı" value={id} onChange={(e) => setId(e.target.value)}>{GROUPS.map(([g, l]) => <optgroup key={g} label={g}>{l.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</optgroup>)}</select>
         <div className="st-tabs" role="group" aria-label="Biçim">{FORMATS.map((f) => <button key={f} aria-pressed={f === format} className={f === format ? 'on' : ''} onClick={() => { setFormat(f); setSel(''); }}>{FORMAT_NAME[f]}</button>)}</div>
         <span className="st-gap" />
@@ -213,10 +227,10 @@ export default function StudioApp() {
       {!m || !cur ? <p className="st-wait">Yazı yükleniyor…</p> : <main className="st-main">
         <nav className="st-strip" aria-label="Slaytlar">
           {slides.map((s, i) => <button key={s.id} className={s.id === cur.id ? 'on' : ''} onClick={() => setSel(s.id)} aria-label={`${i + 1}. ${UNIT[format]}: ${KIND_NAME[s.kind]}`}><Canvas s={s} i={i} n={slides.length} f={format} w={320} /><span>{i + 1} · {KIND_NAME[s.kind]}{format === 'reel' && ` · ${secs(sceneSec(s))} sn`}</span></button>)}
-          <select className="st-add" aria-label="Ekle" value="" disabled={slides.length >= MAX} onChange={(e) => add(e.target.value as Kind)}><option value="" disabled>+ Ekle</option>{Object.entries(KIND_NAME).filter(([k]) => k !== 'oyun' || (format === 'reel' && m.boards.some((x) => x.positions.length > 1))).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         </nav>
         <section className="st-stage">
           <div className="st-tools st-icons">
+            <span className="st-plus" title="Ekle"><Plus size={18} aria-hidden /><select className="st-add" aria-label="Ekle" value="" disabled={slides.length >= MAX} onChange={(e) => add(e.target.value as Kind)}><option value="" disabled>Ne eklensin?</option>{Object.entries(KIND_NAME).filter(([k]) => k !== 'oyun' || (format === 'reel' && m.boards.some((x) => x.positions.length > 1))).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></span>
             <Icon label="Öne al" onClick={() => move(-1)} disabled={at === 0}><ArrowLeft size={18} /></Icon>
             <Icon label="Arkaya al" onClick={() => move(1)} disabled={at === slides.length - 1}><ArrowRight size={18} /></Icon>
             <Icon label="Sil" onClick={del} disabled={slides.length < 2}><Trash2 size={18} /></Icon>

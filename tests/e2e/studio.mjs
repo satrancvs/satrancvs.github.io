@@ -25,6 +25,8 @@ await page.reload(); await ready(page); await page.click('.st-strip > button:nth
 assert.equal(await page.inputValue('.st-side textarea'), 'Deneme *metni*'); console.log('ok   edits survive a reload');
 await page.click('.st-strip > button:nth-of-type(4)'); const fen = () => page.$$eval('.st-field', (f) => f.find((x) => x.textContent.startsWith('FEN')).querySelector('input').value);
 const f0 = await fen(); await page.click('.st-ply button[aria-label="Sonraki hamle"]'); assert.notEqual(await fen(), f0); console.log('ok   stepping changes the position');
+{ const [plus, back] = await page.$eval('.st-stage .st-icons', (n) => [...n.children].slice(0, 2).map((x) => { const r = x.getBoundingClientRect(); return { title: x.title, right: r.right, left: r.left, top: r.top }; }));
+  assert.equal(await page.$eval('.st-plus', (n) => getComputedStyle(n).opacity), '1');  assert.equal(plus.title, 'Ekle'); assert.equal(back.title, 'Öne al'); assert.ok(plus.right < back.left && plus.top === back.top); if (SHOTS) await page.screenshot({ path: `${SHOTS}/ui-add.png` }); }
 await page.selectOption('.st-add', 'metin'); assert.equal(await page.$$eval('.st-strip > button', (b) => b.length), 7);
 assert.deepEqual(await page.$$eval('.st-stage .st-icons button', (b) => b.map((x) => [x.textContent, x.title, !!x.querySelector('svg')])), ['Öne al', 'Arkaya al', 'Sil', 'Yalnızca bunu indir'].map((t) => ['', t, true]));
 { const nth = () => page.$$eval('.st-strip > button', (b) => b.findIndex((x) => x.classList.contains('on'))); const n = await nth(); await page.click('.st-icons button[title="Öne al"]'); assert.equal(await nth(), n - 1); await page.click('.st-icons button[title="Arkaya al"]'); assert.equal(await nth(), n);
