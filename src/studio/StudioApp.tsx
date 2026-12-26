@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight, Download, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { zipSync } from 'fflate';
 import data from '../data/articles.json';
@@ -7,6 +8,9 @@ import { extract, type Entry, type Material } from './extract';
 import { AUTO, blank, boardFields, caption, FORMAT_NAME, KIND_NAME, playFields, sceneSec, type Format, type Kind, type Slide } from './slides';
 import { BOX, drawSlide, kindOf, prepareReel, slideBlob, stickerGuide, type Reel } from './draw';
 import './studio.css';
+
+/** Metinsiz düğme: adı ipucunda ve ekran okuyucuda. */
+const Icon = ({ label, children, ...p }: { label: string; children: React.ReactNode; onClick: () => void; disabled?: boolean }) => <button type="button" title={label} aria-label={label} {...p}>{children}</button>;
 
 const ENTRIES = data as Entry[];
 const GROUPS: [string, Entry[]][] = [['Yayında', ENTRIES.filter((a) => !a.draft && !a.unlisted)], ['Yayınlanmamış', ENTRIES.filter((a) => a.draft || a.unlisted)]];
@@ -212,7 +216,12 @@ export default function StudioApp() {
           <select className="st-add" aria-label="Ekle" value="" disabled={slides.length >= MAX} onChange={(e) => add(e.target.value as Kind)}><option value="" disabled>+ Ekle</option>{Object.entries(KIND_NAME).filter(([k]) => k !== 'oyun' || (format === 'reel' && m.boards.some((x) => x.positions.length > 1))).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         </nav>
         <section className="st-stage">
-          <div className="st-tools"><button onClick={() => move(-1)} disabled={at === 0}>← Öne al</button><button onClick={() => move(1)} disabled={at === slides.length - 1}>Arkaya al →</button><button onClick={del} disabled={slides.length < 2}>Sil</button>{format !== 'reel' && <button onClick={one} disabled={busy}>Yalnızca bunu indir</button>}</div>
+          <div className="st-tools st-icons">
+            <Icon label="Öne al" onClick={() => move(-1)} disabled={at === 0}><ArrowLeft size={18} /></Icon>
+            <Icon label="Arkaya al" onClick={() => move(1)} disabled={at === slides.length - 1}><ArrowRight size={18} /></Icon>
+            <Icon label="Sil" onClick={del} disabled={slides.length < 2}><Trash2 size={18} /></Icon>
+            {format !== 'reel' && <Icon label="Yalnızca bunu indir" onClick={one} disabled={busy}><Download size={18} /></Icon>}
+          </div>
           {format === 'reel' ? <Player key={id} slides={slides} at={at} onScene={(i) => setSel(slides[i].id)} onError={setMsg} /> : <Canvas s={cur} i={at} n={slides.length} f={format} guide={format === 'story'} onError={setMsg} />}
           {format === 'story' && <p className="st-note">Kesik çizgili alan indirilen görselde görünmez; hikâyede bağlantı çıkartmasını oraya koyun.</p>}
           {format === 'reel' && <p className="st-note">Video sessizdir; müziği Instagram’da ekleyin. {total > 90 && 'Uzunluk 90 saniyeyi geçiyor.'}</p>}

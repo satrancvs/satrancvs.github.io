@@ -26,7 +26,10 @@ assert.equal(await page.inputValue('.st-side textarea'), 'Deneme *metni*'); cons
 await page.click('.st-strip > button:nth-of-type(4)'); const fen = () => page.$$eval('.st-field', (f) => f.find((x) => x.textContent.startsWith('FEN')).querySelector('input').value);
 const f0 = await fen(); await page.click('.st-ply button[aria-label="Sonraki hamle"]'); assert.notEqual(await fen(), f0); console.log('ok   stepping changes the position');
 await page.selectOption('.st-add', 'metin'); assert.equal(await page.$$eval('.st-strip > button', (b) => b.length), 7);
-await page.click('.st-tools button:has-text("Sil")'); assert.equal(await page.$$eval('.st-strip > button', (b) => b.length), 6); console.log('ok   add / delete');
+assert.deepEqual(await page.$$eval('.st-icons button', (b) => b.map((x) => [x.textContent, x.title, !!x.querySelector('svg')])), ['Öne al', 'Arkaya al', 'Sil', 'Yalnızca bunu indir'].map((t) => ['', t, true]));
+{ const nth = () => page.$$eval('.st-strip > button', (b) => b.findIndex((x) => x.classList.contains('on'))); const n = await nth(); await page.click('.st-icons button[title="Öne al"]'); assert.equal(await nth(), n - 1); await page.click('.st-icons button[title="Arkaya al"]'); assert.equal(await nth(), n);
+  const [d] = await Promise.all([page.waitForEvent('download'), page.click('.st-icons button[title="Yalnızca bunu indir"]')]); assert.match(d.suggestedFilename(), /\.png$/); console.log('ok   icon buttons move and download'); }
+await page.click('.st-icons button[title="Sil"]'); assert.equal(await page.$$eval('.st-strip > button', (b) => b.length), 6); console.log('ok   add / delete');
 const px = (n) => page.$eval(`.st-strip > button:nth-of-type(${n}) canvas`, (c) => [...c.getContext('2d').getImageData(3, c.height - 4, 1, 1).data].slice(0, 3)); const lit = async (n) => (await px(n))[0] > 200;
 await page.click('.st-strip > button:nth-of-type(2)'); await page.click('.st-theme button:has-text("Açık")'); await page.waitForTimeout(700); assert.deepEqual([await lit(1), await lit(2), await lit(3)], [false, true, false]);
 await page.reload(); await ready(page); assert.ok(await lit(2) && !(await lit(1))); await page.click('.st-strip > button:nth-of-type(2)');
