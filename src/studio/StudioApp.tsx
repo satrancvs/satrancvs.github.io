@@ -1,12 +1,12 @@
-import { ArrowLeft, ArrowRight, Download, LayoutGrid, Moon, Plus, Sun, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Download, Eye as EyeIcon, EyeOff, LayoutGrid, Moon, Plus, Sun, Trash2 } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { zipSync } from 'fflate';
 import data from '../data/articles.json';
 import { loadBody } from '../editor/site-drafts';
 import { download } from '../editor/export';
 import { extract, type Entry, type Material } from './extract';
-import { AUTO, blank, boardFields, caption, FORMAT_NAME, KIND_NAME, playFields, sceneSec, type Format, type Kind, type Slide } from './slides';
-import { BOX, drawSlide, kindOf, prepareReel, slideBlob, stickerGuide, type Reel } from './draw';
+import { AUTO, blank, boardFields, BRAND, caption, cornerText, FORMAT_NAME, KIND_NAME, playFields, sceneSec, withFrame, type Format, type Kind, type Part, type Slide } from './slides';
+import { BOX, drawSlide, isSmall, kindOf, prepareReel, slideBlob, stickerGuide, type Reel } from './draw';
 import Gallery from './Gallery';
 import './studio.css';
 
@@ -69,14 +69,20 @@ function Player({ slides, at, onScene, onError }: { slides: Slide[]; at: number;
   </>;
 }
 
-const Field = ({ label, value, onChange, rows = 1, hint }: { label: string; value: string; onChange: (v: string) => void; rows?: number; hint?: string }) => (
-  <label className="st-field"><span>{label}</span>{rows > 1 ? <textarea rows={rows} value={value} onChange={(e) => onChange(e.target.value)} /> : <input value={value} onChange={(e) => onChange(e.target.value)} />}{hint && <small>{hint}</small>}</label>
-);
+/** Göster/gizle düğmesi (göz): gizlenen öğe görselden kalkar, ayarı ve metni durur. */
+type Eye = { name: string; off: boolean; toggle: () => void };
+const EyeButton = ({ name, off, toggle }: Eye) => <button type="button" className="st-eye" title={`${name}: ${off ? 'göster' : 'gizle'}`} aria-label={`${name} görünsün`} aria-pressed={!off} onClick={toggle}>{off ? <EyeOff size={16} /> : <EyeIcon size={16} />}</button>;
+const Row = (e: Eye) => <div className={`st-part${e.off ? ' off' : ''}`}><span>{e.name}</span><EyeButton {...e} /></div>;
+function Field({ label, value, onChange, rows = 1, hint, eye, extra }: { label: string; value: string; onChange: (v: string) => void; rows?: number; hint?: string; eye?: Eye; extra?: React.ReactNode }) {
+  const id = useId(); const p = { id, value, onChange: (e: { target: { value: string } }) => onChange(e.target.value) };
+  return <div className={`st-field${eye?.off ? ' off' : ''}`}><div className="st-part"><label htmlFor={id}>{label}</label>{!eye?.off && extra}{eye && <EyeButton {...eye} />}</div>{!eye?.off && <>{rows > 1 ? <textarea rows={rows} {...p} /> : <input {...p} />}{hint && <small>{hint}</small>}</>}</div>;
+}
 const Range = ({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) => (
   <label className="st-range"><span>{label}</span><input type="range" min={min} max={max} step={0.01} value={value} onChange={(e) => onChange(+e.target.value)} /></label>
 );
 
-function Inspector({ s, m, f, set }: { s: Slide; m: Material; f: Format; set: (p: Partial<Slide>) => void }) {
+function Inspector({ s, i, n, m, f, set, frameAll }: { s: Slide; i: number; n: number; m: Material; f: Format; set: (p: Partial<Slide>) => void; frameAll: () => void }) {
+  const eye = (k: Part, name: string): Eye => ({ name, off: !!s.off?.[k], toggle: () => set({ off: { ...s.off, [k]: !s.off?.[k] } }) });
   const [bi, setBi] = useState(-1); const b = m.boards[bi];
   const game = s.kind === 'konum' || s.kind === 'oyun';
   // Slayttaki konumun hangi oyundan geldiğini bul (hamle sürgüsü için).
@@ -90,18 +96,20 @@ function Inspector({ s, m, f, set }: { s: Slide; m: Material; f: Format; set: (p
   };
   return (
     <div className="st-form">
-      <Field label="Üst etiket" value={s.label} onChange={(label) => set({ label })} />
-      <Field label={s.kind === 'alinti' ? 'Alıntı' : 'Başlık / metin'} rows={5} value={s.title} onChange={(title) => set({ title })} hint="*yıldız arası* turuncu italik olur. Punto metne göre kendiliğinden ayarlanır." />
+      <Field label="Üst etiket" value={s.label} onChange={(label) => set({ label })} eye={eye('label', 'Üst etiket')} />
+      {s.photo && !s.off?.label && (s.kind === 'kapak' || s.kind === 'fotograf') && !isSmall(s.photo) && (f !== 'post' || s.light) && <Row {...eye('labelBg', 'Üst etiketin zemini')} />}
+      <Field label={s.kind === 'alinti' ? 'Alıntı' : 'Başlık / metin'} rows={5} value={s.title} onChange={(title) => set({ title })} hint="*yıldız arası* turuncu italik olur. Punto metne göre kendiliğinden ayarlanır." eye={eye('title', s.kind === 'alinti' ? 'Alıntı' : 'Başlık / metin')} />
+      {s.kind === 'alinti' && <Row {...eye('quote', 'Tırnak işareti')} />}
       {s.kind === 'alinti' && m.quotes.length > 0 && (
         <details className="st-pick"><summary>Yazıdaki alıntılar ({m.quotes.length})</summary>{m.quotes.map((q, k) => <button key={k} onClick={() => set({ title: q.text, source: q.source })}>{q.text.replace(/\*/g, '')}<small>{q.source} · {q.text.length} karakter</small></button>)}</details>
       )}
       {(s.kind === 'metin' || s.kind === 'fotograf') && m.lines.length > 0 && (
         <details className="st-pick"><summary>Yazıdaki vurgulu cümleler ({m.lines.length})</summary>{m.lines.map((q, k) => <button key={k} onClick={() => set({ title: q })}>{q.replace(/\*/g, '')}</button>)}</details>
       )}
-      {(s.kind === 'metin' || s.kind === 'kapanis') && <Field label="Alt metin" rows={3} value={s.body} onChange={(body) => set({ body })} />}
-      {(s.kind === 'kapak' || s.kind === 'kapanis') && <Field label="Yazar satırı" value={s.source} onChange={(source) => set({ source })} />}
-      {(s.kind === 'alinti' || game) && <Field label={s.kind === 'alinti' ? 'Kaynak' : 'Oyun bilgisi'} rows={2} value={s.source} onChange={(source) => set({ source })} />}
-      {(s.kind === 'metin' || s.kind === 'kapanis') && <Field label="Düğme" value={s.button} onChange={(button) => set({ button })} />}
+      {(s.kind === 'metin' || s.kind === 'kapanis') && <Field label="Alt metin" rows={3} value={s.body} onChange={(body) => set({ body })} eye={eye('body', 'Alt metin')} />}
+      {(s.kind === 'kapak' || s.kind === 'kapanis') && <Field label="Yazar satırı" value={s.source} onChange={(source) => set({ source })} eye={eye('source', 'Yazar satırı')} />}
+      {(s.kind === 'alinti' || game) && <Field label={s.kind === 'alinti' ? 'Kaynak' : 'Oyun bilgisi'} rows={2} value={s.source} onChange={(source) => set({ source })} eye={eye('source', s.kind === 'alinti' ? 'Kaynak' : 'Oyun bilgisi')} />}
+      {(s.kind === 'metin' || s.kind === 'kapanis') && <Field label="Düğme" value={s.button} onChange={(button) => set({ button })} eye={eye('button', 'Düğme')} />}
       {f === 'reel' && <label className="st-range"><span>{s.kind === 'oyun' ? 'Düşünme süresi' : 'Süre'}: {secs(s.sec)} sn</span><input type="range" min={1.5} max={10} step={0.5} value={s.sec} onChange={(e) => set({ sec: +e.target.value })} /></label>}
       {hasPhoto && <>
         <div className="st-photos">
@@ -112,8 +120,8 @@ function Inspector({ s, m, f, set }: { s: Slide; m: Material; f: Format; set: (p
         {s.photo && <>
           {kindOf(s.photo) === 's' && <p className="st-note">Bu dosya küçük olduğu için bulanıklaşmasın diye çerçeveli çizilir.</p>}
           <Range label="Yatay konum" min={0} max={1} value={s.fx} onChange={(fx) => set({ fx })} /><Range label="Dikey konum" min={0} max={1} value={s.fy} onChange={(fy) => set({ fy })} /><Range label="Yakınlaştır" min={1} max={2.5} value={s.zoom} onChange={(zoom) => set({ zoom })} />
-          <Field label="Görsel kredisi" rows={2} value={s.credit} onChange={(credit) => set({ credit })} />
-          {!s.credit && <p className="st-note warn">Kredi boş. CC BY lisanslı fotoğraflarda ad ve lisans yazılmalıdır.</p>}
+          <Field label="Görsel kredisi" rows={2} value={s.credit} onChange={(credit) => set({ credit })} eye={eye('credit', 'Görsel kredisi')} />
+          {(!s.credit || s.off?.credit) && <p className="st-note warn">Kredi görünmüyor. CC BY lisanslı fotoğraflarda ad ve lisans yazılmalıdır.</p>}
         </>}
       </>}
       {s.kind === 'oyun' && <>
@@ -130,9 +138,19 @@ function Inspector({ s, m, f, set }: { s: Slide; m: Material; f: Format; set: (p
         <label className="st-field"><span>Yazıdaki oyun / diyagram</span><select value={bi} onChange={(e) => { const x = m.boards[+e.target.value]; if (x) set({ ...boardFields(x) }); }}><option value={-1} disabled>Seçin…</option>{m.boards.map((x, k) => <option key={k} value={k}>{k + 1}. {x.name}{x.positions.length > 1 ? ` (${x.positions.length - 1} yarım hamle)` : ''}</option>)}</select></label>
         {b && b.positions.length > 1 && <div className="st-ply"><button aria-label="Önceki hamle" disabled={ply < 1} onClick={() => set(boardFields(b, ply - 1))}>‹</button><input aria-label="Hamle" type="range" min={0} max={b.positions.length - 1} value={Math.max(0, ply)} onChange={(e) => set(boardFields(b, +e.target.value))} /><button aria-label="Sonraki hamle" disabled={ply >= b.positions.length - 1} onClick={() => set(boardFields(b, ply + 1))}>›</button><span>{b.positions[Math.max(0, ply)].san ?? 'Başlangıç'}</span></div>}
         <Field label="FEN" value={s.fen} onChange={(fen) => set({ fen, last: '' })} />
-        <Field label="Oklar" value={s.arrows} onChange={(arrows) => set({ arrows })} hint="Örnek: e2e4 g1f3" />
+        <Field label="Oklar" value={s.arrows} onChange={(arrows) => set({ arrows })} hint="Örnek: e2e4 g1f3" eye={eye('arrows', 'Oklar')} />
         <label className="st-check"><input type="checkbox" checked={s.flip} onChange={(e) => set({ flip: e.target.checked })} /> Siyahın tarafından göster</label>
       </>}
+      {game && <div className="st-parts"><Row {...eye('coords', 'Tahta harf ve rakamları')} />{(s.last || s.kind === 'oyun') && <Row {...eye('last', 'Son hamlenin karesi')} />}{s.kind === 'oyun' && <><Row {...eye('timer', 'Geri sayım çizgisi')} /><Row {...eye('moves', 'Oynanan hamlenin yazısı')} /></>}</div>}
+      {s.kind === 'kapak' && (!s.photo || isSmall(s.photo)) && <Row {...eye('motif', 'Kare deseni')} />}
+      <h3>Alt bilgi</h3>
+      <Row {...eye('logo', 'Logo')} />
+      <Field label="Marka adı" value={s.brand ?? BRAND} onChange={(brand) => set({ brand })} eye={eye('brand', 'Marka adı')} hint="*yıldız arası* turuncu olur." />
+      <Field label="Sağ alt yazı" value={s.corner ?? cornerText(s, i, n, f)} onChange={(corner) => set({ corner })} eye={eye('corner', 'Sağ alt yazı')} hint={s.corner === undefined ? 'Slaydın sırasına göre kendiliğinden yazılır; değiştirirseniz sabit kalır.' : undefined}
+        extra={s.corner !== undefined && <button type="button" className="st-link" onClick={() => set({ corner: undefined })}>Otomatiğe dön</button>} />
+      <Row {...eye('rule', 'Alt çizgi')} />
+      {f === 'story' && <Row {...eye('sticker', 'Bağlantı çıkartması boşluğu')} />}
+      <button type="button" onClick={frameAll} disabled={n < 2}>Alt bilgiyi tümüne uygula</button>
     </div>
   );
 }
@@ -182,7 +200,7 @@ function Studio({ id, setId }: { id: string; setId: (id: string) => void }) {
   const move = (d: number) => setSlides((l) => { const x = [...l]; const [s] = x.splice(at, 1); x.splice(at + d, 0, s); return x; });
   const add = (kind: Kind) => {
     if (!m) return; const base = AUTO[format](a, m).find((s) => s.kind === kind) ?? AUTO.post(a, m).find((s) => s.kind === kind);
-    const s = base ?? blank(kind, { label: 'YAZIDAN', title: 'Metin' }); s.light = !!cur.light; setSlides((l) => [...l.slice(0, at + 1), s, ...l.slice(at + 1)]); setSel(s.id);
+    const s = withFrame(base ?? blank(kind, { label: 'YAZIDAN', title: 'Metin' }), { ...cur, corner: undefined }); s.light = !!cur.light; setSlides((l) => [...l.slice(0, at + 1), s, ...l.slice(at + 1)]); setSel(s.id);
   };
   const del = () => { const next = slides[at + 1] ?? slides[at - 1]; setSlides((l) => l.filter((s) => s.id !== cur.id)); setSel(next.id); };
   const reset = () => { if (!m || !confirm('Bu yazı için yaptığınız değişiklikler silinip post, story ve reel yeniden üretilsin mi?')) return; const sl = make(a, m); setSets(sl); setText(caption(a, sl[format], m)); setSel(''); };
@@ -237,14 +255,14 @@ function Studio({ id, setId }: { id: string; setId: (id: string) => void }) {
             {format !== 'reel' && <Icon label="Yalnızca bunu indir" onClick={one} disabled={busy}><Download size={18} /></Icon>}
           </div>
           {format === 'reel' ? <Player key={id} slides={slides} at={at} onScene={(i) => setSel(slides[i].id)} onError={setMsg} /> : <Canvas s={cur} i={at} n={slides.length} f={format} guide={format === 'story'} onError={setMsg} />}
-          {format === 'story' && <p className="st-note">Kesik çizgili alan indirilen görselde görünmez; hikâyede bağlantı çıkartmasını oraya koyun.</p>}
+          {format === 'story' && !cur.off?.sticker && <p className="st-note">Kesik çizgili alan indirilen görselde görünmez; hikâyede bağlantı çıkartmasını oraya koyun.</p>}
           {format === 'reel' && <p className="st-note">Video sessizdir; müziği Instagram’da ekleyin. {total > 90 && 'Uzunluk 90 saniyeyi geçiyor.'}</p>}
         </section>
         <aside className="st-side">
           <h2>{at + 1}. {UNIT[format]} · {KIND_NAME[cur.kind]}</h2>
           <div className="st-theme"><div className="st-icons"><Icon label={cur.light ? 'Koyu temaya geç' : 'Açık temaya geç'} onClick={() => set({ light: !cur.light })}>{cur.light ? <Moon size={18} /> : <Sun size={18} />}</Icon></div>
             <button disabled={slides.every((s) => !!s.light === !!cur.light)} onClick={() => setSlides((l) => l.map((s) => ({ ...s, light: !!cur.light })))}>Tümüne uygula</button></div>
-          <Inspector key={cur.id} s={cur} m={m} f={format} set={set} />
+          <Inspector key={cur.id} s={cur} i={at} n={slides.length} m={m} f={format} set={set} frameAll={() => { setSlides((l) => l.map((s) => withFrame(s, cur))); setMsg('Alt bilgi ayarları bu biçimdeki bütün slaytlara uygulandı.'); }} />
           <h2>Gönderi açıklaması</h2>
           <div className="st-form"><textarea aria-label="Gönderi açıklaması" rows={12} value={text} onChange={(e) => setText(e.target.value)} />
             <p className={`st-note${text.length > 2200 ? ' warn' : ''}`}>{text.length} / 2200 karakter</p>

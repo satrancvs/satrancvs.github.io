@@ -13,7 +13,19 @@ export type Slide = {
   light: boolean;
   /** Reel: sahnenin süresi (sn). `oyun` sahnesinde sorunun ekranda kaldığı süre; ardından `line` hamleleri `moveSec` aralıkla oynanır. */
   sec: number; line: Position[]; moveSec: number;
+  /** Gizlenen öğeler (metni silinmez, geri açılabilir). */
+  off?: Partial<Record<Part, boolean>>;
+  /** Alt bilgi: marka adı (`*…*` turuncu) ve sağdaki yazı; yoksa varsayılan / otomatik (`cornerText`). */
+  brand?: string; corner?: string;
 };
+/** Görselde çizilen ve sağ panelden tek tek gizlenebilen öğeler. */
+export type Part = 'label' | 'labelBg' | 'title' | 'body' | 'source' | 'button' | 'credit' | 'arrows' | 'motif' | 'quote' | 'coords' | 'last' | 'timer' | 'moves' | 'sticker' | 'rule' | 'logo' | 'brand' | 'corner';
+export const FRAME: Part[] = ['rule', 'logo', 'brand', 'corner'];
+export const BRAND = 'SATRANÇ *VS.*';
+/** Sağ alttaki yazının otomatik hali: karuselin ilk slaydında KAYDIR, ortadakilerde sıra, sonda ve öteki biçimlerde hesap adı. */
+export const cornerText = (s: Slide, i: number, n: number, f: Format) => (f !== 'post' || s.kind === 'kapanis' || n < 2 ? '@SATRANCVS' : i === 0 ? 'KAYDIR →' : `${i + 1} / ${n}`);
+/** Bir slaydın alt bilgi ayarları (ötekilere uygulamak için). */
+export const withFrame = (to: Slide, from: Slide): Slide => ({ ...to, brand: from.brand, corner: from.corner, off: { ...to.off, ...Object.fromEntries(FRAME.map((k) => [k, !!from.off?.[k]])) } });
 export const KIND_NAME: Record<Kind, string> = { kapak: 'Kapak', metin: 'Metin', alinti: 'Alıntı', konum: 'Konum', fotograf: 'Fotoğraf', kapanis: 'Kapanış', oyun: 'Oynayan tahta' };
 
 let n = 0;
