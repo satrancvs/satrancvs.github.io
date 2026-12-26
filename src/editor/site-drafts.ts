@@ -2,7 +2,7 @@
 import data from '../data/articles.json';
 import type { Meta } from './store';
 
-type Entry = { id: string; slug: string; title: string; dek?: string; author?: string; translator?: string; cat?: string; date?: string; unlisted?: boolean; draft?: boolean };
+type Entry = { id: string; slug: string; title: string; dek?: string; excerpt?: string; author?: string; translator?: string; cat?: string; date?: string; unlisted?: boolean; draft?: boolean };
 // Gövdeler yalnızca açılınca yüklenir (ayrı parçalar).
 const FILES = import.meta.glob('../content/**/*.md', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
 // Dosya adı id'den farklı olanlar (bkz. src/data/articles.ts); kitap bölümleri adresten bulunur.
@@ -24,7 +24,7 @@ const listOf = (want: (a: Entry) => boolean): SiteDraft[] => (data as Entry[])
   .filter((a) => want(a) && fileOf(a) in FILES)
   .map((a) => ({
     id: a.id, title: a.title, group: hidden(a) ? groupOf(a) : PUBLISHED_GROUP, file: fileOf(a),
-    meta: { title: a.title, dek: a.dek, author: a.author, translator: a.translator, cat: a.cat, date: a.date, slug: a.slug },
+    meta: { title: a.title, dek: a.dek ?? a.excerpt, author: a.author, translator: a.translator, cat: a.cat, date: a.date, slug: a.slug },
   }));
 
 export const siteDrafts: SiteDraft[] = listOf(hidden)
