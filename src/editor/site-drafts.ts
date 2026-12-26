@@ -50,6 +50,12 @@ export const fillDeks = (s: State): State => {
   }) };
 };
 
+/** Yayındaki yazının depodaki dosyası (editörden yayınlama); yayında değilse null. */
+export const publishPath = (draftId?: string): string | null => { const d = sitePublished.find((x) => x.id === draftId); return d ? d.file.replace('../content/', 'src/content/') : null; };
+
+/** `check-games.allow.json`'daki dosya adı (`src/content`'e göre): sitede izin verilmiş notlar kopyada da hata sayılmasın. */
+export const contentName = (draftId?: string) => [...siteDrafts, ...sitePublished].find((x) => x.id === draftId)?.file.replace('../content/', '');
+
 export const loadDraft = (d: SiteDraft): Promise<string> => FILES[d.file]();
 
 /** Paylaşım stüdyosu (`/studyo/`): yayındaki ya da taslak herhangi bir yazının gövdesi (gövdesi yoksa boş). */

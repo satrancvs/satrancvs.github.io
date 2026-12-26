@@ -4,7 +4,8 @@ import { get, set } from 'idb-keyval';
 import type { Cmt } from './comments-core';
 export type Meta = { title?: string; dek?: string; author?: string; translator?: string; cat?: string; date?: string; slug?: string; comments?: Cmt[] };
 import type { Remote, Tomb } from './shared-core';
-export type FNode = { id: string; parentId: string | null; type: 'folder' | 'file'; name: string; content: string; updatedAt: number; meta?: Meta; remote?: Remote; draftId?: string };
+import type { SiteBase } from './publish-core';
+export type FNode = { id: string; parentId: string | null; type: 'folder' | 'file'; name: string; content: string; updatedAt: number; meta?: Meta; remote?: Remote; draftId?: string; site?: SiteBase };
 export type State = { nodes: FNode[]; openId: string | null; sharedDeleted?: Tomb[] };
 
 const KEY = 'sv-editor-tree-v1';

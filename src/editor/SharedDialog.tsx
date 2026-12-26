@@ -43,7 +43,7 @@ export default function SharedDialog({ open, onClose, status, nameOf, onSync, on
             </div>
           )}
           <div className="ed-lbl">GitHub erişim anahtarı {has && <em>(kayıtlı)</em>}</div>
-          <p>Yazabilmek için kendi GitHub hesabınızdan bir <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">ince ayarlı anahtar</a> oluşturun: yalnızca bu depo, izin <b>Contents: Read and write</b>. Anahtar yalnızca bu tarayıcıda saklanır, sitede ya da depoda yer almaz. Anahtarsız yalnızca okuyabilirsiniz.</p>
+          <p>Paylaşılan klasöre yazmak ve yazıları sitede yayınlamak için deponun sahibi olan GitHub hesabından (<code>satrancvs</code>) bir <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">ince ayarlı anahtar</a> oluşturun: yalnızca bu depo, izin <b>Contents: Read and write</b>. Anahtar yalnızca bu tarayıcıda saklanır, sitede ya da depoda yer almaz. Bu anahtarla site de değiştirilebilir; kimseyle paylaşmayın. Anahtarsız yalnızca okuyabilirsiniz.</p>
           <div className="ed-token">
             <input type="password" autoComplete="off" placeholder={has ? '•••••••• (değiştirmek için yenisini yapıştırın)' : 'github_pat_…'} value={tok} onChange={(e) => setTok(e.target.value)} aria-label="GitHub erişim anahtarı" />
             <button className="ed-btn" disabled={!tok.trim()} onClick={save}>Kaydet</button>
