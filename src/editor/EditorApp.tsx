@@ -239,8 +239,13 @@ export default function EditorApp() {
   // Sitedeki yayınlanmamış yazı: ilk açılışta yerel bir kopya (başlık/dek/yazar dahil) "Site taslakları" klasörüne konur; sonra aynı kopya açılır.
   const openDraft = async (id: string) => {
     const copy = stRef.current?.nodes.find((n) => n.draftId === id);
-    if (copy) { update((n) => n, copy.id); setShowTree(false); return; }
     const d = [...siteDrafts, ...sitePublished].find((x) => x.id === id);
+    if (copy) {
+      // Dek'i hiç gelmemiş eski kopya (yazının dek'i `excerpt` alanındaysa) sitedekiyle tamamlanır; elle silinen dek ('') olduğu gibi kalır.
+      const dek = copy.meta?.dek === undefined ? d?.meta.dek : undefined;
+      update((ns) => (dek ? ns.map((n) => (n.id === copy.id ? { ...n, meta: { ...n.meta, dek }, updatedAt: Date.now() } : n)) : ns), copy.id);
+      setShowTree(false); return;
+    }
     if (!d) return;
     const content = await loadDraft(d);
     const to = copyTarget(d);
