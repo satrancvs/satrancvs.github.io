@@ -3,7 +3,7 @@ import { PanelLeftClose, ChevronDown, ChevronRight, FilePlus2, FileText, Folder,
 import { Cloud as CloudIcon } from 'lucide-react';
 import { childrenOf, type FNode } from './store';
 import { SHARED_ROOT } from './shared-core';
-import { siteDrafts } from './site-drafts';
+import { siteDrafts, sitePublished, type SiteDraft } from './site-drafts';
 
 type Props = {
   nodes: FNode[]; openId: string | null; onOpen: (id: string) => void;
@@ -45,6 +45,14 @@ export default function FileTree(p: Props) {
       </div>
     );
   };
+  const siteItem = (d: SiteDraft) => {
+    const copy = p.nodes.find((n) => n.draftId === d.id);
+    return (
+      <button key={d.id} className={`ed-draft${copy && p.openId === copy.id ? ' on' : ''}`} onClick={() => p.onOpenDraft(d.id)} title={`${d.title}\n${copy ? 'Açık kopya var: açılır' : 'Yerel bir kopya olarak açılır (siteye dokunulmaz)'}`}>
+        <FileText size={14} /> <span>{d.title}</span>{copy && <em>açık</em>}
+      </button>
+    );
+  };
   return (
     <div className="ed-tree">
       <div className="ed-tree-head">
@@ -68,16 +76,11 @@ export default function FileTree(p: Props) {
         {[...new Set(siteDrafts.map((d) => d.group))].map((g, i) => (
           <details key={g} open={i === 0}>
             <summary>{g}</summary>
-            {siteDrafts.filter((d) => d.group === g).map((d) => {
-              const copy = p.nodes.find((n) => n.draftId === d.id);
-              return (
-                <button key={d.id} className={`ed-draft${copy && p.openId === copy.id ? ' on' : ''}`} onClick={() => p.onOpenDraft(d.id)} title={copy ? 'Açık kopya var: açılır' : 'Yerel bir kopya olarak açılır (siteye dokunulmaz)'}>
-                  <FileText size={14} /> <span>{d.title}</span>{copy && <em>açık</em>}
-                </button>
-              );
-            })}
+            {siteDrafts.filter((d) => d.group === g).map(siteItem)}
           </details>
         ))}
+        <div className="ed-drafts-h pub">Sitedeki yayınlanmış yazılar</div>
+        <div className="ed-published">{sitePublished.map(siteItem)}</div>
       </div>
       <div className="ed-tree-foot">{target ? 'Yeni öğe seçili klasöre eklenir' : 'Yeni öğe en üst düzeye eklenir'}</div>
     </div>
