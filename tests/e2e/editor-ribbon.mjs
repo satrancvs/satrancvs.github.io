@@ -40,18 +40,18 @@ for (const m of ['Dosya', 'Yardım']) {
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT.replace('.png', `-${m}.png`), clip: { x: 0, y: 0, width: 420, height: 420 } });
   await page.keyboard.press('Escape'); await page.waitForSelector('[role=menu]', { state: 'detached' });
 }
-assert.equal(new Set(all).size, all.length, 'yinelenen komut: ' + all.filter((x, i) => all.indexOf(x) !== i)); console.log(`ok   ${all.length} commands, none repeated`);
+assert.equal(new Set(all).size, all.length, 'yinelenen komut: ' + all.filter((x, i) => all.indexOf(x) !== i)); assert.ok(!all.includes('Şiir')); console.log(`ok   ${all.length} commands, none repeated`);
 
 // yeni bloklar önizlemede gerçekten çizilir
 await page.click('.cm-content'); await page.keyboard.press('Control+a'); await page.keyboard.insertText('Giriş paragrafı.');
 page.on('dialog', (d) => d.accept('https://www.youtube.com/watch?v=ck6lcXo7vMA&t=1m5s'));
-for (const [t, ls] of [['Ekle', ['Şiir', 'Fotoğraf sırası', 'YouTube videosu', 'Tablo', 'Ayırıcı çizgi']], ['Satranç', ['Diyagram sırası']]]) for (const l of ls) { await page.click(`.rt >> text=${t}`); await page.click(`.rbody >> text=${l}`); }
+for (const [t, ls] of [['Ekle', ['Fotoğraf sırası', 'YouTube videosu', 'Tablo', 'Ayırıcı çizgi']], ['Satranç', ['Diyagram sırası']]]) for (const l of ls) { await page.click(`.rt >> text=${t}`); await page.click(`.rbody >> text=${l}`); }
 await page.click('.rt >> text=Görünüm'); if (!(await page.$('.ed-preview'))) await page.click('.rbody >> text=Önizleme');
 assert.deepEqual((await page.$$eval('.ed-rtabs button:not([aria-label])', (b) => b.map((x) => x.textContent.replace(/ \(\d+\)$/, '')))).filter((t) => /\p{L}/u.test(t)), ['Önizleme', 'Anahat', 'Tahta', 'Yorumlar', 'Sorunlar']); console.log('ok   right panel tab order');
 const fr = page.frameLocator('iframe[src*="preview"]');
-for (const q of ['.quote-poem', '.fig-row', 'iframe[src*="ck6lcXo7vMA?start=65"]', '.art-table', '.art-hr', '.art-fen-row']) { await fr.locator(q).first().waitFor({ state: 'attached', timeout: 15000 }); }
+for (const q of ['.fig-row', 'iframe[src*="ck6lcXo7vMA?start=65"]', '.art-table', '.art-hr', '.art-fen-row']) { await fr.locator(q).first().waitFor({ state: 'attached', timeout: 15000 }); }
 console.log('ok   every new block renders in the preview');
-if (process.env.SHOT) { await fr.locator('.quote-poem').first().scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await page.screenshot({ path: process.env.SHOT.replace('.png', '-blok.png') }); }
+if (process.env.SHOT) { await fr.locator('.fig-row').first().scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await page.screenshot({ path: process.env.SHOT.replace('.png', '-blok.png') }); }
 // seçili metin alıntıya çevrilir
 await page.click('.cm-content'); await page.keyboard.press('Control+a'); await page.keyboard.insertText('Seçili cümle.'); await page.keyboard.press('Control+a');
 await page.click('.rt >> text=Ekle'); await page.click('.rbody >> text=Alıntı');

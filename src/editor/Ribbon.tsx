@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertCircle, Bold, BookOpen, ChevronDown, ChevronUp, Code2, Columns2, Dumbbell, Ellipsis, Eye, Feather, FileText, Grid2x2, Heading2, Heading3, Highlighter, Image as ImageIcon, Images, Italic, Link2, List, ListOrdered, LocateFixed, MessageSquarePlus, Minus, PanelLeft, PlayCircle, Puzzle, Quote, Redo2, Search, SpellCheck, Square, Swords, Table, Undo2, Youtube } from 'lucide-react';
+import { AlertCircle, Bold, BookOpen, ChevronDown, ChevronUp, Code2, Columns2, Dumbbell, Ellipsis, Eye, FileText, Grid2x2, Heading2, Heading3, Highlighter, Image as ImageIcon, Images, Italic, Link2, List, ListOrdered, LocateFixed, MessageSquarePlus, Minus, PanelLeft, PlayCircle, Puzzle, Quote, Redo2, Search, SpellCheck, Square, Swords, Table, Undo2, Youtube } from 'lucide-react';
 
 export type Actions = Record<string, () => void>;
 
@@ -49,7 +49,6 @@ export default function Ribbon({ a, flags, collapsed, onToggle }: { a: Actions; 
         {tab === 'ekle' && (<>
           <Group name="Kutu">
             <Btn icon={<Quote size={s} />} label="Alıntı" hint="metin seçiliyse seçimi alıntı yapar" onClick={a.insQuote} />
-            <Btn icon={<Feather size={s} />} label="Şiir" hint="alıntı kutusunda italik dizeler" onClick={a.insPoem} />
             <Btn icon={<Dumbbell size={s} />} label="Çalışma" hint="soru kutusu" onClick={a.insExercise} />
           </Group>
           <Group name="Görsel">
