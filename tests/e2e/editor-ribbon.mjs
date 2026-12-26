@@ -47,6 +47,7 @@ await page.click('.cm-content'); await page.keyboard.press('Control+a'); await p
 page.on('dialog', (d) => d.accept('https://www.youtube.com/watch?v=ck6lcXo7vMA&t=1m5s'));
 for (const [t, ls] of [['Ekle', ['Şiir', 'Fotoğraf sırası', 'YouTube videosu', 'Tablo', 'Ayırıcı çizgi']], ['Satranç', ['Diyagram sırası']]]) for (const l of ls) { await page.click(`.rt >> text=${t}`); await page.click(`.rbody >> text=${l}`); }
 await page.click('.rt >> text=Görünüm'); if (!(await page.$('.ed-preview'))) await page.click('.rbody >> text=Önizleme');
+assert.deepEqual((await page.$$eval('.ed-rtabs button:not([aria-label])', (b) => b.map((x) => x.textContent.replace(/ \(\d+\)$/, '')))).filter((t) => /\p{L}/u.test(t)), ['Önizleme', 'Anahat', 'Tahta', 'Yorumlar', 'Sorunlar']); console.log('ok   right panel tab order');
 const fr = page.frameLocator('iframe[src*="preview"]');
 for (const q of ['.quote-poem', '.fig-row', 'iframe[src*="ck6lcXo7vMA?start=65"]', '.art-table', '.art-hr', '.art-fen-row']) { await fr.locator(q).first().waitFor({ state: 'attached', timeout: 15000 }); }
 console.log('ok   every new block renders in the preview');
