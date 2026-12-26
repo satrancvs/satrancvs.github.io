@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { extract, mainline, plain, creditOf, accentTitle } from '../src/studio/extract.ts';
+import { extract, TOP_PHOTO, mainline, plain, creditOf, accentTitle } from '../src/studio/extract.ts';
 import { autoSlides, autoReel, autoStory, sceneSec, caption } from '../src/studio/slides.ts';
 
 const ARTICLES = JSON.parse(fs.readFileSync(new URL('../src/data/articles.json', import.meta.url)));
@@ -27,6 +27,15 @@ test('a real article gives a full carousel', () => {
   const s = autoSlides(a, m);
   assert.deepEqual(s.map((x) => x.kind), ['kapak', 'metin', 'alinti', 'konum', 'fotograf', 'kapanis']);
   assert.ok(caption(a, s, m).includes('Oğul Köseoğlu'));
+});
+test('the photo at the top of the Timman page (in code, not in the text) comes first, with the credit shown on the site', () => {
+  const [a, m] = get('kapak', 'mar-del-plata-1982');
+  assert.equal(m.photos[0].src, 'images/jan-timman-1973.jpg'); assert.equal(m.photos[0].credit, 'Fotoğraf: Rob Mieremet / Anefo · CC0 1.0 (Kamu Bağışı)');
+  assert.equal(autoSlides(a, m)[0].photo, m.photos[0].src);
+  const src = fs.readFileSync(new URL('../src/components/PhotoCredit.tsx', import.meta.url), 'utf8');
+  assert.ok(src.includes(TOP_PHOTO.src) && src.includes(TOP_PHOTO.alt));
+  assert.equal(plain(src.match(/<p className[^\n]*\n([\s\S]*?)<\/p>/)[1].replace(/\{' '\}/g, ' ')), TOP_PHOTO.caption);
+  assert.equal(extract({ ...a, photo: false }, '').photos.length, 0);
 });
 test('puzzle marker decides the board position (Palavan – Euwe: Black to move, seen from Black)', () => {
   const [, m] = get('palavan', 'selim-palavan'); const b = m.boards.find((x) => x.puzzle);

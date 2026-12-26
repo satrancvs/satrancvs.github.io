@@ -41,3 +41,4 @@
 .st .st-brand small { font: 500 12px/1 'JetBrains Mono', monospace; letter-spacing: .2em; text-transform: uppercase; padding-left: 12px; border-left: 1px solid #3a3029; line-height: 22px; }
 .st-top select { flex: 1 1 100%; }
 }
+.st-icons button { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; }
