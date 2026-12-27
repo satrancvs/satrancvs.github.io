@@ -85,10 +85,15 @@
 .st-parts { display: flex; flex-direction: column; gap: 4px; } .st-form h3 { margin: 12px 0 0; padding-top: 16px; border-top: 1px solid #2E2620; font-size: 14px; font-weight: 600; }
 
 /* Açılış ekranı: sayılar */
-.sg-issues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; } .sg-issues a { display: block; }
-.sg-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; border-radius: 4px; overflow: hidden; margin-bottom: 12px; } .sg-strip .sg-pic { aspect-ratio: 4 / 5; margin: 0; border-radius: 0; } .sg-strip .sg-pic canvas { height: auto; width: 92%; }
-.sg-issues strong { display: block; font: 300 29px/1.1 Fraunces, serif; letter-spacing: -.015em; margin-bottom: 5px; transition: color .2s; } .sg-issues a > span:last-child { color: #A89A88; }
-@media (max-width: 640px) { .sg-issues { grid-template-columns: minmax(0, 1fr); } }
+.sg-issues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; } .sg-issues a { display: flex; align-items: flex-end; gap: 24px; }
+.sg-page { position: relative; flex: none; width: 240px; aspect-ratio: 210 / 297; overflow: hidden; container-type: inline-size; background: #0E0C0A; color: #F1E9DC; box-shadow: 0 0 0 1px #3a3029, 0 14px 34px rgba(0, 0, 0, .5); }
+.sg-page .sg-pic { position: absolute; inset: 0; aspect-ratio: auto; margin: 0; border-radius: 0; } .sg-page::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0E0C0Ae6, #0E0C0A00 34%, #0E0C0A00 48%, #0E0C0Af2 88%); }
+.sg-mast, .sg-no, .sg-line { position: absolute; z-index: 1; left: 7cqw; right: 7cqw; font-family: Fraunces, serif; } .sg-page em { color: #E3A65C; }
+.sg-mast { top: 5cqw; font-size: 17.5cqw; font-weight: 300; line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
+.sg-no { top: 25cqw; display: flex; justify-content: space-between; font: 500 4.1cqw/1.2 'JetBrains Mono', monospace; }
+.sg-line { bottom: 7cqw; font-size: 9.6cqw; font-weight: 300; line-height: 1.12; letter-spacing: -.015em; }
+.sg-about strong { display: block; font: 300 29px/1.1 Fraunces, serif; letter-spacing: -.015em; margin-bottom: 5px; transition: color .2s; } .sg-about > span { color: #A89A88; }
+@media (max-width: 640px) { .sg-issues { gap: 24px 14px; } .sg-issues a { display: block; } .sg-page { display: block; width: 100%; margin-bottom: 12px; } }
 
 /* Kitabın bölümleri: “Satranca ilk adım” sayfasının altında; başlık ilk ekranda görünür, sayfa aşağı kayar. */
 .st-book { padding: 22px 24px 56px; border-top: 1px solid #2E2620; } .st-book a { color: inherit; text-decoration: none; } .st-book .sg-head a { color: #E3A65C; text-decoration: underline; text-underline-offset: 3px; }

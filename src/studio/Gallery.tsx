@@ -4,7 +4,7 @@ import { loadBody } from '../editor/site-drafts';
 import { toTypography } from '../lib/curly.js';
 import { drawBoard, inColor, kindOf } from './draw';
 import type { IssueEntry } from './issues';
-import { extract, TOP_PHOTO, type Board, type Entry } from './extract';
+import { accentTitle, extract, TOP_PHOTO, type Board, type Entry } from './extract';
 
 type Pic = { src: string } | { board: Board } | null;
 /** Kartın görseli: yazının ilk fotoğrafı; yoksa ilk oyunu/diyagramı; o da yoksa marka deseni (null). */
@@ -38,6 +38,14 @@ const corners = (a: Entry) => (a.cats ?? (a.cat ? [a.cat] : [])).join(' · ');
 const info = (x: IssueEntry) => `${x.whole.period} · ${x.whole.items.length} yazı${x.whole.upcoming ? ' · Hazırlanıyor' : ''}`;
 let lastY = 0; // Yazıdan menüye dönünce kalınan yer.
 
+/** Sayının küçük resmi: dergi PDF'inin ilk sayfası gibi, A4 oranında tek kapak (kapak yazısının fotoğrafı ve başlığı). */
+function Cover({ x }: { x: IssueEntry }) {
+  const a = x.whole.items[0]; const [head, em] = accentTitle(a).split('*');
+  return <span className="sg-page" aria-hidden><Picture a={a} />
+    <span className="sg-mast">Satranç <em>vs.</em></span><span className="sg-no"><span>Sayı {x.whole.no}</span><span>{x.whole.period}</span></span>
+    <span className="sg-line">{head}{em && <em>{em}</em>}</span></span>;
+}
+
 export default function Gallery({ issues, onOpen }: { issues: IssueEntry[]; onOpen: (id: string) => void }) {
   useLayoutEffect(() => { window.scrollTo(0, lastY); }, []);
   const open = (id: string) => (e: React.MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); lastY = window.scrollY; onOpen(id); };
@@ -54,8 +62,7 @@ export default function Gallery({ issues, onOpen }: { issues: IssueEntry[]; onOp
         <section id="sayilar" aria-labelledby="sayilar-h">
           <div className="sg-head"><h2 id="sayilar-h">Sayılar</h2><p>Bütün sayı için tek içerik</p></div>
           <ul className="sg-issues">{issues.map((x) => <li key={x.id}><a href={`?yazi=${x.id}`} onClick={open(x.id)}>
-            <span className="sg-strip">{x.whole.items.slice(0, 4).map((a) => <Picture key={a.id} a={a} />)}</span>
-            <strong>{x.title}</strong><span>{info(x)}</span></a></li>)}</ul>
+            <Cover x={x} /><span className="sg-about"><strong>{x.title}</strong><span>{info(x)}</span></span></a></li>)}</ul>
         </section>
         {issues.map((x) => <section key={x.id} id={x.id} aria-labelledby={`${x.id}-h`}>
           <div className="sg-head"><h2 id={`${x.id}-h`}>{x.title}</h2><p>{info(x)}</p></div>
