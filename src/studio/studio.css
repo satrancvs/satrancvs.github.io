@@ -89,7 +89,8 @@
 .sg-page { position: relative; display: block; margin-bottom: 16px; aspect-ratio: 210 / 297; overflow: hidden; container-type: inline-size; background: #0E0C0A; color: #F1E9DC; box-shadow: 0 0 0 1px #3a3029, 0 14px 34px rgba(0, 0, 0, .5); }
 .sg-page .sg-pic { position: absolute; inset: 0; aspect-ratio: auto; margin: 0; border-radius: 0; } .sg-page::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0E0C0Ae6, #0E0C0A00 34%, #0E0C0A00 48%, #0E0C0Af2 88%); }
 .sg-mast, .sg-no, .sg-line { position: absolute; z-index: 1; left: 7cqw; right: 7cqw; font-family: Fraunces, serif; } .sg-page em { color: #E3A65C; }
-.sg-mast { top: 5cqw; font-size: 17.5cqw; font-weight: 300; line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
+.sg-mast { top: 6cqw; display: flex; align-items: center; gap: 3.5cqw; font-size: 15.5cqw; font-weight: 300; line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
+.sg-mast img { flex: none; width: 13cqw; height: 13cqw; }
 .sg-no { top: 25cqw; display: flex; justify-content: space-between; font: 500 4.1cqw/1.2 'JetBrains Mono', monospace; }
 .sg-line { bottom: 7cqw; font-size: 9.6cqw; font-weight: 300; line-height: 1.12; letter-spacing: -.015em; }
 .sg-about strong { display: block; font: 300 29px/1.1 Fraunces, serif; letter-spacing: -.015em; margin-bottom: 5px; transition: color .2s; } .sg-about > span { color: #A89A88; }

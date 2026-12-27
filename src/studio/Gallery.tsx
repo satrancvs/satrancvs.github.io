@@ -42,7 +42,7 @@ let lastY = 0; // Yazıdan menüye dönünce kalınan yer.
 function Cover({ x }: { x: IssueEntry }) {
   const a = x.whole.items[0]; const [head, em] = accentTitle(a).split('*');
   return <span className="sg-page" aria-hidden><Picture a={a} />
-    <span className="sg-mast">Satranç <em>vs.</em></span><span className="sg-no"><span>Sayı {x.whole.no}</span><span>{x.whole.period}</span></span>
+    <span className="sg-mast"><img src="/favicon.svg" alt="" /><span>Satranç <em>vs.</em></span></span><span className="sg-no"><span>Sayı {x.whole.no}</span><span>{x.whole.period}</span></span>
     <span className="sg-line">{head}{em && <em>{em}</em>}</span></span>;
 }
 
