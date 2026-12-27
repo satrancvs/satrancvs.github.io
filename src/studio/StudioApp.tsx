@@ -185,6 +185,11 @@ function Studio({ id, setId }: { id: string; setId: (id: string) => void }) {
   const loaded = useRef(''); const pending = useRef<(() => void) | null>(null);
   // Yazıdan (menüye ya da başka yazıya) çıkarken bekleyen kayıt hemen yazılır, süren video üretimi durur.
   useEffect(() => () => { pending.current?.(); pending.current = null; stop.current?.abort(); }, [id]);
+  // Sayfa yenilenir, kapanır ya da telefonda arka plana geçerken de.
+  useEffect(() => {
+    const flush = () => pending.current?.(); const hide = () => { if (document.hidden) flush(); };
+    addEventListener('pagehide', flush); document.addEventListener('visibilitychange', hide); return () => { removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', hide); };
+  }, []);
   useEffect(() => {
     let live = true; setM(null); loaded.current = '';
     window.scrollTo(0, 0);

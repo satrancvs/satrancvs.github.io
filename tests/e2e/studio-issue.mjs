@@ -19,7 +19,7 @@ await Promise.all([['sayi-1', 9], ['sayi-2', 8]].map(async ([id, n]) => {
   }
   await page.click('.st-tabs button:has-text("Reel")'); await page.waitForTimeout(200); await ready(page); assert.equal(await count(page), n + 3);
   await page.click('.st-tabs button:has-text("Story")'); await page.waitForTimeout(200); await page.selectOption('.st-add', { index: (await page.$$eval('.st-add option', (o) => o.length)) - 1 }); assert.equal(await count(page), 6);
-  await page.selectOption('.st-add', 'alinti'); assert.equal(await count(page), 7); assert.match(await page.textContent('.st-side h2'), /Alıntı/); await page.waitForTimeout(500);
+  await page.selectOption('.st-add', 'alinti'); assert.equal(await count(page), 7); assert.match(await page.textContent('.st-side h2'), /Alıntı/); // hemen yenile: bekleyen kayıt kaybolmamalı
   await page.reload(); await ready(page); await page.click('.st-tabs button:has-text("Story")'); assert.equal(await count(page), 7); console.log(`ok   ${id}: post, story, reel; zip; add an article; saved`);
 }));
 assert.deepEqual(errors, []); await browser.close(); console.log('passed');
