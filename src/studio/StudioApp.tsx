@@ -5,7 +5,9 @@ import data from '../data/articles.json';
 import { loadBody } from '../editor/site-drafts';
 import { download } from '../editor/export';
 import { extract, type Entry, type Material } from './extract';
-import { AUTO, blank, boardFields, BRAND, caption, cornerText, FORMAT_NAME, KIND_NAME, playFields, sceneSec, withFrame, type Format, type Kind, type Part, type Slide } from './slides';
+import { toTypography } from '../lib/curly.js';
+import { BOOK, captionFor, isChapter, isIssue, issueMaterial, issuesOf, partSlide, partsOf, slidesFor } from './issues';
+import { blank, boardFields, BRAND, cornerText, FORMAT_NAME, KIND_NAME, playFields, sceneSec, withFrame, type Format, type Kind, type Part, type Slide } from './slides';
 import { BOX, drawSlide, isSmall, kindOf, prepareReel, slideBlob, stickerGuide, type Reel } from './draw';
 import Gallery from './Gallery';
 import './studio.css';
@@ -13,14 +15,20 @@ import './studio.css';
 /** Metinsiz düğme: adı ipucunda ve ekran okuyucuda. */
 const Icon = ({ label, children, ...p }: { label: string; children: React.ReactNode; onClick: () => void; disabled?: boolean }) => <button type="button" title={label} aria-label={label} {...p}>{children}</button>;
 
-const ENTRIES = data as Entry[];
-const GROUPS: [string, Entry[]][] = [['Yayında', ENTRIES.filter((a) => !a.draft && !a.unlisted)], ['Yayınlanmamış', ENTRIES.filter((a) => a.draft || a.unlisted)]];
+const ARTICLES = data as Entry[];
+const ISSUES = issuesOf(ARTICLES).reverse(); // yeniden eskiye
+const ENTRIES: Entry[] = [...ISSUES, ...ARTICLES];
+const CHAPTERS = ARTICLES.filter(isChapter);
+const GROUPS: [string, Entry[]][] = [['Sayılar', ISSUES], ...ISSUES.map((x): [string, Entry[]] => [x.title, x.whole.items]), ['Satranca ilk adım: bölümler', CHAPTERS]];
 const KEY = (id: string) => `sv-studio:${id}`;
 type Sets = Record<Format, Slide[]>;
 type Saved = { sets: Sets; text: string };
 const FORMATS: Format[] = ['post', 'story', 'reel'];
 const UNIT: Record<Format, string> = { post: 'slayt', story: 'kare', reel: 'sahne' };
-const make = (a: Entry, m: Material): Sets => ({ post: AUTO.post(a, m), story: AUTO.story(a, m), reel: AUTO.reel(a, m) });
+const make = (a: Entry, m: Material): Sets => ({ post: slidesFor(a, m, 'post'), story: slidesFor(a, m, 'story'), reel: slidesFor(a, m, 'reel') });
+const materialOf = async (a: Entry) => extract(a, await loadBody(a), (src) => (kindOf(src) ?? 'h') !== 'h');
+/** Yazının malzemesi; sayıda bütün yazılarınki bir arada. */
+const load = async (a: Entry): Promise<Material> => (isIssue(a) ? issueMaterial(await Promise.all(a.whole.items.map(async (x) => ({ a: x, m: await materialOf(x) })))) : materialOf(a));
 const secs = (n: number) => n.toLocaleString('tr', { maximumFractionDigits: 1 });
 const read = (id: string): Saved | null => { try { return JSON.parse(localStorage.getItem(KEY(id)) ?? 'null'); } catch { return null; } };
 const MAX = 20; // Instagram karusel sınırı
@@ -101,11 +109,12 @@ function Inspector({ s, i, n, m, f, set, frameAll }: { s: Slide; i: number; n: n
       <Field label={s.kind === 'alinti' ? 'Alıntı' : 'Başlık / metin'} rows={5} value={s.title} onChange={(title) => set({ title })} hint="*yıldız arası* turuncu italik olur. Punto metne göre kendiliğinden ayarlanır." eye={eye('title', s.kind === 'alinti' ? 'Alıntı' : 'Başlık / metin')} />
       {s.kind === 'alinti' && <Row {...eye('quote', 'Tırnak işareti')} />}
       {s.kind === 'alinti' && m.quotes.length > 0 && (
-        <details className="st-pick"><summary>Yazıdaki alıntılar ({m.quotes.length})</summary>{m.quotes.map((q, k) => <button key={k} onClick={() => set({ title: q.text, source: q.source })}>{q.text.replace(/\*/g, '')}<small>{q.source} · {q.text.length} karakter</small></button>)}</details>
+        <details className="st-pick"><summary>Alıntılar ({m.quotes.length})</summary>{m.quotes.map((q, k) => <button key={k} onClick={() => set({ title: q.text, source: q.source })}>{q.text.replace(/\*/g, '')}<small>{q.source} · {q.text.length} karakter</small></button>)}</details>
       )}
       {(s.kind === 'metin' || s.kind === 'fotograf') && m.lines.length > 0 && (
-        <details className="st-pick"><summary>Yazıdaki vurgulu cümleler ({m.lines.length})</summary>{m.lines.map((q, k) => <button key={k} onClick={() => set({ title: q })}>{q.replace(/\*/g, '')}</button>)}</details>
+        <details className="st-pick"><summary>Vurgulu cümleler ({m.lines.length})</summary>{m.lines.map((q, k) => <button key={k} onClick={() => set({ title: q })}>{q.replace(/\*/g, '')}</button>)}</details>
       )}
+      {s.kind === 'liste' && <><Field label="Yazılar" rows={11} value={s.body} onChange={(body) => set({ body })} hint="Her satırda bir yazı: Başlık | Yazar" eye={eye('body', 'Yazılar')} /><div className="st-parts"><Row {...eye('nums', 'Kare numaraları (a1, b2…)')} /><Row {...eye('authors', 'Yazar adları')} /><Row {...eye('lines', 'Ara çizgiler')} /></div></>}
       {(s.kind === 'metin' || s.kind === 'kapanis') && <Field label="Alt metin" rows={3} value={s.body} onChange={(body) => set({ body })} eye={eye('body', 'Alt metin')} />}
       {(s.kind === 'kapak' || s.kind === 'kapanis') && <Field label="Yazar satırı" value={s.source} onChange={(source) => set({ source })} eye={eye('source', 'Yazar satırı')} />}
       {(s.kind === 'alinti' || game) && <Field label={s.kind === 'alinti' ? 'Kaynak' : 'Oyun bilgisi'} rows={2} value={s.source} onChange={(source) => set({ source })} eye={eye('source', s.kind === 'alinti' ? 'Kaynak' : 'Oyun bilgisi')} />}
@@ -162,7 +171,7 @@ export default function StudioApp() {
   const [id, setId] = useState(idFromUrl);
   useEffect(() => { history.scrollRestoration = 'manual'; const f = () => setId(idFromUrl()); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, []);
   const go = (x: string) => { history.pushState(null, '', x ? `?yazi=${x}` : location.pathname); setId(x); };
-  return id ? <Studio id={id} setId={go} /> : <Gallery entries={ENTRIES} onOpen={go} />;
+  return id ? <Studio id={id} setId={go} /> : <Gallery issues={ISSUES} onOpen={go} />;
 }
 
 function Studio({ id, setId }: { id: string; setId: (id: string) => void }) {
@@ -179,10 +188,10 @@ function Studio({ id, setId }: { id: string; setId: (id: string) => void }) {
   useEffect(() => {
     let live = true; setM(null); loaded.current = '';
     window.scrollTo(0, 0);
-    loadBody(a).then((md) => {
-      if (!live) return; const mat = extract(a, md, (src) => (kindOf(src) ?? 'h') !== 'h'); const old = read(id); const sl = old?.sets?.reel?.length ? old.sets : make(a, mat);
-      setM(mat); setSets(sl); setText(old?.text ?? caption(a, sl.post, mat)); setSel(''); loaded.current = id;
-    }).catch(() => live && setMsg('Yazı yüklenemedi. Sayfayı yenileyin.'));
+    load(a).then((mat) => {
+      if (!live) return; const old = read(id); const sl = old?.sets?.reel?.length ? old.sets : make(a, mat);
+      setM(mat); setSets(sl); setText(old?.text ?? captionFor(a, sl.post, mat)); setSel(''); loaded.current = id;
+    }).catch(() => live && setMsg('Yüklenemedi. Sayfayı yenileyin.'));
     return () => { live = false; };
   }, [id, a]);
   useEffect(() => {
@@ -198,12 +207,19 @@ function Studio({ id, setId }: { id: string; setId: (id: string) => void }) {
   const at = Math.max(0, slides.findIndex((s) => s.id === sel)); const cur = slides[at];
   const set = (p: Partial<Slide>) => setSlides((l) => l.map((s) => (s.id === cur.id ? { ...s, ...p } : s)));
   const move = (d: number) => setSlides((l) => { const x = [...l]; const [s] = x.splice(at, 1); x.splice(at + d, 0, s); return x; });
-  const add = (kind: Kind) => {
-    if (!m) return; const base = AUTO[format](a, m).find((s) => s.kind === kind) ?? AUTO.post(a, m).find((s) => s.kind === kind);
+  // Kitabın sayfasında ve bölümlerinde, altta bölüm listesi.
+  const book = id === BOOK || isChapter(a);
+  const follow = (x: string) => (e: React.MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); setId(x); window.scrollTo(0, 0); };
+  const parts = m ? partsOf(m) : [];
+  const add = (what: string) => {
+    if (!m) return; const part = parts.find((p) => `yazi:${p.a.id}` === what); const kind = what as Kind;
+    // Sayıda bir tür hazır slaytlarda yoksa yazılarınkinden alınır.
+    const from = () => { for (const [e, x] of [[a, m], ...parts.map((p) => [p.a, p.m])] as [Entry, Material][]) for (const f of [format, 'post'] as Format[]) { const s = slidesFor(e, x, f).find((y) => y.kind === kind); if (s) return s; } };
+    const base = part ? partSlide(part) : from();
     const s = withFrame(base ?? blank(kind, { label: 'YAZIDAN', title: 'Metin' }), { ...cur, corner: undefined }); s.light = !!cur.light; setSlides((l) => [...l.slice(0, at + 1), s, ...l.slice(at + 1)]); setSel(s.id);
   };
   const del = () => { const next = slides[at + 1] ?? slides[at - 1]; setSlides((l) => l.filter((s) => s.id !== cur.id)); setSel(next.id); };
-  const reset = () => { if (!m || !confirm('Bu yazı için yaptığınız değişiklikler silinip post, story ve reel yeniden üretilsin mi?')) return; const sl = make(a, m); setSets(sl); setText(caption(a, sl[format], m)); setSel(''); };
+  const reset = () => { if (!m || !confirm(`${isIssue(a) ? 'Bu sayı' : 'Bu yazı'} için yaptığınız değişiklikler silinip post, story ve reel yeniden üretilsin mi?`)) return; const sl = make(a, m); setSets(sl); setText(captionFor(a, sl[format], m)); setSel(''); };
   const name = (i: number) => `${id}-${format}-${String(i + 1).padStart(2, '0')}.png`;
   const work = async (f: () => Promise<void>) => { setBusy(true); try { await f(); } catch (e) { if ((e as Error).name !== 'AbortError') setMsg(`Olmadı: ${(e as Error).message}`); } finally { setBusy(false); } };
   const one = () => work(async () => download(name(at), await slideBlob(cur, at, slides.length, format), 'image/png'));
@@ -225,7 +241,7 @@ function Studio({ id, setId }: { id: string; setId: (id: string) => void }) {
   const copy = () => navigator.clipboard.writeText(text).then(() => setMsg('Açıklama kopyalandı.'), () => setMsg('Kopyalanamadı; metni elle seçin.'));
 
   return (
-    <div className="st">
+    <div className={`st${book ? ' has-book' : ''}`}>
       <header className="st-top">
         <h1 className="st-brand"><img src="/favicon.svg" alt="" width={26} height={26} /><span>Satranç <em>vs.</em></span><small>Stüdyo</small></h1>
         <span className="st-icons"><Icon label="Tüm yazılar" onClick={() => setId('')}><LayoutGrid size={18} /></Icon></span>
@@ -244,11 +260,11 @@ function Studio({ id, setId }: { id: string; setId: (id: string) => void }) {
       {msg && <div className="st-msg" role="status">{msg}</div>}
       {!m || !cur ? <p className="st-wait">Yazı yükleniyor…</p> : <main className="st-main">
         <nav className="st-strip" aria-label="Slaytlar">
-          {slides.map((s, i) => <button key={s.id} className={s.id === cur.id ? 'on' : ''} onClick={() => setSel(s.id)} aria-label={`${i + 1}. ${UNIT[format]}: ${KIND_NAME[s.kind]}`}><Canvas s={s} i={i} n={slides.length} f={format} w={320} /><span>{i + 1} · {KIND_NAME[s.kind]}{format === 'reel' && ` · ${secs(sceneSec(s))} sn`}</span></button>)}
+          {slides.map((s, i) => <button key={s.id} className={s.id === cur.id ? 'on' : ''} onClick={() => setSel(s.id)} aria-label={`${i + 1}. ${UNIT[format]}: ${KIND_NAME[s.kind]}`}><Canvas s={s} i={i} n={slides.length} f={format} w={320} /><span>{i + 1} · {s.name ?? KIND_NAME[s.kind]}{format === 'reel' && ` · ${secs(sceneSec(s))} sn`}</span></button>)}
         </nav>
         <section className="st-stage">
           <div className="st-tools st-icons">
-            <span className="st-plus" title="Ekle"><Plus size={18} aria-hidden /><select className="st-add" aria-label="Ekle" value="" disabled={slides.length >= MAX} onChange={(e) => add(e.target.value as Kind)}><option value="" disabled>Ne eklensin?</option>{Object.entries(KIND_NAME).filter(([k]) => k !== 'oyun' || (format === 'reel' && m.boards.some((x) => x.positions.length > 1))).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></span>
+            <span className="st-plus" title="Ekle"><Plus size={18} aria-hidden /><select className="st-add" aria-label="Ekle" value="" disabled={slides.length >= MAX} onChange={(e) => add(e.target.value)}><option value="" disabled>Ne eklensin?</option>{Object.entries(KIND_NAME).filter(([k]) => k !== 'oyun' || (format === 'reel' && m.boards.some((x) => x.positions.length > 1))).filter(([k]) => k !== 'liste' || isIssue(a)).map(([k, v]) => <option key={k} value={k}>{v}</option>)}{parts.length > 0 && <optgroup label="Yazı tanıtımı">{parts.map((p) => <option key={p.a.id} value={`yazi:${p.a.id}`}>{p.a.title}</option>)}</optgroup>}</select></span>
             <Icon label="Öne al" onClick={() => move(-1)} disabled={at === 0}><ArrowLeft size={18} /></Icon>
             <Icon label="Arkaya al" onClick={() => move(1)} disabled={at === slides.length - 1}><ArrowRight size={18} /></Icon>
             <Icon label="Sil" onClick={del} disabled={slides.length < 2}><Trash2 size={18} /></Icon>
@@ -259,16 +275,20 @@ function Studio({ id, setId }: { id: string; setId: (id: string) => void }) {
           {format === 'reel' && <p className="st-note">Video sessizdir; müziği Instagram’da ekleyin. {total > 90 && 'Uzunluk 90 saniyeyi geçiyor.'}</p>}
         </section>
         <aside className="st-side">
-          <h2>{at + 1}. {UNIT[format]} · {KIND_NAME[cur.kind]}</h2>
+          <h2>{at + 1}. {UNIT[format]} · {cur.name ?? KIND_NAME[cur.kind]}</h2>
           <div className="st-theme"><div className="st-icons"><Icon label={cur.light ? 'Koyu temaya geç' : 'Açık temaya geç'} onClick={() => set({ light: !cur.light })}>{cur.light ? <Moon size={18} /> : <Sun size={18} />}</Icon></div>
             <button disabled={slides.every((s) => !!s.light === !!cur.light)} onClick={() => setSlides((l) => l.map((s) => ({ ...s, light: !!cur.light })))}>Tümüne uygula</button></div>
           <Inspector key={cur.id} s={cur} i={at} n={slides.length} m={m} f={format} set={set} frameAll={() => { setSlides((l) => l.map((s) => withFrame(s, cur))); setMsg('Alt bilgi ayarları bu biçimdeki bütün slaytlara uygulandı.'); }} />
           <h2>Gönderi açıklaması</h2>
           <div className="st-form"><textarea aria-label="Gönderi açıklaması" rows={12} value={text} onChange={(e) => setText(e.target.value)} />
             <p className={`st-note${text.length > 2200 ? ' warn' : ''}`}>{text.length} / 2200 karakter</p>
-            <div className="st-tools"><button onClick={copy}>Kopyala</button><button onClick={() => setText(caption(a, slides, m))}>Görsellere göre yenile</button></div></div>
+            <div className="st-tools"><button onClick={copy}>Kopyala</button><button onClick={() => setText(captionFor(a, slides, m))}>Görsellere göre yenile</button></div></div>
         </aside>
       </main>}
+      {book && <section className="st-book" aria-labelledby="st-book-h">
+        <div className="sg-head"><h2 id="st-book-h">Kitabın bölümleri</h2><p>{id === BOOK ? `${CHAPTERS.length} bölüm` : <a href={`?yazi=${BOOK}`} onClick={follow(BOOK)}>Kitabın sayfasına dön</a>}</p></div>
+        <ul className="sg-list">{CHAPTERS.map((x) => <li key={x.id}><a href={`?yazi=${x.id}`} aria-current={x.id === id ? 'page' : undefined} onClick={follow(x.id)}><small>{x.cat?.split(' · ')[1] ?? ''}</small><span>{toTypography(x.title)}</span></a></li>)}</ul>
+      </section>}
     </div>
   );
 }

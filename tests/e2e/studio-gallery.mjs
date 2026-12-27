@@ -13,17 +13,24 @@ const pics = async () => { // kartlar ekrana yaklaştıkça yüklenir
   await page.evaluate(() => scrollTo(0, 0));
 };
 await page.goto(URL_); await page.waitForSelector('.sg-grid');
-assert.deepEqual((await cards()).sort(), all.map((a) => a.id).sort()); assert.equal(await page.$$eval('.sg section', (s) => s.length), 3); console.log('ok   every article is on the opening screen, in three sections');
+const chapter = (a) => a.slug.startsWith('satranca-ilk-adim/');
+assert.deepEqual((await cards()).sort(), ['sayi-1', 'sayi-2', ...all.filter((a) => !chapter(a)).map((a) => a.id)].sort()); assert.deepEqual(await page.$$eval('.sg section h2', (s) => s.map((x) => x.textContent)), ['Sayılar', '2. sayı', '1. sayı']); assert.deepEqual((await cards()).slice(0, 2), ['sayi-2', 'sayi-1']); console.log('ok   issues and their articles on the opening screen, newest first');
 await pics(); assert.equal(await page.$$eval('.sg-pic', (l) => l.filter((x) => !x.firstElementChild).length), 0); 
 assert.ok(await page.$$eval('.sg-pic img', (l) => l.every((i) => Math.abs(i.offsetHeight - i.parentElement.offsetHeight) < 2)), 'photos fit their box');
 assert.ok(await page.$$eval('.sg-pic canvas', (l) => l.length > 0 && l.every((c) => { const a = c.getBoundingClientRect(); const b = c.parentElement.getBoundingClientRect(); return a.top >= b.top && a.bottom <= b.bottom && Math.abs(a.width - a.height) < 1; })), 'boards are not cut'); console.log('ok   every card has a picture, boards are whole');
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/gallery.png`, fullPage: true });
-await page.click('.sg-nav button:has-text("Taslaklar")'); await page.waitForTimeout(900); const y = await page.evaluate(() => scrollY); assert.ok(y > 300);
+await page.click('.sg-nav button:has-text("2. sayı")'); await page.waitForTimeout(900); const y = await page.evaluate(() => scrollY); assert.ok(y > 300);
 await page.click('.sg a[href="?yazi=gomori"]'); await page.waitForSelector('.st-side textarea'); assert.ok(page.url().endsWith('?yazi=gomori'));
 await page.click('.st-strip > button:nth-of-type(2)'); await page.fill('.st-side textarea', 'Hemen çıkış'); await page.click('.st-icons button[title="Tüm yazılar"]'); // kayıt gecikmesinden önce
 await page.waitForSelector('.sg-grid'); assert.ok(!page.url().includes('yazi=')); assert.ok(Math.abs((await page.evaluate(() => scrollY)) - y) < 5, 'menu keeps its place');
 assert.ok((await page.evaluate(() => localStorage.getItem('sv-studio:gomori'))).includes('Hemen çıkış')); console.log('ok   open, back to the menu at the same place, the last edit is saved');
 await page.goBack(); await page.waitForSelector('.st-main'); assert.equal(await page.inputValue('.st-top select[aria-label="Yazı"]'), 'gomori'); await page.goBack(); await page.waitForSelector('.sg-grid'); console.log('ok   browser back');
+// Kitabın bölümleri, kitabın sayfasının altından açılır.
+await page.click('.sg a[href="?yazi=ilk-adim"]'); await page.waitForSelector('.st-side textarea'); const inBook = () => page.$$eval('.st-book li a', (l) => l.map((x) => new URL(x.href).searchParams.get('yazi')));
+assert.deepEqual(await inBook(), all.filter(chapter).map((a) => a.id)); assert.ok(await page.$eval('.st-book h2', (h) => h.getBoundingClientRect().bottom <= innerHeight), 'the heading is on the first screen');
+if (SHOTS) { await page.waitForTimeout(800); await page.screenshot({ path: `${SHOTS}/book.png`, fullPage: true }); }
+await page.click('.st-book li:nth-child(3) a'); await page.waitForSelector('.st-book [aria-current]'); await page.waitForSelector('.st-side textarea'); assert.ok(page.url().endsWith(`?yazi=${all.filter(chapter)[2].id}`)); assert.equal(await page.evaluate(() => scrollY), 0);
+await page.click('.st-book .sg-head a'); await page.waitForFunction(() => location.search === '?yazi=ilk-adim'); await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await page.setViewportSize({ width: 1440, height: 900 }); console.log('ok   book chapters under the book page');
 await page.goto(`${URL_}?yazi=yok`); await page.waitForSelector('.sg-grid');
 for (const [w, n] of [[820, 'tablet'], [390, 'phone']]) { await page.setViewportSize({ width: w, height: 844 }); await pics(); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${n}: no horizontal overflow`); if (SHOTS) await page.screenshot({ path: `${SHOTS}/gallery-${n}.png`, fullPage: true }); }
 assert.deepEqual(errors, []); await browser.close(); console.log('passed');

@@ -83,3 +83,17 @@
 .st .st-eye { display: inline-flex; padding: 6px; border-color: transparent; background: none; color: #F1E9DC; } .off .st-eye { color: #8d8172 !important; }
 .st .st-link { padding: 2px 4px; border: 0; background: none; color: #E3A65C; font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; }
 .st-parts { display: flex; flex-direction: column; gap: 4px; } .st-form h3 { margin: 12px 0 0; padding-top: 16px; border-top: 1px solid #2E2620; font-size: 14px; font-weight: 600; }
+
+/* Açılış ekranı: sayılar */
+.sg-issues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; } .sg-issues a { display: block; }
+.sg-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; border-radius: 4px; overflow: hidden; margin-bottom: 12px; } .sg-strip .sg-pic { aspect-ratio: 4 / 5; margin: 0; border-radius: 0; } .sg-strip .sg-pic canvas { height: auto; width: 92%; }
+.sg-issues strong { display: block; font: 300 29px/1.1 Fraunces, serif; letter-spacing: -.015em; margin-bottom: 5px; transition: color .2s; } .sg-issues a > span:last-child { color: #A89A88; }
+@media (max-width: 640px) { .sg-issues { grid-template-columns: minmax(0, 1fr); } }
+
+/* Kitabın bölümleri: “Satranca ilk adım” sayfasının altında; başlık ilk ekranda görünür, sayfa aşağı kayar. */
+.st-book { padding: 22px 24px 56px; border-top: 1px solid #2E2620; } .st-book a { color: inherit; text-decoration: none; } .st-book .sg-head a { color: #E3A65C; text-decoration: underline; text-underline-offset: 3px; }
+.st-book ul { list-style: none; margin: 0; padding: 0; } .st-book small { font-size: 13px; color: #A89A88; } .st-book li a:hover span, .st-book [aria-current] span { color: #E3A65C; }
+@media (min-width: 901px) {
+  .st.has-book { height: auto; overflow: visible; } .has-book .st-main { flex: none; height: calc(100vh - 128px); }
+  .has-book .st-stage canvas { max-height: calc(100vh - 220px); } .has-book .st-stage:has(.st-note) canvas { max-height: calc(100vh - 260px); } .has-book .st-stage:has(.st-play) canvas { max-height: calc(100vh - 310px); }
+}

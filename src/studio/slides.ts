@@ -4,9 +4,9 @@ import { accentTitle, byline, corner, plain, type Board, type Entry, type Materi
 export type Format = 'post' | 'story' | 'reel';
 export const FORMAT_NAME: Record<Format, string> = { post: 'Post', story: 'Story', reel: 'Reel' };
 
-export type Kind = 'kapak' | 'metin' | 'alinti' | 'konum' | 'fotograf' | 'kapanis' | 'oyun';
+export type Kind = 'kapak' | 'metin' | 'alinti' | 'konum' | 'fotograf' | 'kapanis' | 'oyun' | 'liste';
 export type Slide = {
-  id: string; kind: Kind; label: string; title: string; body: string; source: string;
+  id: string; kind: Kind; /** Şeritteki ad (yoksa türün adı). */ name?: string; label: string; title: string; body: string; source: string;
   photo: string; credit: string; fx: number; fy: number; zoom: number;
   fen: string; flip: boolean; arrows: string; last: string; button: string;
   /** Açık tema (sitedeki krem zemin); her slayt için ayrı. */
@@ -19,14 +19,14 @@ export type Slide = {
   brand?: string; corner?: string;
 };
 /** Görselde çizilen ve sağ panelden tek tek gizlenebilen öğeler. */
-export type Part = 'label' | 'labelBg' | 'title' | 'body' | 'source' | 'button' | 'credit' | 'arrows' | 'motif' | 'quote' | 'coords' | 'last' | 'timer' | 'moves' | 'sticker' | 'rule' | 'logo' | 'brand' | 'corner';
+export type Part = 'label' | 'labelBg' | 'title' | 'body' | 'source' | 'button' | 'credit' | 'arrows' | 'motif' | 'quote' | 'coords' | 'last' | 'timer' | 'nums' | 'authors' | 'lines' | 'moves' | 'sticker' | 'rule' | 'logo' | 'brand' | 'corner';
 export const FRAME: Part[] = ['rule', 'logo', 'brand', 'corner'];
 export const BRAND = 'SATRANÇ *VS.*';
 /** Sağ alttaki yazının otomatik hali: karuselin ilk slaydında KAYDIR, ortadakilerde sıra, sonda ve öteki biçimlerde hesap adı. */
 export const cornerText = (s: Slide, i: number, n: number, f: Format) => (f !== 'post' || s.kind === 'kapanis' || n < 2 ? '@SATRANCVS' : i === 0 ? 'KAYDIR →' : `${i + 1} / ${n}`);
 /** Bir slaydın alt bilgi ayarları (ötekilere uygulamak için). */
 export const withFrame = (to: Slide, from: Slide): Slide => ({ ...to, brand: from.brand, corner: from.corner, off: { ...to.off, ...Object.fromEntries(FRAME.map((k) => [k, !!from.off?.[k]])) } });
-export const KIND_NAME: Record<Kind, string> = { kapak: 'Kapak', metin: 'Metin', alinti: 'Alıntı', konum: 'Konum', fotograf: 'Fotoğraf', kapanis: 'Kapanış', oyun: 'Oynayan tahta' };
+export const KIND_NAME: Record<Kind, string> = { kapak: 'Kapak', metin: 'Metin', alinti: 'Alıntı', konum: 'Konum', fotograf: 'Fotoğraf', kapanis: 'Kapanış', oyun: 'Oynayan tahta', liste: 'İçindekiler' };
 
 let n = 0;
 export const blank = (kind: Kind, over: Partial<Slide> = {}): Slide => ({

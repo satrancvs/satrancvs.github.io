@@ -31,9 +31,9 @@ const sweep = async (id, format) => {
   assert.ok(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'the page itself does not scroll');
   await p.close(); console.log(`ok   ${id} ${format}: every eye hides and restores its element`);
 };
-await Promise.all([sweep('atfil', 'Post'), sweep('kapak', 'Story'), sweep('atfil', 'Reel'), sweep('mugla', 'Post')]);
+await Promise.all([sweep('atfil', 'Post'), sweep('kapak', 'Story'), sweep('atfil', 'Reel'), sweep('mugla', 'Post'), sweep('sayi-2', 'Story')]);
 console.log('     ' + [...seen].join(', '));
-for (const x of ['Üst etiket', 'Başlık / metin', 'Alıntı', 'Tırnak işareti', 'Yazar satırı', 'Kaynak', 'Oyun bilgisi', 'Düğme', 'Alt metin', 'Görsel kredisi', 'Logo', 'Marka adı', 'Sağ alt yazı', 'Alt çizgi', 'Bağlantı çıkartması boşluğu', 'Kare deseni', 'Tahta harf ve rakamları', 'Son hamlenin karesi', 'Geri sayım çizgisi', 'Üst etiketin zemini']) assert.ok(seen.has(x), `not covered: ${x}`);
+for (const x of ['Üst etiket', 'Başlık / metin', 'Alıntı', 'Tırnak işareti', 'Yazar satırı', 'Kaynak', 'Oyun bilgisi', 'Düğme', 'Alt metin', 'Görsel kredisi', 'Logo', 'Marka adı', 'Sağ alt yazı', 'Alt çizgi', 'Bağlantı çıkartması boşluğu', 'Kare deseni', 'Tahta harf ve rakamları', 'Son hamlenin karesi', 'Geri sayım çizgisi', 'Üst etiketin zemini', 'Yazılar', 'Yazar adları', 'Ara çizgiler', 'Kare numaraları (a1, b2…)']) assert.ok(seen.has(x), `not covered: ${x}`);
 { const p = await open('palavan'); const f = (l) => p.locator('.st-field', { has: p.locator(`label:text-is("${l}")`) });
   assert.equal(await f('Sağ alt yazı').locator('input').inputValue(), 'KAYDIR →'); await f('Sağ alt yazı').locator('input').fill('DEVAMI VAR →'); await f('Marka adı').locator('input').fill('Satranç vs. *dergisi* ve çok uzun bir marka adı denemesi');
   await p.click('.st-eye[aria-label="Logo görünsün"]'); await steady(p); if (SHOTS) { await p.$eval('.st-side', (n) => n.scrollTo(0, 700)); await p.screenshot({ path: `${SHOTS}/ui-parts.png` }); }
