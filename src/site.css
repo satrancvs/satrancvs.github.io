@@ -227,7 +227,6 @@
 .quote > p + p { margin-top: 1.25rem; }
 .quote strong { color: var(--fg); }
 .quote-right .quote { text-align: right; }
-.quote-poem .quote > p { font-family: 'Fraunces', serif; font-style: italic; }
 .quote-cite { display: block; margin-top: 1.5rem; font-size: 11px; line-height: 1.6; color: var(--mute); }
 @media (max-width: 639px) {
   .quote { margin: 4rem 0 2.5rem; padding: 3rem 1.5rem 2rem; }

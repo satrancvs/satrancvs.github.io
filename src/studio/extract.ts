@@ -119,7 +119,7 @@ export function extract(a: Entry, md: string, tall: (src: string) => boolean = (
     if (c.startsWith('>')) {
       const body = c.split('\n').map((l) => l.replace(/^>\s?/, ''));
       body.forEach(photo); fens(body.join('\n'));
-      const paras = body.join('\n').split(/\n\s*\n/).filter((p) => p.trim() && !/^\s*(!\[|\[FEN|\[sağa|\[şiir|\*\*ÇALIŞMA)/.test(p));
+      const paras = body.join('\n').split(/\n\s*\n/).filter((p) => p.trim() && !/^\s*(!\[|\[FEN|\[sağa|\*\*ÇALIŞMA)/.test(p));
       const src = paras.length && /^\s*—/.test(paras[paras.length - 1]) ? plain(paras.pop()!).replace(/^—\s*/, '') : '';
       // Uzun alıntılar paragraf paragraf önerilir; her biri kaynağıyla birlikte.
       for (const p of paras) { const text = plain(p, true); if (text) out.quotes.push({ text, source: src }); }

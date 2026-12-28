@@ -444,7 +444,7 @@ function FenBlock({ fen, ready, crop, marks, analysis = false, badge }: { fen: s
   );
 }
 
-// " · " in a quote's source line breaks the line (poem: author/title, then translator).
+// " · " in a quote's source line breaks the line (author/title, then translator).
 const citeNodes = (nodes: ReactNode[]): ReactNode[] => nodes.flatMap<ReactNode>((n, k) => (typeof n === 'string' ? n.split(' · ').flatMap((part, i) => (i ? [<br key={`${k}-${i}`} />, part] : [part])) : [n]));
 // Kaynak satırı satır içi Markdown/HTML alabilir: yabancı adlarda `<span lang="en">…</span>` büyük harfe çevirmede Türkçe İ yerine o dilin kuralını kullandırır.
 const CiteMd = ({ cite }: { cite: string }) => <>{cite.split(' · ').map((part, i) => <span key={i}>{i > 0 && <br />}<Markdown options={{ forceInline: true }}>{part}</Markdown></span>)}</>;
@@ -922,15 +922,10 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
     } else if (c.startsWith('<figure')) {
       out.push(<Video key={i} chunk={c} />);
     } else {
-      // Alıntının başındaki `> [sağa yaslı]` ve `> [şiir]` satırları (metne girmez) alıntıyı sağa yaslar / Fraunces italik yapar.
-      let body = c;
-      const marks: string[] = [];
-      for (let m = body.match(/^>\s*\[(sağa yaslı|şiir)\]\s*(\n|$)/); m; m = body.match(/^>\s*\[(sağa yaslı|şiir)\]\s*(\n|$)/)) {
-        marks.push(m[1] === 'şiir' ? 'quote-poem' : 'quote-right');
-        body = body.slice(m[0].length);
-      }
+      // Alıntının başındaki `> [sağa yaslı]` satırı (metne girmez) alıntıyı sağa yaslar.
+      const body = c.replace(/^>\s*\[sağa yaslı\]\s*(\n|$)/, '');
       out.push(
-        <div key={i} className={['art-prose [&>p]:mb-6 [&>h3]:mb-6', ...marks].join(' ')}>
+        <div key={i} className={`art-prose [&>p]:mb-6 [&>h3]:mb-6${body === c ? '' : ' quote-right'}`}>
           <Markdown options={{ ...mdOptions, forceBlock: true }}>{body}</Markdown>
         </div>,
       );
