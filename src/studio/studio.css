@@ -88,7 +88,7 @@
 
 /* Sağ panel: göster/gizle (göz) düğmeli satırlar */
 .st-part { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; } .st-part > :first-child { flex: 1; color: #A89A88; font-size: 12.5px; } .st-part.off > :first-child, .st-field.off label { opacity: .6; text-decoration: line-through; }
-.st .st-eye { display: inline-flex; padding: 6px; border-color: transparent; background: none; color: #F1E9DC; } .off .st-eye { color: #8d8172 !important; }
+.st :is(.st-eye, .st-undo) { display: inline-flex; padding: 6px; border-color: transparent; background: none; color: #F1E9DC; } .off :is(.st-eye, .st-undo) { color: #8d8172 !important; }
 .st .st-link { padding: 2px 4px; border: 0; background: none; color: #E3A65C; font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; }
 .st-parts { display: flex; flex-direction: column; gap: 4px; } .st-form h3 { margin: 12px 0 0; padding-top: 16px; border-top: 1px solid #2E2620; font-size: 14px; font-weight: 600; }
 
@@ -111,3 +111,9 @@
   .st.has-book { height: auto; overflow: visible; } .has-book .st-main { flex: none; height: calc(100vh - 128px); }
   .has-book .st-stage canvas { max-height: calc(100vh - 220px); } .has-book .st-stage:has(.st-note) canvas { max-height: calc(100vh - 260px); } .has-book .st-stage:has(.st-play) canvas { max-height: calc(100vh - 310px); }
 }
+
+/* Oynayan tahta: hamle aralığı, metni ve tahtası (PlayPanel.tsx) */
+.st-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .st-pickply { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; } .st-pickply select { border-radius: 0; margin: 0 -1px; padding-inline: 6px; } .st .st-pickply button { padding: 7px 9px; border-radius: 6px 0 0 6px; } .st .st-pickply button:last-child { border-radius: 0 6px 6px 0; }
+.st-moves { display: flex; flex-direction: column; gap: 10px; } .st small.warn { color: #E9B061; } .st textarea[aria-invalid=true] { border-color: #E9B061; }
+.st-chips { display: flex; flex-wrap: wrap; gap: 4px; max-height: 128px; overflow-y: auto; } .st .st-chips button { padding: 4px 8px; font-size: 13px; } .st .st-chips [aria-pressed=true] { background: #F1E9DC; color: #0E0C0A; }
+.st-moves .ed-board { max-width: 100%; }

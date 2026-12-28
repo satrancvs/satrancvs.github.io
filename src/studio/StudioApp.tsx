@@ -11,6 +11,8 @@ import { blank, boardFields, BRAND, cornerText, FORMAT, FORMATS, KIND_NAME, PLAT
 import { emptyCard, ghostOf, isScratch, newScratch, scratchEntry, scratchMaterial, scratchSlides, untouched } from './scratch';
 import { boxOf, drawGhost, drawSlide, hitAt, isSmall, kindOf, prepareReel, slideBlob, stickerGuide, type Hit, type Reel, type Spotted } from './draw';
 import Gallery from './Gallery';
+import PlayPanel from './PlayPanel';
+import { gameOf, isAsk } from './line';
 import './studio.css';
 
 /** Metinsiz düğme: adı ipucunda ve ekran okuyucuda. */
@@ -71,7 +73,7 @@ function Canvas({ s, i, n, f, w = boxOf(f).W, guide, ghost, onError, onPick }: {
 }
 
 /** Reel önizlemesi: MP4 ile aynı kareler. Sahne seçilince o sahnenin yerleşmiş hali gösterilir. */
-function Player({ slides, at, f, onScene, onError, onPick }: { slides: Slide[]; at: number; f: Format; onScene: (i: number) => void; onError: (e: string) => void; onPick: (p: Spotted) => void }) {
+function Player({ slides, at, f, jump, onScene, onError, onPick }: { slides: Slide[]; at: number; f: Format; /** Seçili sahnenin bu saniyesine git (hamle listesinden). */ jump: { sec: number } | null; onScene: (i: number) => void; onError: (e: string) => void; onPick: (p: Spotted) => void }) {
   const ref = useRef<HTMLCanvasElement>(null); const reel = useRef<Reel | null>(null); const [t, setT] = useState(0); const [total, setTotal] = useState(0); const [on, setOn] = useState(false);
   const now = useRef(0); const hot = useHot(() => reel.current?.hits(now.current) ?? [], `${at}${JSON.stringify(slides)}`, (p) => { setOn(false); onPick(p); }); const scene = useRef(at); const key = JSON.stringify(slides);
   const show = (x: number) => { now.current = x; const c = ref.current?.getContext('2d'); if (c && reel.current) reel.current.frame(c, x); setT(x); };
@@ -85,6 +87,8 @@ function Player({ slides, at, f, onScene, onError, onPick }: { slides: Slide[]; 
   // Şeritten sahne seçilince oraya git (oynatma sırasında ilerleyen seçim buraya takılmaz: `scene`).
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (scene.current !== at) { scene.current = at; setOn(false); show(settle(at)); } }, [at]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (jump && reel.current) { setOn(false); show(reel.current.starts[scene.current] + jump.sec); } }, [jump]);
   const go = (x: number) => { show(x); const i = sceneAt(x); if (i !== scene.current) { scene.current = i; onScene(i); } };
   useEffect(() => {
     if (!on) return; let id = 0; const t0 = performance.now() - now.current * 1000;
@@ -110,12 +114,12 @@ const Range = ({ label, value, min, max, onChange }: { label: string; value: num
   <label className="st-range"><span>{label}</span><input type="range" min={min} max={max} step={0.01} value={value} onChange={(e) => onChange(+e.target.value)} /></label>
 );
 
-function Inspector({ s, i, n, m, f, set, frameAll, pgn, setPgn }: { s: Slide; i: number; n: number; m: Material; f: Format; set: (p: Partial<Slide>) => void; frameAll: () => void; pgn: string; setPgn?: (t: string) => Material }) {
+function Inspector({ s, i, n, m, f, set, frameAll, onSeek, pgn, setPgn }: { s: Slide; i: number; n: number; m: Material; f: Format; set: (p: Partial<Slide>) => void; frameAll: () => void; onSeek: (sec: number) => void; pgn: string; setPgn?: (t: string) => Material }) {
   const eye = (k: Part, name: string): Eye => ({ part: k, name, off: !!s.off?.[k], toggle: () => set({ off: { ...s.off, [k]: !s.off?.[k] } }) });
   const [bi, setBi] = useState(-1); const b = m.boards[bi];
   const shape = FORMAT[f].shape; const game = s.kind === 'konum' || s.kind === 'oyun';
   // Slayttaki konumun hangi oyundan geldiğini bul (hamle sürgüsü için).
-  useEffect(() => { if (game) setBi(m.boards.findIndex((x) => x.positions.some((p) => p.fen === s.fen))); }, [s.id, game, s.fen, m]);
+  useEffect(() => { if (game) setBi((now) => gameOf(m.boards, s.fen, s.line, now)); }, [s.id, game, s.fen, s.line, m]);
   const ply = b ? b.positions.findIndex((p) => p.fen === s.fen) : -1;
   const hasPhoto = s.kind === 'kapak' || s.kind === 'fotograf';
   const upload = (f?: File) => {
@@ -157,23 +161,17 @@ function Inspector({ s, i, n, m, f, set, frameAll, pgn, setPgn }: { s: Slide; i:
       {game && setPgn && <div data-part="board"><Field label="Oyun ekle (PGN)" rows={4} value={pgn} hint={!pgn.trim() ? 'Lichess ya da ChessBase’den PGN’i yapıştırın; birden çok oyun olabilir.' : m.boards.length ? `${m.boards.length} oyun bulundu; aşağıdan seçin.` : 'Bu metinde oynanabilir bir oyun bulunamadı.'}
         onChange={(t) => { const had = m.boards.length; const b2 = setPgn(t).boards[0]; if (b2 && !had) set(s.kind === 'oyun' && b2.positions.length > 1 ? playFields(b2) : boardFields(b2)); }} /></div>}
       {s.kind === 'oyun' && <>
-        <label className="st-field" data-part="board"><span>{setPgn ? 'Oyun' : 'Yazıdaki oyun'}</span><select value={bi} onChange={(e) => { const x = m.boards[+e.target.value]; if (x) set(playFields(x)); }}><option value={-1} disabled>Seçin…</option>{m.boards.map((x, k) => (x.positions.length > 1 ? <option key={k} value={k}>{k + 1}. {x.name}</option> : null))}</select></label>
-        {b && ply >= 0 && <>
-          <div className="st-ply"><button aria-label="Önceki hamle" disabled={ply < 1} onClick={() => set(playFields(b, ply - 1, s.line.length - 1))}>‹</button><input aria-label="Başlangıç" type="range" min={0} max={b.positions.length - 2} value={ply} onChange={(e) => set(playFields(b, +e.target.value, s.line.length - 1))} /><button aria-label="Sonraki hamle" disabled={ply >= b.positions.length - 2} onClick={() => set(playFields(b, ply + 1, s.line.length - 1))}>›</button><span>{b.positions[ply].san ?? 'Başlangıç'}</span></div>
-          <p className="st-note">Soru, bu hamleden sonraki konumda sorulur.</p>
-          <label className="st-range"><span>Oynanan: {s.line.length - 1} yarım hamle</span><input type="range" min={1} max={Math.min(24, b.positions.length - 1 - ply)} value={s.line.length - 1} onChange={(e) => set({ line: b.positions.slice(ply, ply + +e.target.value + 1) })} /></label>
-        </>}
-        <label className="st-range"><span>Hamle arası: {secs(s.moveSec)} sn</span><input type="range" min={0.6} max={3} step={0.1} value={s.moveSec} onChange={(e) => set({ moveSec: +e.target.value })} /></label>
-        <label className="st-check"><input type="checkbox" checked={s.flip} onChange={(e) => set({ flip: e.target.checked })} /> Siyahın tarafından göster</label>
+        <label className="st-field" data-part="board"><span>{setPgn ? 'Oyun' : 'Yazıdaki oyun'}</span><select value={bi} onChange={(e) => { const x = m.boards[+e.target.value]; if (x) { setBi(+e.target.value); set({ ...playFields(x), ...(isAsk(s.title) ? {} : { title: s.title }) }); } }}><option value={-1} disabled>Seçin…</option>{m.boards.map((x, k) => (x.positions.length > 1 ? <option key={k} value={k}>{k + 1}. {x.name}</option> : null))}</select></label>
+        <PlayPanel s={s} b={b} set={set} onSeek={onSeek} eye={<Row {...eye('moves', 'Oynanan hamlenin yazısı')} />} />
       </>}
       {s.kind === 'konum' && <>
-        <label className="st-field" data-part="board"><span>{setPgn ? 'Oyun' : 'Yazıdaki oyun / diyagram'}</span><select value={bi} onChange={(e) => { const x = m.boards[+e.target.value]; if (x) set({ ...boardFields(x) }); }}><option value={-1} disabled>Seçin…</option>{m.boards.map((x, k) => <option key={k} value={k}>{k + 1}. {x.name}{x.positions.length > 1 ? ` (${x.positions.length - 1} yarım hamle)` : ''}</option>)}</select></label>
+        <label className="st-field" data-part="board"><span>{setPgn ? 'Oyun' : 'Yazıdaki oyun / diyagram'}</span><select value={bi} onChange={(e) => { const x = m.boards[+e.target.value]; if (x) { setBi(+e.target.value); set({ ...boardFields(x) }); } }}><option value={-1} disabled>Seçin…</option>{m.boards.map((x, k) => <option key={k} value={k}>{k + 1}. {x.name}{x.positions.length > 1 ? ` (${x.positions.length - 1} yarım hamle)` : ''}</option>)}</select></label>
         {b && b.positions.length > 1 && <div className="st-ply"><button aria-label="Önceki hamle" disabled={ply < 1} onClick={() => set(boardFields(b, ply - 1))}>‹</button><input aria-label="Hamle" type="range" min={0} max={b.positions.length - 1} value={Math.max(0, ply)} onChange={(e) => set(boardFields(b, +e.target.value))} /><button aria-label="Sonraki hamle" disabled={ply >= b.positions.length - 1} onClick={() => set(boardFields(b, ply + 1))}>›</button><span>{b.positions[Math.max(0, ply)].san ?? 'Başlangıç'}</span></div>}
         <Field label="FEN" value={s.fen} onChange={(fen) => set({ fen, last: '' })} />
         <Field label="Oklar" value={s.arrows} onChange={(arrows) => set({ arrows })} hint="Örnek: e2e4 g1f3" eye={eye('arrows', 'Oklar')} />
         <label className="st-check"><input type="checkbox" checked={s.flip} onChange={(e) => set({ flip: e.target.checked })} /> Siyahın tarafından göster</label>
       </>}
-      {game && <div className="st-parts"><Row {...eye('coords', 'Tahta harf ve rakamları')} />{(s.last || s.kind === 'oyun') && <Row {...eye('last', 'Son hamlenin karesi')} />}{s.kind === 'oyun' && <><Row {...eye('timer', 'Geri sayım çizgisi')} /><Row {...eye('moves', 'Oynanan hamlenin yazısı')} /></>}</div>}
+      {game && <div className="st-parts"><Row {...eye('coords', 'Tahta harf ve rakamları')} />{(s.last || s.kind === 'oyun') && <Row {...eye('last', 'Son hamlenin karesi')} />}{s.kind === 'oyun' && <><Row {...eye('timer', 'Geri sayım çizgisi')} /></>}</div>}
       {s.kind === 'kapak' && (!s.photo || isSmall(s.photo)) && <Row {...eye('motif', 'Kare deseni')} />}
       <h3>Alt bilgi</h3>
       <Row {...eye('logo', 'Logo')} />
@@ -242,7 +240,7 @@ function Studio({ id, setId }: { id: string; setId: (id: string) => void }) {
   const set = (p: Partial<Slide>) => setSlides((l) => l.map((s) => (s.id === cur.id ? { ...s, ...p } : s)));
   const move = (d: number) => setSlides((l) => { const x = [...l]; const [s] = x.splice(at, 1); x.splice(at + d, 0, s); return x; });
   // Görselde tıklanan öğe: sağ paneldeki ayarı ortaya kayar, vurgulanır, metni varsa imleç oraya geçer. Panelde başka bir ayara geçilince vurgu da geçer.
-  const side = useRef<HTMLElement>(null);
+  const [jump, setJump] = useState<{ sec: number } | null>(null); const side = useRef<HTMLElement>(null);
   const light = (el: Element | null) => { side.current?.querySelectorAll('[data-active]').forEach((x) => x.removeAttribute('data-active')); el?.setAttribute('data-active', ''); };
   const pick = (p: Spotted) => {
     const el = side.current?.querySelector<HTMLElement>(`[data-part="${p}"]`); if (!el) return;
@@ -316,7 +314,7 @@ function Studio({ id, setId }: { id: string; setId: (id: string) => void }) {
             <Icon label="Sil" onClick={del} disabled={slides.length < 2}><Trash2 size={18} /></Icon>
             {!isVideo && <Icon label="Yalnızca bunu indir" onClick={one} disabled={busy}><Download size={18} /></Icon>}
           </div>
-          {isVideo ? <Player key={`${id}-${format}`} f={format} slides={slides} at={at} onScene={(i) => setSel(slides[i].id)} onError={setMsg} onPick={pick} /> : <Canvas s={cur} i={at} n={slides.length} f={format} guide={shape === 'story'} ghost={own} onError={setMsg} onPick={pick} />}
+          {isVideo ? <Player key={`${id}-${format}`} f={format} slides={slides} at={at} jump={jump} onScene={(i) => setSel(slides[i].id)} onError={setMsg} onPick={pick} /> : <Canvas s={cur} i={at} n={slides.length} f={format} guide={shape === 'story'} ghost={own} onError={setMsg} onPick={pick} />}
           {shape === 'story' && !cur.off?.sticker && <p className="st-note">Kesik çizgili alan indirilen görselde görünmez; hikâyede bağlantı çıkartmasını oraya koyun.</p>}
           {format === 'xpost' && <p className="st-note">X bir gönderide en çok 4 görsel gösterir; birden çok görseli akışta kırpabilir, tıklanınca tamamı açılır.</p>}
           {isVideo && <p className="st-note">Video sessizdir{platform === 'x' ? '.' : `; müziği ${platform === 'facebook' ? 'Facebook’ta' : 'Instagram’da'} ekleyin.`} {total > limit && `Uzunluk ${limit} saniyeyi geçiyor.`}</p>}
@@ -325,7 +323,7 @@ function Studio({ id, setId }: { id: string; setId: (id: string) => void }) {
           <h2>{at + 1}. {unit(format)} · {cur.name ?? KIND_NAME[cur.kind]}</h2>
           <div className="st-theme"><div className="st-icons"><Icon label={cur.light ? 'Koyu temaya geç' : 'Açık temaya geç'} onClick={() => set({ light: !cur.light })}>{cur.light ? <Moon size={18} /> : <Sun size={18} />}</Icon></div>
             <button disabled={slides.every((s) => !!s.light === !!cur.light)} onClick={() => setSlides((l) => l.map((s) => ({ ...s, light: !!cur.light })))}>Tümüne uygula</button></div>
-          <Inspector key={cur.id} s={cur} i={at} n={slides.length} m={m} f={format} set={set} pgn={pgn} setPgn={own ? (t) => { const x = scratchMaterial(id, t); setPgn(t); setM(x); return x; } : undefined} frameAll={() => { setSlides((l) => l.map((s) => withFrame(s, cur))); setMsg('Alt bilgi ayarları bu biçimdeki bütün slaytlara uygulandı.'); }} />
+          <Inspector key={cur.id} s={cur} i={at} n={slides.length} m={m} f={format} set={set} onSeek={(sec) => setJump({ sec })} pgn={pgn} setPgn={own ? (t) => { const x = scratchMaterial(id, t); setPgn(t); setM(x); return x; } : undefined} frameAll={() => { setSlides((l) => l.map((s) => withFrame(s, cur))); setMsg('Alt bilgi ayarları bu biçimdeki bütün slaytlara uygulandı.'); }} />
           <h2>Gönderi açıklaması</h2>
           <div className="st-form"><textarea aria-label="Gönderi açıklaması" placeholder={own ? 'Gönderinin metnini buraya yazın.' : undefined} rows={12} value={text} onChange={(e) => setText(e.target.value)} />
             {platform === 'x' ? <p className={`st-note${xLength(text) > X_MAX ? ' warn' : ''}`}>{xLength(text)} / {X_MAX} karakter (bağlantı 23 sayılır)</p> : <p className={`st-note${platform === 'instagram' && text.length > 2200 ? ' warn' : ''}`}>{text.length}{platform === 'instagram' ? ' / 2200' : ''} karakter</p>}

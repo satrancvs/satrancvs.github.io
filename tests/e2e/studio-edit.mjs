@@ -51,7 +51,7 @@ const blank = async () => {
   await p.waitForTimeout(500); assert.match(await p.textContent('.st-saved'), /Kaydedildi \d\d:\d\d/); if (SHOTS) await p.screenshot({ path: `${SHOTS}/blank-2.png` });
   await tab(p, 'X (Twitter)'); await p.waitForTimeout(400); await p.reload(); await ready(p); assert.equal(p.url(), url); assert.equal(await p.textContent('.st-tabs[aria-label="Biçim"] .on'), 'Görsel', 'opens where it was left'); await tab(p, 'Instagram'); assert.equal(await p.$$eval('.st-strip > button', (l) => l.length), 4);
   await p.click('.st-strip > button:nth-of-type(2)'); assert.match(await f('Oyun ekle (PGN)').locator('textarea').inputValue(), /Qxf7#/);
-  await tab(p, 'Reel'); await p.selectOption('.st-add', 'oyun'); await p.locator('.st-side select').selectOption('0'); assert.match(await p.textContent('.st-side'), /Oynanan: \d+ yarım hamle/); await p.waitForTimeout(400);
+  await tab(p, 'Reel'); await p.selectOption('.st-add', 'oyun'); await p.locator('.st-side [data-part=board] select').selectOption('0'); assert.match(await p.textContent('.st-side'), /Oynanan: \d+ yarım hamle/); await p.waitForTimeout(400);
   await p.click('[aria-label="Tüm yazılar"]'); await p.waitForSelector('.sg-own li'); assert.match(await p.textContent('.sg-own'), /Sıfırdan başlık.*bugün/); await p.click('.sg-own a'); await ready(p); assert.equal(await p.textContent('.st-tabs[aria-label="Biçim"] .on'), 'Reel'); await p.click('[aria-label="Tüm yazılar"]'); await p.click('.sg-own li button'); await p.waitForFunction(() => !document.querySelector('.sg-own')); await p.close(); console.log('ok   blank cards: examples only in the preview, PGN, saved, continued, deleted');
 };
 const autosave = async () => {

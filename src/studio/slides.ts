@@ -28,7 +28,7 @@ export type Slide = {
   /** Açık tema (sitedeki krem zemin); her slayt için ayrı. */
   light: boolean;
   /** Reel: sahnenin süresi (sn). `oyun` sahnesinde sorunun ekranda kaldığı süre; ardından `line` hamleleri `moveSec` aralıkla oynanır. */
-  sec: number; line: Position[]; moveSec: number;
+  sec: number; line: Position[]; moveSec: number; /** `oyun`: son hamleden sonra bekleme (sn). */ hold?: number;
   /** Gizlenen öğeler (metni silinmez, geri açılabilir). */
   off?: Partial<Record<Part, boolean>>;
   /** Alt bilgi: marka adı (`*…*` turuncu) ve sağdaki yazı; yoksa varsayılan / otomatik (`cornerText`). */
@@ -122,7 +122,7 @@ export function autoX(a: Entry, m: Material): Slide[] {
 /** Kapanış düğmesi: bağlantı Instagram'da biyografide, Facebook'ta ve X'te gönderinin metnindedir. */
 export const forPlatform = (l: Slide[], p: Platform): Slide[] => (p === 'instagram' ? l : l.map((s) => (s.button === 'BAĞLANTI BİYOGRAFİDE' ? { ...s, button: p === 'x' ? 'BAĞLANTI GÖNDERİDE' : 'BAĞLANTI AÇIKLAMADA' } : s)));
 /** Sahnenin toplam süresi (sn). */
-export const sceneSec = (s: Slide) => (s.kind === 'oyun' ? s.sec + Math.max(0, s.line.length - 1) * s.moveSec + 1.4 : s.sec);
+export const sceneSec = (s: Slide) => (s.kind === 'oyun' ? s.sec + Math.max(0, s.line.length - 1) * s.moveSec + (s.hold ?? 1.4) : s.sec);
 
 const HASH: Record<string, string> = { 'Satranç tarihi': '#satrançtarihi', 'Turnuva günlüğü': '#satrançturnuvası', 'Açılış dosyası': '#satrançaçılışları', 'Satranç dersleri': '#satrançdersleri', 'Literatür inceleme': '#satrançkitapları' };
 export const SITE = 'https://satrancvs.com';
