@@ -76,7 +76,7 @@ export function autoSlides(a: Entry, m: Material): Slide[] {
   const line = pick(m.lines, (x) => x.length);
   if (p1) out.push(blank('fotograf', { label: corner(a), photo: p1.src, credit: p1.credit, fy: p1.fy, title: line && line.length <= 200 ? line : plain(p1.caption.split(' · ')[0] || p1.alt) }));
   else if (line && line.length <= 300) out.push(blank('metin', { label: 'YAZIDAN', title: line }));
-  out.push(blank('kapanis', { label: 'YAZININ TAMAMI', title: 'Yazının tamamı\n*satrancvs.com’da.*', body: `${plain(a.title)}`, source: byline(a), button: 'BAĞLANTI BİYOGRAFİDE' }));
+  out.push(blank('kapanis', { label: 'YAZININ TAMAMI', title: 'Yazının tamamı\nSatranç *vs*’de.', body: `${plain(a.title)}`, source: byline(a), button: 'BAĞLANTI BİYOGRAFİDE' }));
   return out;
 }
 
