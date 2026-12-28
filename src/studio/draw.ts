@@ -154,7 +154,7 @@ function foot(C: Theme, c: Ctx, o: Hit[], s: Slide, f: Format, i: number, n: num
   const width = (t: string, m: Font) => { setFont(c, m); return Math.max(0, c.measureText(t).width - (m.track ?? 0) * m.size); };
   const sized = (w: number, max: number): Font => ({ ...F, size: F.size * Math.min(1, max / Math.max(1, w)) });
   if (!off.brand) {
-    let em = false; const list = (s.brand ?? BRAND).split(/(\*)/).flatMap((p) => { if (p === '*') { em = !em; return []; } return p.split(/\s+/).filter(Boolean).map((t) => ({ t, em })); });
+    let em = false; const list = BRAND.split(/(\*)/).flatMap((p) => { if (p === '*') { em = !em; return []; } return p.split(/\s+/).filter(Boolean).map((t) => ({ t, em })); });
     const gap = 20 * u; const m = sized(list.reduce((a, w) => a + width(w.t, F) + gap, -gap), (r - l) * 0.6);
     const x0 = x; for (const w of list) x += mono(c, w.t, x, y + 30 * u, w.em ? C.accent : C.fg, false, m) + (gap * m.size) / F.size;
     mark(o, 'brand', x0, y + 6 * u, x - x0 - (gap * m.size) / F.size, 32 * u);

@@ -31,8 +31,8 @@ export type Slide = {
   sec: number; line: Position[]; moveSec: number; /** `oyun`: son hamleden sonra bekleme (sn). */ hold?: number;
   /** Gizlenen öğeler (metni silinmez, geri açılabilir). */
   off?: Partial<Record<Part, boolean>>;
-  /** Alt bilgi: marka adı (`*…*` turuncu) ve sağdaki yazı; yoksa varsayılan / otomatik (`cornerText`). */
-  brand?: string; corner?: string;
+  /** Alt bilginin sağındaki yazı; yoksa otomatik (`cornerText`). Marka adı sabittir (`BRAND`). */
+  corner?: string;
 };
 /** Görselde çizilen ve sağ panelden tek tek gizlenebilen öğeler. */
 export type Part = 'label' | 'labelBg' | 'title' | 'body' | 'source' | 'button' | 'credit' | 'arrows' | 'motif' | 'quote' | 'coords' | 'last' | 'timer' | 'nums' | 'authors' | 'lines' | 'moves' | 'sticker' | 'rule' | 'logo' | 'brand' | 'corner';
@@ -41,7 +41,7 @@ export const BRAND = 'SATRANÇ *VS.*';
 /** Sağ alttaki yazının otomatik hali: çok görselli gönderide sıra (Instagram karuselinin ilk slaydında KAYDIR), sonda ve öteki biçimlerde hesap adı. */
 export const cornerText = (s: Slide, i: number, n: number, f: Format) => (!['post', 'xpost', 'fbpost'].includes(f) || s.kind === 'kapanis' || n < 2 ? '@SATRANCVS' : i === 0 && f === 'post' ? 'KAYDIR →' : `${i + 1} / ${n}`);
 /** Bir slaydın alt bilgi ayarları (ötekilere uygulamak için). */
-export const withFrame = (to: Slide, from: Slide): Slide => ({ ...to, brand: from.brand, corner: from.corner, off: { ...to.off, ...Object.fromEntries(FRAME.map((k) => [k, !!from.off?.[k]])) } });
+export const withFrame = (to: Slide, from: Slide): Slide => ({ ...to, corner: from.corner, off: { ...to.off, ...Object.fromEntries(FRAME.map((k) => [k, !!from.off?.[k]])) } });
 export const KIND_NAME: Record<Kind, string> = { kapak: 'Kapak', metin: 'Metin', alinti: 'Alıntı', konum: 'Konum', fotograf: 'Fotoğraf', kapanis: 'Kapanış', oyun: 'Oynayan tahta', liste: 'İçindekiler' };
 
 /** Slayt başlığının tek satır düz hali. */

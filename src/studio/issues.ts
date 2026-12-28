@@ -51,7 +51,7 @@ export function issueSlides(e: IssueEntry, m: IssueMaterial, f: Format): Slide[]
   const s = e.whole; const up = s.upcoming; const tag = `SAYI ${s.no}`; const p = m.photos[0];
   const cover = blank('kapak', { label: up ? 'YAKINDA' : 'YENİ SAYI', title: `Satranç vs.\n*Sayı ${s.no}*`, source: s.period.toLocaleUpperCase('tr'), photo: p?.src ?? '', credit: p?.credit ?? '', fy: p?.fy ?? 0.5, sec: 3 });
   const list = blank('liste', { label: tag, title: up ? 'Gelecek *sayıda*' : 'Bu *sayıda*', body: ordered(s).map((a) => `${name(a)} | ${a.author}`).join('\n'), sec: 5 });
-  const end = blank('kapanis', { label: tag, title: up ? 'Çok yakında\n*satrancvs.com’da.*' : 'Sayının tamamı\n*satrancvs.com’da.*', body: `${s.items.length} yazı`, source: s.period.toLocaleUpperCase('tr'), button: up ? 'TAKİPTE KALIN' : 'BAĞLANTI BİYOGRAFİDE', sec: 3 });
+  const end = blank('kapanis', { label: tag, title: up ? 'Çok yakında\nSatranç *vs*’de.' : 'Sayının tamamı\nSatranç *vs*’de.', body: `${s.items.length} yazı`, source: s.period.toLocaleUpperCase('tr'), button: up ? 'TAKİPTE KALIN' : 'BAĞLANTI BİYOGRAFİDE', sec: 3 });
   const each = m.parts.map((x, i) => partSlide(x, i === 0));
   if (f === 'xpost') return [cover, list, ...each.slice(0, 2)];
   if (FORMAT[f].shape === 'story') return [cover, list, ...each.slice(0, 3)];
