@@ -7,7 +7,7 @@ import { download } from '../editor/export';
 import { extract, type Entry, type Material } from './extract';
 import { toTypography } from '../lib/curly.js';
 import { BOOK, captionFor, isChapter, isIssue, issueMaterial, issuesOf, partSlide, partsOf, slidesFor } from './issues';
-import { blank, boardFields, BRAND, cornerText, FORMAT, FORMATS, KIND_NAME, PLATFORM_NAME, PLATFORMS, playFields, sceneSec, withFrame, X_MAX, xLength, type Format, type Kind, type Part, type Platform, type Shape, type Slide } from './slides';
+import { blank, boardFields, cornerText, FORMAT, FORMATS, KIND_NAME, PLATFORM_NAME, PLATFORMS, playFields, sceneSec, withFrame, X_MAX, xLength, type Format, type Kind, type Part, type Platform, type Shape, type Slide } from './slides';
 import { emptyCard, ghostOf, isScratch, newScratch, scratchEntry, scratchMaterial, scratchSlides, untouched } from './scratch';
 import { boxOf, drawGhost, drawSlide, hitAt, isSmall, kindOf, prepareReel, slideBlob, stickerGuide, type Hit, type Reel, type Spotted } from './draw';
 import Gallery from './Gallery';
@@ -175,7 +175,7 @@ function Inspector({ s, i, n, m, f, set, frameAll, onSeek, pgn, setPgn }: { s: S
       {s.kind === 'kapak' && (!s.photo || isSmall(s.photo)) && <Row {...eye('motif', 'Kare deseni')} />}
       <h3>Alt bilgi</h3>
       <Row {...eye('logo', 'Logo')} />
-      <Field label="Marka adı" value={s.brand ?? BRAND} onChange={(brand) => set({ brand })} eye={eye('brand', 'Marka adı')} hint="*yıldız arası* turuncu olur." />
+      <Row {...eye('brand', 'Marka adı')} />
       <Field label="Sağ alt yazı" value={s.corner ?? cornerText(s, i, n, f)} onChange={(corner) => set({ corner })} eye={eye('corner', 'Sağ alt yazı')} hint={s.corner === undefined ? 'Slaydın sırasına göre kendiliğinden yazılır; değiştirirseniz sabit kalır.' : undefined}
         extra={s.corner !== undefined && <button type="button" className="st-link" onClick={() => set({ corner: undefined })}>Otomatiğe dön</button>} />
       <Row {...eye('rule', 'Alt çizgi')} />
