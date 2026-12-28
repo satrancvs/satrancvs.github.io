@@ -1,7 +1,7 @@
 // Bir sayının tamamı için post, story ve reel. Saf modül: tests/studio-issues.test.js.
 import { LIST_ORDER } from '../data/list-order.ts';
 import { byline, corner, accentTitle, plain, type Entry, type Material } from './extract.ts';
-import { autoReel, autoSlides, autoStory, blank, boardFields, caption, type Format, type Slide } from './slides.ts';
+import { autoReel, autoSlides, autoStory, autoX, blank, boardFields, caption, FORMAT, forPlatform, SITE, X_MAX, xLength, type Format, type Platform, type Slide } from './slides.ts';
 
 /** Yazıların bir araya geldiği sayı; stüdyoda yazı gibi seçilir (`?yazi=sayi-1`). */
 export type Issue = { no: number; period: string; /** articles.json sırası: ilki kapak yazısı. */ items: Entry[]; upcoming: boolean };
@@ -53,26 +53,36 @@ export function issueSlides(e: IssueEntry, m: IssueMaterial, f: Format): Slide[]
   const list = blank('liste', { label: tag, title: up ? 'Gelecek *sayıda*' : 'Bu *sayıda*', body: ordered(s).map((a) => `${name(a)} | ${a.author}`).join('\n'), sec: 5 });
   const end = blank('kapanis', { label: tag, title: up ? 'Çok yakında\n*satrancvs.com’da.*' : 'Sayının tamamı\n*satrancvs.com’da.*', body: `${s.items.length} yazı`, source: s.period.toLocaleUpperCase('tr'), button: up ? 'TAKİPTE KALIN' : 'BAĞLANTI BİYOGRAFİDE', sec: 3 });
   const each = m.parts.map((x, i) => partSlide(x, i === 0));
-  if (f === 'story') return [cover, list, ...each.slice(0, 3)];
-  if (f === 'reel') return [cover, ...each.slice(0, MOST - 3), list, end];
+  if (f === 'xpost') return [cover, list, ...each.slice(0, 2)];
+  if (FORMAT[f].shape === 'story') return [cover, list, ...each.slice(0, 3)];
+  if (FORMAT[f].video) return [cover, ...each.slice(0, MOST - 3), list, end];
   return [cover, list, ...each.slice(0, MOST - 3), end];
 }
 
-export function issueCaption(e: IssueEntry, slides: Slide[], m: IssueMaterial): string {
+/** X metni: sayı, sığdığı kadar yazı adı, bağlantı. */
+function issueCaptionX(s: Issue): string {
+  const all = ordered(s).map((a) => `– ${name(a)}`); const head = `Satranç vs. · Sayı ${s.no}${s.upcoming ? ' hazırlanıyor' : ' yayında'}.`;
+  for (let k = all.length; ; k--) {
+    const more = all.length - k; const list = [...all.slice(0, k), ...(more && k ? [`… ve ${more} yazı daha`] : [])];
+    const t = [head, k ? `${s.upcoming ? 'Gelecek sayıda' : 'Bu sayıda'}:\n${list.join('\n')}` : `${all.length} yazı`, SITE].join('\n\n'); if (!k || xLength(t) <= X_MAX) return t;
+  }
+}
+export function issueCaption(e: IssueEntry, slides: Slide[], m: IssueMaterial, p: Platform = 'instagram'): string {
+  if (p === 'x') return issueCaptionX(e.whole);
   const s = e.whole; const used = new Set(slides.filter((x) => (x.kind === 'kapak' || x.kind === 'fotograf') && x.photo).map((x) => x.photo));
   // Açıklama 2200 karakterle sınırlı: künyenin kısa hali (konu + fotoğrafçı ve lisans).
   const pics = m.photos.filter((p) => used.has(p.src) && p.credit).map((p) => { const what = p.caption.split(' · ')[0]; return `– ${[p.credit.startsWith(what) ? '' : what, p.credit].filter(Boolean).join(' · ')}`; });
   return [
     `Satranç vs. · Sayı ${s.no}\n${s.period}`,
     `${s.upcoming ? 'Gelecek sayıda' : 'Bu sayıda'}:\n${ordered(s).map((a) => `– ${name(a)} (${a.author})`).join('\n')}`,
-    s.upcoming ? 'Çok yakında satrancvs.com’da.' : 'Sayının tamamı: biyografideki bağlantıda (satrancvs.com)',
+    p === 'facebook' ? `${s.upcoming ? 'Çok yakında' : 'Sayının tamamı'}: ${SITE}` : s.upcoming ? 'Çok yakında satrancvs.com’da.' : 'Sayının tamamı: biyografideki bağlantıda (satrancvs.com)',
     pics.length ? `Görseller:\n${pics.join('\n')}` : '', '#satranç #satrançvs #chess #satrançdergisi',
   ].filter(Boolean).join('\n\n');
 }
 
-const AUTO = { post: autoSlides, story: autoStory, reel: autoReel };
+const AUTO: Record<Format, (a: Entry, m: Material) => Slide[]> = { post: autoSlides, story: autoStory, reel: autoReel, xpost: autoX, xvideo: autoReel, fbpost: autoSlides, fbstory: autoStory, fbreel: autoReel };
 const hasParts = (m: Material): m is IssueMaterial => 'parts' in m;
 /** Yazı ya da sayı için hazır slaytlar ve gönderi açıklaması. */
-export const slidesFor = (a: Entry, m: Material, f: Format): Slide[] => (isIssue(a) && hasParts(m) ? issueSlides(a, m, f) : AUTO[f](a, m));
-export const captionFor = (a: Entry, slides: Slide[], m: Material): string => (isIssue(a) && hasParts(m) ? issueCaption(a, slides, m) : caption(a, slides, m));
+export const slidesFor = (a: Entry, m: Material, f: Format): Slide[] => forPlatform(isIssue(a) && hasParts(m) ? issueSlides(a, m, f) : AUTO[f](a, m), FORMAT[f].platform);
+export const captionFor = (a: Entry, slides: Slide[], m: Material, p: Platform = 'instagram'): string => (isIssue(a) && hasParts(m) ? issueCaption(a, slides, m, p) : caption(a, slides, m, p));
 export const partsOf = (m: Material): Part[] => (hasParts(m) ? m.parts : []);

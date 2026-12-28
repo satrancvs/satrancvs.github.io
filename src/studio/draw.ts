@@ -1,18 +1,21 @@
-// Slaytları canvas'a çizer (1080 px genişlik; yükseklik formata göre). Önizleme ve indirilen PNG aynı çizimdir;
+// Slaytları canvas'a çizer (1080 px genişlik, yükseklik formata göre; X'te yatay 1920×1080). Önizleme ve indirilen PNG aynı çizimdir;
 // Hikâye ve reel kareleri de (1080×1920) buradan çizilir. Bir slayt üç katmandır: arka plan fotoğrafı, sabit çerçeve
 // (etiket, alt bilgi, karartma) ve içerik; reel'de fotoğraf yavaşça yakınlaşır, içerik belirir, tahta oynar.
 import imageMeta from '../data/image-meta.json';
-import { BRAND, cornerText, figurine, sceneSec, type Format, type Slide } from './slides';
+import { BRAND, cornerText, figurine, FORMAT, sceneSec, type Format, type Shape, type Slide } from './slides';
 
-export const W = 1080;
+const W = 1080;
 const M = 96;
 /** Biçime göre boy ve Instagram arayüzünün kapattığı yerler: üst 250 px (hesap adı), hikâyede alt 250 px, reel'de alt ~380 px (açıklama) ve sağ 184 px (düğmeler).
  *  `sticker`: hikâyede bağlantı çıkartması için boş bırakılan yükseklik. */
-export const BOX: Record<Format, { H: number; top: number; foot: number; right: number; sticker: number }> = {
-  post: { H: 1350, top: 118, foot: 1350 - 128, right: M, sticker: 0 },
-  story: { H: 1920, top: 280, foot: 1920 - 294, right: M, sticker: 170 },
-  reel: { H: 1920, top: 280, foot: 1920 - 424, right: 184, sticker: 0 },
+const SHAPES: Record<Shape, { W: number; H: number; top: number; foot: number; right: number; sticker: number }> = {
+  post: { W, H: 1350, top: 118, foot: 1350 - 128, right: M, sticker: 0 },
+  story: { W, H: 1920, top: 280, foot: 1920 - 294, right: M, sticker: 170 },
+  reel: { W, H: 1920, top: 280, foot: 1920 - 424, right: 184, sticker: 0 },
+  // X: 16:9; çoklu gönderide kenarlar kırpılabildiği için üstten ve alttan en az 60 px boş.
+  wide: { W: 1920, H: 1080, top: 124, foot: 950, right: 110, sticker: 0 },
 };
+export const boxOf = (f: Format) => SHAPES[FORMAT[f].shape];
 // Renkler sitedeki koyu/açık temayla aynıdır (`.sk`, `.sk-light`); her slaydın teması ayrıdır (`light`). `brand`: logodaki turuncu, iki temada da aynı.
 const DARK = { bg: '#0E0C0A', rgb: '14,12,10', fg: '#F1E9DC', mute: '#A89A88', dim: '#8d8172', line: '#2E2620', accent: '#C8893E', brand: '#C8893E' };
 const LIGHT: typeof DARK = { bg: '#F7F1E5', rgb: '247,241,229', fg: '#1D1812', mute: '#6A5D4E', dim: '#6A5D4E', line: '#DDD2BF', accent: '#94591A', brand: '#C8893E' };
@@ -127,24 +130,25 @@ function logo(C: Theme, c: Ctx, x: number, y: number, s: number) {
   c.fillStyle = DARK.bg; c.fillRect(x, y, s, s); c.fillStyle = C.brand; c.fillRect(x, y, s / 2, s / 2); c.fillStyle = DARK.fg; c.fillRect(x + s / 2, y + s / 2, s / 2, s / 2);
   c.strokeStyle = C === LIGHT ? DARK.bg : C.fg; c.lineWidth = C === LIGHT ? 3 : 1.5; c.strokeRect(x, y, s, s);
 }
-function motif(C: Theme, c: Ctx) {
+function motif(C: Theme, c: Ctx, w = W) {
   const q = 144;
-  for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) if ((r + k) % 2 === 0) { c.fillStyle = r % 2 ? C.fg : C.brand; c.globalAlpha = 0.9; c.fillRect(W + M - (4 - k) * q, -M + r * q, q, q); }
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) if ((r + k) % 2 === 0) { c.fillStyle = r % 2 ? C.fg : C.brand; c.globalAlpha = 0.9; c.fillRect(w + M - (4 - k) * q, -M + r * q, q, q); }
   c.globalAlpha = 1;
 }
-function foot(C: Theme, c: Ctx, s: Slide, f: Format, i: number, n: number) {
-  const y = BOX[f].foot; const r = W - BOX[f].right; const off = s.off ?? {}; let x = M;
-  if (!off.rule) { c.fillStyle = C.line; c.fillRect(M, y - 32, r - M, 1.5); }
-  if (!off.logo) { logo(C, c, M, y, 44); x += 64; }
+/** `l`/`r`: satırın sol ve sağ kenarı, `u`: büyütme (yatay biçim akışta küçük göründüğü için). */
+function foot(C: Theme, c: Ctx, s: Slide, f: Format, i: number, n: number, l = M, r = W - boxOf(f).right, u = 1) {
+  const y = boxOf(f).foot; const off = s.off ?? {}; let x = l; const F = { ...MONO, size: MONO.size * u };
+  if (!off.rule) { c.fillStyle = C.line; c.fillRect(l, y - 32 * u, r - l, 1.5 * u); }
+  if (!off.logo) { logo(C, c, l, y, 44 * u); x += 64 * u; }
   // Uzun yazılar küçülerek sığar: marka adı satırın en çok %60'ını alır, sağdaki yazı kalan yeri.
   const width = (t: string, m: Font) => { setFont(c, m); return Math.max(0, c.measureText(t).width - (m.track ?? 0) * m.size); };
-  const sized = (w: number, max: number): Font => ({ ...MONO, size: MONO.size * Math.min(1, max / Math.max(1, w)) });
+  const sized = (w: number, max: number): Font => ({ ...F, size: F.size * Math.min(1, max / Math.max(1, w)) });
   if (!off.brand) {
     let em = false; const list = (s.brand ?? BRAND).split(/(\*)/).flatMap((p) => { if (p === '*') { em = !em; return []; } return p.split(/\s+/).filter(Boolean).map((t) => ({ t, em })); });
-    const m = sized(list.reduce((a, w) => a + width(w.t, MONO) + 20, -20), (r - M) * 0.6);
-    for (const w of list) x += mono(c, w.t, x, y + 30, w.em ? C.accent : C.fg, false, m) + (20 * m.size) / MONO.size;
+    const gap = 20 * u; const m = sized(list.reduce((a, w) => a + width(w.t, F) + gap, -gap), (r - l) * 0.6);
+    for (const w of list) x += mono(c, w.t, x, y + 30 * u, w.em ? C.accent : C.fg, false, m) + (gap * m.size) / F.size;
   }
-  if (!off.corner) { const t = s.corner ?? cornerText(s, i, n, f); if (t) mono(c, t, r, y + 30, s.corner === undefined && /^\d+ \/ \d+$/.test(t) ? C.mute : C.accent, true, sized(width(t, MONO), r - x - 30)); }
+  if (!off.corner) { const t = s.corner ?? cornerText(s, i, n, f); if (t) mono(c, t, r, y + 30 * u, s.corner === undefined && /^\d+ \/ \d+$/.test(t) ? C.mute : C.accent, true, sized(width(t, F), r - x - 30)); }
 }
 
 // ---- Tahta ----
@@ -198,14 +202,96 @@ type Layers = {
   /** Oynayan tahta: sahnenin `t`. saniyesindeki başlık + tahta. */
   play?: (c: Ctx, t: number) => void;
 };
-const layer = (H: number) => { const k = document.createElement('canvas'); k.width = W; k.height = H; return k; };
+const layer = (H: number, w = W) => { const k = document.createElement('canvas'); k.width = w; k.height = H; return k; };
 const ease = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
+
+type Spot = { x: number; y: number; size: number };
+type Boards = Awaited<ReturnType<typeof loadPieces>>;
+const headsOf = (s: Slide) => (s.kind === 'oyun' && s.line.length > 1 ? [s.title, ...s.line.slice(1).map((p) => `*${figurine(p.san ?? '')}*`)] : [s.title]);
+/** Oynayan tahta: 0…sec soru ve geri sayım çizgisi; sonra her `moveSec`'te bir hamle (taş 0,4 sn'de kayar). `head(g, m)`: m. hamlenin yazısı. */
+const playing = (C: Theme, s: Slide, view: BoardView, set: Boards, { x, y, size }: Spot, head: (g: Ctx, m: number) => void) => (g: Ctx, t: number) => {
+  const off = s.off ?? {}; const after = t - s.sec; const m = after < 0 ? 0 : Math.min(s.line.length - 1, Math.floor(after / s.moveSec) + 1);
+  if (!m || !off.moves) head(g, m);
+  const run = m ? (after - (m - 1) * s.moveSec) / Math.min(0.4, s.moveSec * 0.6) : 1;
+  const mv = m ? (s.line[m].last ?? ['', '']).join('') : s.last;
+  if (m && run < 1) board(g, { ...view, arrows: '', fen: s.line[m - 1].fen, last: mv }, set, x, y, size, ease(run));
+  else board(g, { ...view, arrows: m ? '' : s.arrows, fen: s.line[m].fen, last: mv }, set, x, y, size);
+  if (!m && !off.timer) { g.fillStyle = C.accent; g.fillRect(x, y - 14, size * Math.min(1, Math.max(0, 1 - t / s.sec)), 6); }
+};
+const viewOf = (s: Slide): BoardView => ({ flip: s.flip, arrows: s.arrows, last: s.last, fen: s.fen, coords: !s.off?.coords, mark: !s.off?.last });
+/** İçindekiler satırları (“Başlık | Yazar”); numaralar sitedeki listenin a1, b2, … kareleri. Punto, bütün satırlar sığana dek küçülür. */
+function contents(C: Theme, c: Ctx, s: Slide, x: number, y1: number, cw: number, room: number, start: number, least: number) {
+  const off = s.off ?? {}; const rows = s.body.split('\n').map((r) => r.trim()).filter(Boolean).map((r) => { const [t, ...by] = r.split('|'); return { t: t.trim(), by: off.authors ? '' : by.join('|').trim() }; });
+  const nw = off.nums ? 0 : 88; let size = start; let list: { b: Block; by: string }[] = []; let used = 0;
+  const small = () => Math.max(least, size * 0.56);
+  for (; ; size -= 1) {
+    list = rows.map((r) => ({ b: fit(c, r.t, { family: 'Fraunces', weight: 400, size, track: -0.01, lh: 1.16 }, cw - nw, 1e6, size), by: r.by }));
+    used = list.reduce((a, r) => a + r.b.h + (r.by ? small() * 1.5 : 0) + size * 0.62, 0); if (used <= room || size <= 16) break;
+  }
+  const gap = size * 0.62 + Math.min(size * 0.7, Math.max(0, room - used) / Math.max(1, rows.length)); let y = y1;
+  list.forEach((r, k) => {
+    if (!off.lines) { c.fillStyle = C.line; c.fillRect(x, y, cw, 1.5); }
+    y += gap / 2; if (nw) mono(c, `${FILES[k % 8]}${k + 1}`, x, y + size * 0.88, C.accent, false, { ...MONO, size: Math.min(26, size * 0.62), track: 0.06 });
+    paint(C, c, r.b, x + nw, y); y += r.b.h; if (r.by) { mono(c, r.by, x + nw, y + small() * 1.05, C.mute, false, { ...MONO, size: small(), track: 0.02 }); y += small() * 1.5; } y += gap / 2;
+  });
+}
+
+/** Yatay düzen (X): solda yazı, sağda tam boy fotoğraf ya da tahta; yalnızca yazılı slaytlarda tam genişlik. */
+async function wide(s: Slide, i: number, n: number, format: Format, C: Theme): Promise<Layers> {
+  const off = s.off ?? {}; const { W: w, H, top, foot: fy } = boxOf(format); const L = 110; const U = 1.35;
+  const chrome = layer(H, w); const content = layer(H, w); const k = chrome.getContext('2d')!; const c = content.getContext('2d')!; const out: Layers = { chrome, content };
+  const lab = { ...MONO, size: 30 }; const small = (size: number, lh = 1.5): Font => ({ family: 'JetBrains Mono', weight: 400, size, track: 0.02, lh });
+  const y0 = top + 50; const bottom = fy - 32 * U - 36; let r = w - L;
+  /** Yazı bloğu: başlık + altındaki satır, etiket ile alt bilgi arasında ortalı. */
+  const middle = (h: number, end = bottom) => y0 + Math.max(0, (end - y0 - h) / 2);
+  const img = (s.kind === 'kapak' || s.kind === 'fotograf') && s.photo ? await photo(s.photo) : null;
+  if (img) {
+    const px = 1010; const pw = w - px; const [iw, ih] = dims(img); r = px - 50; const cw = r - L;
+    if (iw < 620) {
+      if (s.kind === 'kapak' && !off.motif) motif(C, k, w);
+      const bh = Math.min(800, (pw - 120) * (ih / iw)); const bw = bh * (iw / ih); cover(c, img, s, px + (pw - bw) / 2, (H - bh) / 2, bw, bh);
+    } else {
+      out.back = (g, grow) => { g.save(); g.beginPath(); g.rect(px, 0, pw, H); g.clip(); cover(g, img, { ...s, zoom: s.zoom * grow }, px, 0, pw, H); g.restore(); };
+      const g = k.createLinearGradient(px, 0, px + 170, 0); g.addColorStop(0, `rgba(${C.rgb},1)`); g.addColorStop(1, `rgba(${C.rgb},0)`); k.fillStyle = g; k.fillRect(px - 1, 0, 171, H);
+    }
+    const credit = s.credit ? fit(c, s.credit, small(22, 1.4), cw, 64, 15) : null; const end = bottom - (credit ? credit.h + 20 : 0);
+    const by = s.kind === 'kapak' && s.source ? fit(c, s.source, { ...lab, size: 27, track: 0.14, lh: 1.4 }, cw, 80, 18) : null;
+    const t = fit(c, s.title, s.kind === 'kapak' ? DISP(118) : { ...DISP(74), track: 0, lh: 1.18 }, cw, end - y0 - (by ? by.h + 34 : 0), 34);
+    const y = middle(t.h + (by ? by.h + 34 : 0), end); paint(C, c, t, L, y); if (by) paint(C, c, by, L, y + t.h + 34, C.mute);
+    if (credit) paint(C, c, credit, L, bottom - credit.h + 6, C.dim);
+  } else if (s.kind === 'konum' || s.kind === 'oyun') {
+    const set = await loadPieces(); const size = 940; const spot = { x: w - 70 - size, y: 70, size }; r = spot.x - 60; const cw = r - L;
+    const src = s.source ? fit(c, s.source, small(27), cw, 170, 17) : null; const sh = src ? src.h + 34 : 0;
+    const heads = headsOf(s).map((t) => fit(c, t, DISP(118), cw, bottom - y0 - sh, 40)); const th = Math.max(...heads.map((h) => h.h)); const y = middle(th + sh);
+    if (src) paint(C, c, src, L, y + th + 34, C.mute);
+    const head = (g: Ctx, m: number) => paint(C, g, heads[m], L, y + th - heads[m].h);
+    if (heads.length > 1) out.play = playing(C, s, viewOf(s), set, spot, head); else { head(c, 0); board(c, viewOf(s), set, spot.x, spot.y, size); }
+  } else if (s.kind === 'liste') {
+    r = 660; const t = fit(c, s.title, DISP(118), r - L, bottom - y0, 40); paint(C, c, t, L, middle(t.h));
+    contents(C, c, s, 750, 84, w - L - 750, H - 168, 48, 25);
+  } else if (s.kind === 'alinti') {
+    const x = L + (off.quote ? 0 : 210); const cw = w - L - x - 40;
+    if (!off.quote) { c.fillStyle = C.accent; setFont(c, { family: 'Fraunces', weight: 300, size: 360 }); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('“', L - 16, y0 + 300); }
+    const src = s.source ? fit(c, `— ${s.source}`, small(28), cw, 130, 18) : null; const sh = src ? src.h + 40 : 0;
+    const t = fit(c, s.title, { ...PROSE(84), lh: 1.28 }, cw, bottom - y0 - sh, 28); const y = middle(t.h + sh); paint(C, c, t, x, y); if (src) paint(C, c, src, x, y + t.h + 40, C.mute);
+  } else {
+    const plain = s.kind === 'kapak'; if (plain && !off.motif) motif(C, k, w); const cw = plain ? 1180 : w - 2 * L - 60;
+    const src = s.kind !== 'metin' && s.source ? fit(c, s.source, { ...lab, size: 27, track: 0.14, lh: 1.4 }, cw, 80, 18) : null; const bt = plain ? '' : s.button; const body = !plain && s.body ? fit(c, s.body, PROSE(54), cw, 170, 28) : null;
+    const extra = (body ? body.h + 36 : 0) + (src ? src.h + 30 : 0) + (bt ? 144 : 0); const t = fit(c, s.title, s.kind === 'metin' ? { ...DISP(104), track: -0.005, lh: 1.14 } : DISP(150), cw, bottom - y0 - extra, 36);
+    let y = middle(t.h + extra); paint(C, c, t, L, y); y += t.h; if (body) { y += 36; paint(C, c, body, L, y); y += body.h; } if (src) { y += 30; paint(C, c, src, L, y, C.mute); y += src.h; }
+    if (bt) { const f: Font = { family: 'JetBrains Mono', weight: 600, size: 32, track: 0.08 }; setFont(c, f); const bw = c.measureText(bt).width; y += 44; c.fillStyle = C.accent; c.fillRect(L, y, bw + 96, 100); mono(c, bt, L + 50, y + 61, C.bg, false, f); }
+  }
+  if (s.label) paint(C, k, fit(k, s.label, { ...lab, lh: 1.2 }, r - L, 40, 16), L, top - 28, C.accent);
+  foot(C, k, s, format, i, n, L, r, U);
+  return out;
+}
 
 const TEXTS = ['label', 'title', 'body', 'source', 'button', 'credit', 'arrows'] as const;
 async function layers(raw: Slide, i: number, n: number, format: Format): Promise<Layers> {
   const off = raw.off ?? {}; const s = { ...raw }; for (const k of TEXTS) if (off[k]) s[k] = '';
-  await loadFonts(); const C = themeOf(s);
-  const { H, top, foot: fy, right } = BOX[format]; const sticker = off.sticker ? 0 : BOX[format].sticker; const tall = H > 1500;
+  await loadFonts(); const C = themeOf(s); const box = boxOf(format);
+  if (FORMAT[format].shape === 'wide') return wide(s, i, n, format, C);
+  const { H, top, foot: fy, right } = box; const sticker = off.sticker ? 0 : box.sticker; const tall = H > 1500;
   const chrome = layer(H); const content = layer(H); const k = chrome.getContext('2d')!; const c = content.getContext('2d')!;
   const out: Layers = { chrome, content };
   const img = (s.kind === 'kapak' || s.kind === 'fotograf') && s.photo ? await photo(s.photo) : null;
@@ -236,41 +322,18 @@ async function layers(raw: Slide, i: number, n: number, format: Format): Promise
     paint(C, c, t, M, y); mono(c, s.source, M, y + t.h + 72, C.mute);
   } else if (s.kind === 'konum' || s.kind === 'oyun') {
     const set = await loadPieces(); const play = s.kind === 'oyun' && s.line.length > 1;
-    const heads = (play ? [s.title, ...s.line.slice(1).map((p) => `*${figurine(p.san ?? '')}*`)] : [s.title]).map((t) => fit(c, t, DISP(tall ? 92 : 76), cw, tall ? 200 : 170, 36));
+    const heads = headsOf(s).map((t) => fit(c, t, DISP(tall ? 92 : 76), cw, tall ? 200 : 170, 36));
     const th = play ? Math.max(...heads.map((h) => h.h)) : heads[0].h;
     const src = s.source ? fit(c, s.source, { ...MONO, size: 22, track: 0.04, lh: 1.5 }, cw, 64, 14) : null; const sh = src ? src.h + 28 : 0; const y0 = top + 50;
     const size = Math.min(cw, bottom - 40 - sh - (y0 + th + 36)); const spare = Math.max(0, bottom - 40 - sh - size - (y0 + th + 36)) / 2.4;
     const ty = y0 + spare; const y = ty + th + 36; const x = M + (cw - size) / 2;
     if (src) paint(C, c, src, M, y + size + 28, C.mute);
-    const view = { flip: s.flip, arrows: s.arrows, last: s.last, fen: s.fen, coords: !off.coords, mark: !off.last };
+    const view = viewOf(s);
     if (!play) { paint(C, c, heads[0], M, ty); board(c, view, set, x, y, size); }
-    else out.play = (g, t) => {
-      // 0…sec: soru ve geri sayım çizgisi; sonra her `moveSec`'te bir hamle (taş 0,4 sn'de kayar).
-      const after = t - s.sec; const m = after < 0 ? 0 : Math.min(s.line.length - 1, Math.floor(after / s.moveSec) + 1);
-      if (!m || !off.moves) paint(C, g, heads[m], M, ty + (th - heads[m].h));
-      const run = m ? (after - (m - 1) * s.moveSec) / Math.min(0.4, s.moveSec * 0.6) : 1;
-      const mv = m ? (s.line[m].last ?? ['', '']).join('') : s.last;
-      if (m && run < 1) board(g, { ...view, arrows: '', fen: s.line[m - 1].fen, last: mv }, set, x, y, size, ease(run));
-      else board(g, { ...view, arrows: m ? '' : s.arrows, fen: s.line[m].fen, last: mv }, set, x, y, size);
-      if (!m && !off.timer) { g.fillStyle = C.accent; g.fillRect(x, y - 14, size * Math.min(1, Math.max(0, 1 - t / s.sec)), 6); }
-    };
+    else out.play = playing(C, s, view, set, { x, y, size }, (g, m) => paint(C, g, heads[m], M, ty + (th - heads[m].h)));
   } else if (s.kind === 'liste') {
-    // Satırlar “Başlık | Yazar”; numaralar sitedeki listenin a1, b2, … kareleri. Punto, bütün satırlar sığana dek küçülür.
-    const y0 = top + 50; const head = fit(c, s.title, DISP(tall ? 104 : 92), cw, 200, 40); const y1 = y0 + head.h + (head.h ? 40 : 0); const room = bottom - 34 - y1;
-    const rows = s.body.split('\n').map((r) => r.trim()).filter(Boolean).map((r) => { const [t, ...by] = r.split('|'); return { t: t.trim(), by: off.authors ? '' : by.join('|').trim() }; });
-    const nw = off.nums ? 0 : 88; let size = tall ? 48 : 44; let list: { b: Block; by: string }[] = []; let used = 0;
-    const small = () => Math.max(21, size * 0.56);
-    for (; ; size -= 1) {
-      list = rows.map((r) => ({ b: fit(c, r.t, { family: 'Fraunces', weight: 400, size, track: -0.01, lh: 1.16 }, cw - nw, 1e6, size), by: r.by }));
-      used = list.reduce((a, r) => a + r.b.h + (r.by ? small() * 1.5 : 0) + size * 0.62, 0); if (used <= room || size <= 16) break;
-    }
-    const gap = size * 0.62 + Math.min(size * 0.7, Math.max(0, room - used) / Math.max(1, rows.length)); let y = y1;
-    paint(C, c, head, M, y0);
-    list.forEach((r, k) => {
-      if (!off.lines) { c.fillStyle = C.line; c.fillRect(M, y, cw, 1.5); }
-      y += gap / 2; if (nw) mono(c, `${FILES[k % 8]}${k + 1}`, M, y + size * 0.88, C.accent, false, { ...MONO, size: Math.min(26, size * 0.62), track: 0.06 });
-      paint(C, c, r.b, M + nw, y); y += r.b.h; if (r.by) { mono(c, r.by, M + nw, y + small() * 1.05, C.mute, false, { ...MONO, size: small(), track: 0.02 }); y += small() * 1.5; } y += gap / 2;
-    });
+    const y0 = top + 50; const head = fit(c, s.title, DISP(tall ? 104 : 92), cw, 200, 40); const y1 = y0 + head.h + (head.h ? 40 : 0);
+    paint(C, c, head, M, y0); contents(C, c, s, M, y1, cw, bottom - 34 - y1, tall ? 48 : 44, 21);
   } else if (s.kind === 'alinti') {
     if (!off.quote) { c.fillStyle = C.accent; setFont(c, { family: 'Fraunces', weight: 300, size: 300 }); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('“', M - 14, top + 282); }
     const src = s.source ? fit(c, `— ${s.source}`, { family: 'JetBrains Mono', weight: 400, size: 22, track: 0.02, lh: 1.6 }, cw, 150, 16) : null; const y0 = top + (off.quote ? 60 : 212);
@@ -298,8 +361,8 @@ export async function drawBoard(cv: HTMLCanvasElement, fen: string, flip: boolea
 /** Bir slaydı durağan çizer. `i`/`n`: karuseldeki sırası. */
 export async function drawSlide(cv: HTMLCanvasElement, s: Slide, i: number, n: number, format: Format = 'post') {
   const l = await layers(s, i, n, format);
-  cv.width = W; cv.height = BOX[format].H; const c = cv.getContext('2d')!;
-  c.fillStyle = themeOf(s).bg; c.fillRect(0, 0, W, cv.height); l.back?.(c, 1); c.drawImage(l.chrome, 0, 0); c.drawImage(l.content, 0, 0); l.play?.(c, 0);
+  const { W: w, H } = boxOf(format); cv.width = w; cv.height = H; const c = cv.getContext('2d')!;
+  c.fillStyle = themeOf(s).bg; c.fillRect(0, 0, w, H); l.back?.(c, 1); c.drawImage(l.chrome, 0, 0); c.drawImage(l.content, 0, 0); l.play?.(c, 0);
 }
 
 export async function slideBlob(s: Slide, i: number, n: number, format: Format = 'post'): Promise<Blob> {
@@ -311,17 +374,17 @@ export async function slideBlob(s: Slide, i: number, n: number, format: Format =
 export function stickerGuide(c: Ctx, s: Slide) {
   if (s.off?.sticker) return;
   const C = themeOf(s);
-  const { foot: y, sticker } = BOX.story; c.save(); c.strokeStyle = C.accent; c.setLineDash([12, 10]); c.lineWidth = 3; c.strokeRect(M, y - 32 - sticker + 22, W - 2 * M, sticker - 44); c.restore();
+  const { foot: y, sticker } = SHAPES.story; c.save(); c.strokeStyle = C.accent; c.setLineDash([12, 10]); c.lineWidth = 3; c.strokeRect(M, y - 32 - sticker + 22, W - 2 * M, sticker - 44); c.restore();
   mono(c, 'BAĞLANTI ÇIKARTMASI BURAYA', M + 40, y - 32 - sticker / 2 + 8, C.accent);
 }
 
 // ---- Reel ----
 export type Reel = { total: number; starts: number[]; frame: (c: Ctx, t: number) => void };
 /** Sahneleri hazırlar; `frame(c, t)` herhangi bir anın karesini çizer (önizleme ve MP4 aynı kareleri kullanır). */
-export async function prepareReel(slides: Slide[]): Promise<Reel> {
-  const ls = await Promise.all(slides.map((s, i) => layers(s, i, slides.length, 'reel')));
+export async function prepareReel(slides: Slide[], format: Format = 'reel'): Promise<Reel> {
+  const ls = await Promise.all(slides.map((s, i) => layers(s, i, slides.length, format)));
   const durs = slides.map(sceneSec); const starts: number[] = []; let total = 0; for (const d of durs) { starts.push(total); total += d; }
-  const H = BOX.reel.H;
+  const { W: w, H } = boxOf(format);
   return {
     total, starts,
     frame(c, at) {
@@ -329,7 +392,7 @@ export async function prepareReel(slides: Slide[]): Promise<Reel> {
       const l = ls[i]; const lt = t - starts[i]; const left = durs[i] - lt;
       // İlk kare kapak görseli olarak da kullanılır: açılışta karartma/belirme yok. Son sahne kararmadan biter.
       const inn = i === 0 ? 1 : ease(lt / 0.5); const outn = i === ls.length - 1 ? 1 : ease(left / 0.3); const a = Math.min(inn, outn);
-      c.globalAlpha = 1; c.fillStyle = themeOf(slides[i]).bg; c.fillRect(0, 0, W, H);
+      c.globalAlpha = 1; c.fillStyle = themeOf(slides[i]).bg; c.fillRect(0, 0, w, H);
       c.globalAlpha = a; l.back?.(c, 1 + 0.07 * (lt / durs[i]));
       c.globalAlpha = 1; c.drawImage(l.chrome, 0, 0);
       c.save(); c.globalAlpha = a; c.translate(0, (1 - inn) * 36); c.drawImage(l.content, 0, 0); l.play?.(c, lt); c.restore();

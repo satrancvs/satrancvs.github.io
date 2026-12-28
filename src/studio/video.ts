@@ -1,7 +1,7 @@
-// Reel'i tarayıcıda MP4'e (H.264, 1080×1920, 30 kare/sn, sessiz) çevirir: WebCodecs + mediabunny. Hiçbir şey sunucuya gitmez.
+// Reel'i tarayıcıda MP4'e (H.264, 1080×1920 ya da X için 1920×1080, 30 kare/sn, sessiz) çevirir: WebCodecs + mediabunny. Hiçbir şey sunucuya gitmez.
 import { BufferTarget, canEncodeVideo, Mp4OutputFormat, Output, VideoSample, VideoSampleSource } from 'mediabunny';
-import { BOX, prepareReel, W } from './draw';
-import type { Slide } from './slides';
+import { boxOf, prepareReel } from './draw';
+import type { Format, Slide } from './slides';
 
 export const FPS = 30;
 const BITRATE = 10_000_000;
@@ -18,10 +18,10 @@ export function toI420(d: Uint8ClampedArray, w: number, h: number, out: Uint8Arr
   }
 }
 
-export async function reelBlob(slides: Slide[], progress: (p: number) => void, signal: AbortSignal): Promise<Blob> {
-  const H = BOX.reel.H;
+export async function reelBlob(slides: Slide[], progress: (p: number) => void, signal: AbortSignal, format: Format = 'reel'): Promise<Blob> {
+  const { W, H } = boxOf(format);
   if (typeof VideoEncoder === 'undefined' || !(await canEncodeVideo('avc', { width: W, height: H, bitrate: BITRATE }))) throw new Error('bu tarayıcı H.264 video üretemiyor. Chrome, Edge ya da güncel Safari ile deneyin.');
-  const reel = await prepareReel(slides); const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d', { willReadFrequently: true })!; const yuv = new Uint8Array(W * H * 1.5);
+  const reel = await prepareReel(slides, format); const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d', { willReadFrequently: true })!; const yuv = new Uint8Array(W * H * 1.5);
   const target = new BufferTarget(); const out = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target });
   const src = new VideoSampleSource({ codec: 'avc', bitrate: BITRATE, keyFrameInterval: 2 }); out.addVideoTrack(src, { frameRate: FPS });
   try {

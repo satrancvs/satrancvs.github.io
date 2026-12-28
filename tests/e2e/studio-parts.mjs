@@ -10,8 +10,8 @@ const hash = (p) => p.$eval('.st-stage canvas', (c) => { const d = c.getContext(
 const until = async (p, want, why) => { for (let k = 0; k < 60; k++) { if (want(await hash(p))) return; await p.waitForTimeout(80); } assert.fail(why); };
 const steady = async (p) => { let a = await hash(p); for (let k = 0; k < 40; k++) { await p.waitForTimeout(200); const b = await hash(p); if (a === b) return a; a = b; } assert.fail('canvas never settles'); };
 const seen = new Set();
-const sweep = async (id, format) => {
-  const p = await open(id); if (format !== 'Post') { await p.click(`.st-tabs button:has-text("${format}")`); await p.waitForTimeout(300); await ready(p); }
+const sweep = async (id, format, platform) => {
+  const p = await open(id); if (platform) { await p.click(`.st-tabs button:has-text("${platform}")`); await p.waitForTimeout(300); await ready(p); } if (format !== 'Post') { await p.click(`.st-tabs button:has-text("${format}")`); await p.waitForTimeout(300); await ready(p); }
   const n = await p.$$eval('.st-strip > button', (b) => b.length);
   for (let i = 1; i <= n; i++) {
     await p.click(`.st-strip > button:nth-of-type(${i})`); const names = await p.$$eval('.st-eye', (l) => l.map((x) => x.getAttribute('aria-label')));
@@ -23,7 +23,7 @@ const sweep = async (id, format) => {
       await p.click(eye); await until(p, (h) => h !== before, `${why} does not hide anything`); await p.click(eye); await until(p, (h) => h === before, `${why} does not come back`); seen.add(name.replace(' görünsün', ''));
     }
   }
-  if (format === 'Reel') {
+  if (format === 'Reel' || format === 'Video') {
     const at = await p.$$eval('.st-strip > button', (l) => l.findIndex((b) => /Oynayan/.test(b.textContent)) + 1);
     if (at) { await p.click(`.st-strip > button:nth-of-type(${at})`); await p.waitForTimeout(300); await p.$eval('.st-play input', (r) => { const v = +r.value + 6; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(r, String(v)); r.dispatchEvent(new Event('input', { bubbles: true })); });
       const before = await steady(p); await p.click('.st-eye[aria-label^="Oynanan"]'); await until(p, (h) => h !== before, 'move text does not hide'); seen.add('Oynanan hamlenin yazısı'); }
@@ -31,7 +31,7 @@ const sweep = async (id, format) => {
   assert.ok(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'the page itself does not scroll');
   await p.close(); console.log(`ok   ${id} ${format}: every eye hides and restores its element`);
 };
-await Promise.all([sweep('atfil', 'Post'), sweep('kapak', 'Story'), sweep('atfil', 'Reel'), sweep('mugla', 'Post'), sweep('sayi-2', 'Story')]);
+await Promise.all([sweep('atfil', 'Post'), sweep('kapak', 'Story'), sweep('atfil', 'Reel'), sweep('mugla', 'Post'), sweep('sayi-2', 'Story'), sweep('mugla', 'Görsel', 'X (Twitter)'), sweep('sayi-2', 'Görsel', 'X (Twitter)'), sweep('atfil', 'Video', 'X (Twitter)')]);
 console.log('     ' + [...seen].join(', '));
 for (const x of ['Üst etiket', 'Başlık / metin', 'Alıntı', 'Tırnak işareti', 'Yazar satırı', 'Kaynak', 'Oyun bilgisi', 'Düğme', 'Alt metin', 'Görsel kredisi', 'Logo', 'Marka adı', 'Sağ alt yazı', 'Alt çizgi', 'Bağlantı çıkartması boşluğu', 'Kare deseni', 'Tahta harf ve rakamları', 'Son hamlenin karesi', 'Geri sayım çizgisi', 'Üst etiketin zemini', 'Yazılar', 'Yazar adları', 'Ara çizgiler', 'Kare numaraları (a1, b2…)']) assert.ok(seen.has(x), `not covered: ${x}`);
 { const p = await open('palavan'); const f = (l) => p.locator('.st-field', { has: p.locator(`label:text-is("${l}")`) });
