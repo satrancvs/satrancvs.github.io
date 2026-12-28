@@ -7,7 +7,7 @@
 .st-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #2E2620; }
 .st-brand { display: flex; align-items: center; gap: 10px; margin: 0 8px 0 0; font: 400 21px/1 Fraunces, serif; letter-spacing: -.02em; white-space: nowrap; } .st-brand em { color: #C8893E; }
 .st .st-brand small { font: 500 12px/1 'JetBrains Mono', monospace; letter-spacing: .2em; text-transform: uppercase; padding-left: 12px; border-left: 1px solid #3a3029; line-height: 22px; }
-.st-top select { flex: 0 1 420px; min-width: 0; } .st-gap { flex: 1; }
+.st-top select { flex: 100 1 200px; max-width: 420px; min-width: 0; } .st-gap { flex: 1; }
 .st-msg { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 5; background: #F1E9DC; color: #0E0C0A; padding: 10px 16px; border-radius: 6px; }
 .st-wait { padding: 40px; color: #A89A88; }
 .st-main { flex: 1; display: grid; grid-template-columns: 150px minmax(0, 1fr) 380px; min-height: 0; }
@@ -15,7 +15,7 @@
 .st-strip { overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; border-right: 1px solid #2E2620; }
 .st-strip > button { padding: 0; border: 0; background: none; text-align: left; flex: none; color: #A89A88; font-size: 12px; }
 .st-strip canvas { width: 100%; outline: 1px solid #3a3029; margin-bottom: 4px; } .st-strip .on { color: #F1E9DC; } .st-strip .on canvas { outline: 2px solid #C8893E; }
-.st-stage { min-height: 0; padding: 14px 20px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.st-stage { position: relative; min-height: 0; padding: 14px 20px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .st-stage canvas { flex: 0 1 auto; min-height: 0; max-height: calc(100vh - 150px); width: auto; outline: 1px solid #2E2620; }
 .st-tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .st-side { position: relative; overflow-y: auto; padding: 16px; border-left: 1px solid #2E2620; } .st-side h2 { font-size: 14px; font-weight: 600; margin: 0 0 12px; } .st-form + h2 { margin-top: 28px; padding-top: 18px; border-top: 1px solid #2E2620; }
@@ -41,7 +41,7 @@
   .st-main { display: flex; flex-direction: column; height: auto; } .st-strip { flex-direction: row; overflow-x: auto; border: 0; border-bottom: 1px solid #2E2620; } .st-strip > button { width: 84px; }
   .st-stage canvas, .st-stage:has(.st-note) canvas, .st-stage:has(.st-play) canvas { max-height: 70vh; } .st-side { border: 0; border-top: 1px solid #2E2620; } .st textarea, .st input:not([type]), .st select { font-size: 16px; } .st-gap { display: none; } .st-brand { display: flex; align-items: center; gap: 10px; margin: 0 8px 0 0; font: 400 21px/1 Fraunces, serif; letter-spacing: -.02em; white-space: nowrap; } .st-brand em { color: #C8893E; }
 .st .st-brand small { font: 500 12px/1 'JetBrains Mono', monospace; letter-spacing: .2em; text-transform: uppercase; padding-left: 12px; border-left: 1px solid #3a3029; line-height: 22px; }
-.st-top select { flex: 1 1 100%; }
+.st-top select { flex: 1 1 100%; max-width: none; }
 }
 .st-icons button { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; }
 .st-top .st-icons { display: inline-flex; }
@@ -51,6 +51,10 @@
 .sg-nav { display: flex; gap: 4px; } .st .sg-nav button { background: none; border-color: transparent; color: #A89A88; white-space: nowrap; } .st .sg-nav button:hover { color: #F1E9DC; }
 .sg-main { width: 100%; max-width: 1480px; margin: 0 auto; padding: 40px 32px 72px; }
 .sg-lead { font: 300 clamp(34px, 3.8vw, 54px)/1.05 Fraunces, serif; letter-spacing: -.02em; margin: 0 0 40px; } .sg-lead em { color: #C8893E; }
+.sg-start { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: -12px 0 48px; } .st .sg-start > button { display: inline-flex; align-items: center; gap: 9px; padding: 11px 18px; font-size: 15px; } .sg-start > p { margin: 0; color: #A89A88; }
+.sg-own { flex: 1 0 100%; margin-top: 12px; } .sg-own h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; } .sg .sg-own ul { display: flex; flex-wrap: wrap; gap: 8px; } .sg-own li { display: flex; border: 1px solid #3a3029; border-radius: 6px; max-width: 100%; min-width: 0; } .sg-own li:hover { border-color: #C8893E; }
+.sg-own a { display: block; padding: 8px 4px 9px 12px; min-width: 0; } .sg-own span { display: block; max-width: 270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .st .sg-own button { display: inline-flex; align-items: center; border: 0; background: none; color: #A89A88; padding: 8px 10px; } .st .sg-own button:hover { color: #F1E9DC; }
+.st-saved { color: #A89A88; font-size: 12.5px; white-space: nowrap; } .st-saved.warn { color: #E9B061; }
 .sg section { scroll-margin-top: 84px; } .sg section + section { margin-top: 60px; }
 .sg-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; padding-bottom: 12px; margin-bottom: 22px; border-bottom: 1px solid #2E2620; }
 .sg-head h2 { font: 300 27px/1.1 Fraunces, serif; letter-spacing: -.015em; margin: 0; } .sg-head p { margin: 0; color: #A89A88; }
@@ -78,9 +82,13 @@
 .st-plus:hover:not(:has(select:disabled)) { border-color: #C8893E; } .st-plus:has(select:disabled) { opacity: .4; } .st-plus:focus-within { outline: 2px solid #C8893E; outline-offset: 2px; }
 .st .st-plus select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 
+/* Görselde imlecin altındaki öğe (yalnızca önizlemede) ve onun sağ paneldeki ayarı */
+.st-hit { position: absolute; pointer-events: none; border: 1.5px solid #E3A65C; border-radius: 4px; box-shadow: 0 0 0 1px rgba(14, 12, 10, .55); }
+.st-side [data-part] { scroll-margin: 24px; } .st-side [data-active] { box-shadow: 0 0 0 6px #2b2118, 0 0 0 7.5px #C8893E; background: #2b2118; border-radius: 3px; } .st-side [data-active] .st-part > :first-child, .st-side [data-active] > :first-child { color: #F1E9DC; }
+
 /* Sağ panel: göster/gizle (göz) düğmeli satırlar */
 .st-part { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; } .st-part > :first-child { flex: 1; color: #A89A88; font-size: 12.5px; } .st-part.off > :first-child, .st-field.off label { opacity: .6; text-decoration: line-through; }
-.st .st-eye { display: inline-flex; padding: 6px; border-color: transparent; background: none; color: #F1E9DC; } .off .st-eye { color: #8d8172 !important; }
+.st :is(.st-eye, .st-undo) { display: inline-flex; padding: 6px; border-color: transparent; background: none; color: #F1E9DC; } .off :is(.st-eye, .st-undo) { color: #8d8172 !important; }
 .st .st-link { padding: 2px 4px; border: 0; background: none; color: #E3A65C; font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; }
 .st-parts { display: flex; flex-direction: column; gap: 4px; } .st-form h3 { margin: 12px 0 0; padding-top: 16px; border-top: 1px solid #2E2620; font-size: 14px; font-weight: 600; }
 
@@ -103,3 +111,9 @@
   .st.has-book { height: auto; overflow: visible; } .has-book .st-main { flex: none; height: calc(100vh - 128px); }
   .has-book .st-stage canvas { max-height: calc(100vh - 220px); } .has-book .st-stage:has(.st-note) canvas { max-height: calc(100vh - 260px); } .has-book .st-stage:has(.st-play) canvas { max-height: calc(100vh - 310px); }
 }
+
+/* Oynayan tahta: hamle aralığı, metni ve tahtası (PlayPanel.tsx) */
+.st-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .st-pickply { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; } .st-pickply select { border-radius: 0; margin: 0 -1px; padding-inline: 6px; } .st .st-pickply button { padding: 7px 9px; border-radius: 6px 0 0 6px; } .st .st-pickply button:last-child { border-radius: 0 6px 6px 0; }
+.st-moves { display: flex; flex-direction: column; gap: 10px; } .st small.warn { color: #E9B061; } .st textarea[aria-invalid=true] { border-color: #E9B061; }
+.st-chips { display: flex; flex-wrap: wrap; gap: 4px; max-height: 128px; overflow-y: auto; } .st .st-chips button { padding: 4px 8px; font-size: 13px; } .st .st-chips [aria-pressed=true] { background: #F1E9DC; color: #0E0C0A; }
+.st-moves .ed-board { max-width: 100%; }
