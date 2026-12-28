@@ -1,9 +1,11 @@
 // Stüdyo'nun açılış ekranı: sayılar ve her sayının yazıları, yeniden eskiye; bir karta tıklanınca o yazı açılır.
+import { Plus, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { loadBody } from '../editor/site-drafts';
 import { toTypography } from '../lib/curly.js';
 import { drawBoard, inColor, kindOf } from './draw';
 import type { IssueEntry } from './issues';
+import { isScratch, scratchName } from './scratch';
 import { accentTitle, extract, TOP_PHOTO, type Board, type Entry } from './extract';
 
 type Pic = { src: string } | { board: Board } | null;
@@ -36,7 +38,7 @@ function Picture({ a }: { a: Entry }) {
 
 const corners = (a: Entry) => (a.cats ?? (a.cat ? [a.cat] : [])).join(' · ');
 const info = (x: IssueEntry) => `${x.whole.period} · ${x.whole.items.length} yazı${x.whole.upcoming ? ' · Hazırlanıyor' : ''}`;
-let lastY = 0; // Yazıdan menüye dönünce kalınan yer.
+let fromEnd = 0; const keepPlace = () => { fromEnd = window.scrollY > 200 ? document.documentElement.scrollHeight - window.scrollY : 0; }; // Yazıdan menüye dönünce kalınan yer.
 
 /** Sayının küçük resmi: dergi PDF'inin ilk sayfası gibi, A4 oranında tek kapak (kapak yazısının fotoğrafı ve başlığı). */
 function Cover({ x }: { x: IssueEntry }) {
@@ -46,9 +48,23 @@ function Cover({ x }: { x: IssueEntry }) {
     <span className="sg-line">{head}{em && <em>{em}</em>}</span></span>;
 }
 
-export default function Gallery({ issues, onOpen }: { issues: IssueEntry[]; onOpen: (id: string) => void }) {
-  useLayoutEffect(() => { window.scrollTo(0, lastY); }, []);
-  const open = (id: string) => (e: React.MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); lastY = window.scrollY; onOpen(id); };
+const KEY = 'sv-studio:';
+type Work = { id: string; name: string; at: number };
+/** Bu tarayıcıda yarım kalan çalışmalar (değiştirilmiş yazı ve sayılar, boş kartlarla başlananlar), son düzenlenen önce. */
+const savedWork = (titles: Map<string, string>): Work[] => Object.keys(localStorage).filter((k) => k.startsWith(KEY)).flatMap((k) => {
+  try {
+    const id = k.slice(KEY.length); const v = JSON.parse(localStorage.getItem(k)!); const name = isScratch(id) ? scratchName(v) : titles.get(id);
+    return v.at && name ? [{ id, name, at: v.at }] : [];
+  } catch { return []; }
+}).sort((a, b) => b.at - a.at);
+const ago = (t: number) => { const d = new Date(t); const day = (x: Date) => x.toDateString(); const time = d.toLocaleTimeString('tr', { hour: '2-digit', minute: '2-digit' }); return day(d) === day(new Date()) ? `bugün ${time}` : day(d) === day(new Date(Date.now() - 864e5)) ? `dün ${time}` : d.toLocaleDateString('tr', { day: 'numeric', month: 'long' }); };
+
+export default function Gallery({ issues, all, onOpen, onBlank }: { issues: IssueEntry[]; all: Entry[]; onOpen: (id: string) => void; onBlank: () => void }) {
+  const list = () => savedWork(new Map(all.map((a) => [a.id, toTypography(a.title)]))); const [works, setWorks] = useState(list);
+  const drop = (x: Work) => { if (!confirm(isScratch(x.id) ? `“${x.name}” çalışması silinsin mi? Geri alınamaz.` : `“${x.name}” için stüdyoda yaptığınız değişiklikler silinsin mi? Yazının kendisine dokunulmaz.`)) return; localStorage.removeItem(KEY + x.id); setWorks(list()); };
+  // Sayfanın üstündeki liste uzayabildiği için yer, sayfanın sonuna göre saklanır.
+  useLayoutEffect(() => { window.scrollTo(0, fromEnd ? document.documentElement.scrollHeight - fromEnd : 0); }, []);
+  const open = (id: string) => (e: React.MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); keepPlace(); onOpen(id); };
   const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   return (
     <div className="st sg">
@@ -59,6 +75,10 @@ export default function Gallery({ issues, onOpen }: { issues: IssueEntry[]; onOp
       </header>
       <main className="sg-main">
         <p className="sg-lead">Ne <em>paylaşıyoruz?</em></p>
+        <div className="sg-start">
+          <button className="main" onClick={() => { keepPlace(); onBlank(); }}><Plus size={18} aria-hidden /> Boş kartlarla başla</button><p>Bir yazıya bağlı olmadan, sıfırdan hazırlayın.</p>
+          {works.length > 0 && <div className="sg-own"><h2>Kaldığınız yerden devam edin</h2><ul>{works.map((x) => <li key={x.id}><a href={`?yazi=${x.id}`} onClick={open(x.id)}><span>{x.name}</span><small>{ago(x.at)}</small></a><button type="button" title="Sil" aria-label={`Sil: ${x.name}`} onClick={() => drop(x)}><X size={15} /></button></li>)}</ul></div>}
+        </div>
         <section id="sayilar" aria-labelledby="sayilar-h">
           <div className="sg-head"><h2 id="sayilar-h">Sayılar</h2><p>Bütün sayı için tek içerik</p></div>
           <ul className="sg-issues">{issues.map((x) => <li key={x.id}><a href={`?yazi=${x.id}`} onClick={open(x.id)}>

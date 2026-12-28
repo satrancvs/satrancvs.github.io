@@ -44,6 +44,9 @@ export const cornerText = (s: Slide, i: number, n: number, f: Format) => (!['pos
 export const withFrame = (to: Slide, from: Slide): Slide => ({ ...to, brand: from.brand, corner: from.corner, off: { ...to.off, ...Object.fromEntries(FRAME.map((k) => [k, !!from.off?.[k]])) } });
 export const KIND_NAME: Record<Kind, string> = { kapak: 'Kapak', metin: 'Metin', alinti: 'Alıntı', konum: 'Konum', fotograf: 'Fotoğraf', kapanis: 'Kapanış', oyun: 'Oynayan tahta', liste: 'İçindekiler' };
 
+/** Slayt başlığının tek satır düz hali. */
+export const plainTitle = (t: string) => t.replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+
 let n = 0;
 export const blank = (kind: Kind, over: Partial<Slide> = {}): Slide => ({
   id: `s${Date.now().toString(36)}${n++}`, kind, label: '', title: '', body: '', source: '', photo: '', credit: '', fx: 0.5, fy: 0.5, zoom: 1,
@@ -55,7 +58,7 @@ const FIG: Record<string, string> = { K: '♔', Q: '♕', R: '♖', B: '♗', N:
 export const figurine = (san: string) => san.replace(/[KQRBN]/g, (c) => FIG[c]);
 export function boardFields(b: Board, ply = b.start): Partial<Slide> {
   const p = b.positions[ply];
-  return { fen: p.fen, flip: b.flip, arrows: b.arrows, last: p.last?.join('') ?? '', source: b.name === 'Diyagram' || b.name === 'Ana sayfa diyagramı' ? '' : b.name, title: b.puzzle && ply === b.start ? `${p.fen.split(' ')[1] === 'b' ? 'Siyah' : 'Beyaz'} *ne oynamalı?*` : p.san ? `*${figurine(p.san)}*` : '' };
+  return { fen: p.fen, flip: b.flip, arrows: b.arrows, last: p.last?.join('') ?? '', source: ['Diyagram', 'Ana sayfa diyagramı', 'Oyun'].includes(b.name) ? '' : b.name, title: b.puzzle && ply === b.start ? `${p.fen.split(' ')[1] === 'b' ? 'Siyah' : 'Beyaz'} *ne oynamalı?*` : p.san ? `*${figurine(p.san)}*` : '' };
 }
 
 /** Kaydırılınca okunabilecek uzunluktaki (60–260 karakter) ilk aday; yoksa en kısası. */
