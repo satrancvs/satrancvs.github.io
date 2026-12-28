@@ -71,7 +71,7 @@ export default function Gallery({ issues, all, onOpen, onBlank }: { issues: Issu
       <header className="st-top">
         <h1 className="st-brand"><img src="/favicon.svg" alt="" width={26} height={26} /><span>Satranç <em>vs.</em></span><small>Stüdyo</small></h1>
         <span className="st-gap" />
-        <nav className="sg-nav" aria-label="Bölümler"><button onClick={() => jump('sayilar')}>Sayılar</button>{issues.map((x) => <button key={x.id} onClick={() => jump(x.id)}>{x.title}</button>)}</nav>
+        <nav className="sg-nav" aria-label="Bölümler">{issues.map((x) => <button key={x.id} onClick={() => jump(x.id)}>{x.title}</button>)}<button onClick={() => jump('sayilar')}>Sayılar</button></nav>
       </header>
       <main className="sg-main">
         <p className="sg-lead">Ne <em>paylaşıyoruz?</em></p>
@@ -79,16 +79,16 @@ export default function Gallery({ issues, all, onOpen, onBlank }: { issues: Issu
           <button className="main" onClick={() => { keepPlace(); onBlank(); }}><Plus size={18} aria-hidden /> Boş kartlarla başla</button><p>Bir yazıya bağlı olmadan, sıfırdan hazırlayın.</p>
           {works.length > 0 && <div className="sg-own"><h2>Kaldığınız yerden devam edin</h2><ul>{works.map((x) => <li key={x.id}><a href={`?yazi=${x.id}`} onClick={open(x.id)}><span>{x.name}</span><small>{ago(x.at)}</small></a><button type="button" title="Sil" aria-label={`Sil: ${x.name}`} onClick={() => drop(x)}><X size={15} /></button></li>)}</ul></div>}
         </div>
-        <section id="sayilar" aria-labelledby="sayilar-h">
-          <div className="sg-head"><h2 id="sayilar-h">Sayılar</h2><p>Bütün sayı için tek içerik</p></div>
-          <ul className="sg-issues">{issues.map((x) => <li key={x.id}><a href={`?yazi=${x.id}`} onClick={open(x.id)}>
-            <Cover x={x} /><span className="sg-about"><strong>{x.title}</strong><span>{info(x)}</span></span></a></li>)}</ul>
-        </section>
         {issues.map((x) => <section key={x.id} id={x.id} aria-labelledby={`${x.id}-h`}>
           <div className="sg-head"><h2 id={`${x.id}-h`}>{x.title}</h2><p>{info(x)}</p></div>
           <ul className={`sg-grid${x.whole.upcoming ? '' : ' lead'}`}>{x.whole.items.map((a) => <li key={a.id}><a href={`?yazi=${a.id}`} onClick={open(a.id)}>
             <Picture a={a} /><small>{corners(a) || 'Satranç vs.'}</small><strong>{toTypography(a.title)}</strong><span lang={a.authorLang}>{a.author}</span></a></li>)}</ul>
         </section>)}
+        <section id="sayilar" aria-labelledby="sayilar-h">
+          <div className="sg-head"><h2 id="sayilar-h">Sayılar</h2><p>Bütün sayı için tek içerik</p></div>
+          <ul className="sg-issues">{issues.map((x) => <li key={x.id}><a href={`?yazi=${x.id}`} onClick={open(x.id)}>
+            <Cover x={x} /><span className="sg-about"><strong>{x.title}</strong><span>{info(x)}</span></span></a></li>)}</ul>
+        </section>
       </main>
     </div>
   );
