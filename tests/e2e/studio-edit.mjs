@@ -38,7 +38,7 @@ const typing = async () => { // tıkla ve yaz; panelde başka ayara geçince vur
   assert.equal(await active(m), 'logo'); assert.notEqual(await m.evaluate(() => document.activeElement.tagName), 'TEXTAREA'); await m.close(); console.log('ok   click, then type; tap on a phone scrolls to the control');
 };
 const blank = async () => {
-  const p = await fresh(); await p.waitForSelector('.sg-start'); assert.ok(await p.evaluate(() => document.querySelector('.sg-lead').getBoundingClientRect().bottom < document.querySelector('.sg-start').getBoundingClientRect().bottom && document.querySelector('.sg-start').getBoundingClientRect().bottom < document.querySelector('#sayilar').getBoundingClientRect().top));
+  const p = await fresh(); await p.waitForSelector('.sg-start'); assert.ok(await p.evaluate(() => document.querySelector('.sg-lead').getBoundingClientRect().bottom < document.querySelector('.sg-start').getBoundingClientRect().bottom && document.querySelector('.sg-start').getBoundingClientRect().bottom < document.querySelector('.sg section').getBoundingClientRect().top));
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/start.png` });
   await p.click('.sg-start .main'); await ready(p); assert.match(p.url(), /\?yazi=bos-/); assert.equal(await p.$$eval('.st-strip > button', (b) => b.length), 3); if (SHOTS) await p.screenshot({ path: `${SHOTS}/blank.png` });
   // Örnek yazılar indirilen görselde yok: başlığın yeri düz zemin.
