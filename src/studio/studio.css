@@ -101,6 +101,9 @@
 .sg-mast img { flex: none; width: 13cqw; height: 13cqw; }
 .sg-no { top: 25cqw; display: flex; justify-content: space-between; font: 500 4.1cqw/1.2 'JetBrains Mono', monospace; }
 .sg-line { bottom: 7cqw; font-size: 9.6cqw; font-weight: 300; line-height: 1.12; letter-spacing: -.015em; }
+.sg-page.own::after { content: none; } .sg-shot { position: absolute; inset: 0 0 41%; overflow: hidden; } .sg-shot img { position: absolute; top: 0; max-width: none; height: auto; } .sg-shot::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0E0C0Ac7, #0E0C0A00 30%, #0E0C0A00 76%, #0E0C0A); }
+.sg-tag, .sg-when, .sg-foot { font: 400 3.7cqw/1.2 'JetBrains Mono', monospace; letter-spacing: .14em; text-transform: uppercase; } .sg-tag { position: absolute; top: 8cqw; left: 9cqw; } .sg-low { position: absolute; left: 9cqw; right: 9cqw; bottom: 7cqw; display: flex; flex-direction: column; }
+.sg-name { font: 300 12.5cqw/1.04 Fraunces, serif; letter-spacing: -.03em; } .sg-name em { display: block; } .sg-when { margin: 4cqw 0 6cqw; color: #A89A88; white-space: nowrap; letter-spacing: .06em; } .sg-foot em { font-style: normal; } .sg-foot { display: flex; align-items: center; gap: 2.6cqw; padding-top: 4cqw; border-top: 1px solid #2E2620; } .sg-foot img { width: 5.4cqw; height: 5.4cqw; }
 .sg-about strong { display: block; font: 300 29px/1.1 Fraunces, serif; letter-spacing: -.015em; margin-bottom: 5px; transition: color .2s; } .sg-about > span { color: #A89A88; }
 @media (max-width: 640px) { .sg-issues { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; } .sg-page { margin-bottom: 12px; } }
 
