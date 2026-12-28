@@ -26,7 +26,7 @@ export function plain(s: string, keepMark = false): string {
 /** Fotoğraf künyesinden kısa kredi: fotoğrafçı/görsel sahibi + lisans (ikisi de yoksa boş). */
 export function creditOf(caption: string): string {
   const parts = plain(caption).split(' · ');
-  const who = parts.filter((p) => /^(Fotoğraf|Görsel|Gravür|Kare|Çizim|Heykeltıraş)\s*:/i.test(p));
+  const who = parts.filter((p) => /^((Fotoğraf|Görsel|Gravür|Kare|Çizim|Heykeltıraş)\s*:|©)/i.test(p));
   const lic = parts.filter((p) => /^Lisans\s*:/i.test(p)).map((p) => p.replace(/^Lisans\s*:\s*/i, ''));
   return [...who, ...lic].join(' · ');
 }

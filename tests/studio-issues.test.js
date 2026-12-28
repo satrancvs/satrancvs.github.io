@@ -28,3 +28,12 @@ test('post and reel show every article once, the list names all of them, caption
     assert.equal(/yakında/i.test(issueCaption(e, issueSlides(e, m, 'post'), m)), e.whole.upcoming);
   });
 });
+
+test('an issue can have its own cover photo, framed for every format', async () => {
+  const { COVERS } = await import('../src/studio/issues.ts'); const own = COVERS[2]; const pic = (src) => ({ src, alt: '', credit: '© FIDE', caption: '', fy: 0.5 });
+  const a = { id: 'a', slug: 'a', title: 'A', author: 'B', unlisted: true }; const m = { photos: [pic('images/ilk.jpg'), pic('images/iki.jpg'), pic(own.photo)], quotes: [], lines: [], boards: [] };
+  const e = { id: 'sayi-2', slug: '', title: '2. sayı', author: '', issue: 2, whole: { no: 2, period: 'Ocak 2027', items: [a], upcoming: true } };
+  for (const f of ['post', 'story', 'reel', 'xpost']) { const s = issueSlides(e, issueMaterial([{ a, m }]), f); assert.equal(s[0].photo, own.photo); assert.ok(s[0].zoom > 1 && s[0].off.credit); assert.equal(s.find((x) => x.name === 'Yazı').photo, 'images/ilk.jpg'); }
+  assert.match(issueCaption(e, issueSlides(e, issueMaterial([{ a, m }]), 'post'), issueMaterial([{ a, m }])), /© FIDE/);
+  const without = issueSlides(e, issueMaterial([{ a, m: { ...m, photos: m.photos.slice(0, 2) } }]), 'post'); assert.equal(without[0].photo, 'images/ilk.jpg'); assert.equal(without[0].zoom, 1);
+});

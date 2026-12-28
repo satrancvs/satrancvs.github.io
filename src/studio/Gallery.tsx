@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { loadBody } from '../editor/site-drafts';
 import { toTypography } from '../lib/curly.js';
 import { drawBoard, inColor, kindOf } from './draw';
-import type { IssueEntry } from './issues';
+import { COVERS, type IssueEntry } from './issues';
 import { isScratch, scratchName } from './scratch';
 import { accentTitle, extract, TOP_PHOTO, type Board, type Entry } from './extract';
 
@@ -42,6 +42,11 @@ let fromEnd = 0; const keepPlace = () => { fromEnd = window.scrollY > 200 ? docu
 
 /** Sayının küçük resmi: dergi PDF'inin ilk sayfası gibi, A4 oranında tek kapak (kapak yazısının fotoğrafı ve başlığı). */
 function Cover({ x }: { x: IssueEntry }) {
+  const own = COVERS[x.whole.no];
+  if (own) return <span className="sg-page own" aria-hidden>
+    <span className="sg-shot"><img src={`/${own.photo}`} alt="" loading="lazy" className={inColor(own.photo) ? '' : 'gray'} style={{ width: `${100 / own.w}%`, left: `${(-100 * own.x) / own.w}%` }} /></span>
+    <span className="sg-tag">{x.whole.upcoming ? 'Yakında' : 'Yeni sayı'}</span>
+    <span className="sg-low"><span className="sg-name">Satranç vs.<em>Sayı {x.whole.no}</em></span><span className="sg-when">{x.whole.period}</span><span className="sg-foot"><img src="/favicon.svg" alt="" /><span>Satranç <em>vs.</em></span></span></span></span>;
   const a = x.whole.items[0]; const [head, em] = accentTitle(a).split('*');
   return <span className="sg-page" aria-hidden><Picture a={a} />
     <span className="sg-mast"><img src="/favicon.svg" alt="" /><span>Satranç <em>vs.</em></span></span><span className="sg-no"><span>Sayı {x.whole.no}</span><span>{x.whole.period}</span></span>

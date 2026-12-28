@@ -1,7 +1,7 @@
 // Bir sayının tamamı için post, story ve reel. Saf modül: tests/studio-issues.test.js.
 import { LIST_ORDER } from '../data/list-order.ts';
 import { byline, corner, accentTitle, plain, type Entry, type Material } from './extract.ts';
-import { autoReel, autoSlides, autoStory, autoX, blank, boardFields, caption, FORMAT, forPlatform, SITE, X_MAX, xLength, type Format, type Platform, type Slide } from './slides.ts';
+import { autoReel, autoSlides, autoStory, autoX, blank, boardFields, caption, FORMAT, forPlatform, SITE, X_MAX, xLength, type Format, type Platform, type Shape, type Slide } from './slides.ts';
 
 /** Yazıların bir araya geldiği sayı; stüdyoda yazı gibi seçilir (`?yazi=sayi-1`). */
 export type Issue = { no: number; period: string; /** articles.json sırası: ilki kapak yazısı. */ items: Entry[]; upcoming: boolean };
@@ -46,13 +46,18 @@ export function partSlide({ a, m }: Part, second = false): Slide {
   return b ? blank('konum', { ...boardFields(b), name: 'Yazı', label: corner(a), title: accentTitle(a), source: byline(a), sec: 2.5 }) : { ...c, name: 'Yazı', sec: 2.5 };
 }
 
+/** Elle seçilmiş kapak fotoğrafı; olmayan sayıda kapak yazısının ilk fotoğrafı kullanılır. `x`, `w`: açılıştaki kapakta gösterilen dilimin sol kenarı ve eni (fotoğrafın enine oranı, üstten başlar); `at`: slaytta biçime göre kadraj. */
+export type CoverPhoto = { photo: string; x: number; w: number; at: Record<Shape, { fx: number; zoom: number }> };
+const tall = { fx: 0.74, zoom: 2.25 }; // etiket gözün üstüne gelmesin
+export const COVERS: Record<number, CoverPhoto> = { 2: { photo: 'images/dunya-fide-sindarov.jpg', x: 0.5, w: 0.405, at: { post: { fx: 0.84, zoom: 2.17 }, story: tall, reel: tall, wide: { fx: 0.67, zoom: 1.65 } } } };
+
 const MOST = 20; // karusel sınırı
 export function issueSlides(e: IssueEntry, m: IssueMaterial, f: Format): Slide[] {
-  const s = e.whole; const up = s.upcoming; const tag = `SAYI ${s.no}`; const p = m.photos[0];
-  const cover = blank('kapak', { label: up ? 'YAKINDA' : 'YENİ SAYI', title: `Satranç vs.\n*Sayı ${s.no}*`, source: s.period.toLocaleUpperCase('tr'), photo: p?.src ?? '', credit: p?.credit ?? '', fy: p?.fy ?? 0.5, sec: 3 });
+  const s = e.whole; const up = s.upcoming; const tag = `SAYI ${s.no}`; const own = COVERS[s.no]; const p = (own && m.photos.find((x) => x.src === own.photo)) || m.photos[0]; const cut = own && p?.src === own.photo;
+  const cover = blank('kapak', { label: up ? 'YAKINDA' : 'YENİ SAYI', title: `Satranç vs.\n*Sayı ${s.no}*`, source: s.period.toLocaleUpperCase('tr'), photo: p?.src ?? '', credit: p?.credit ?? '', fy: p?.fy ?? 0.5, sec: 3, ...(cut ? { ...own.at[FORMAT[f].shape], fy: 0, off: { credit: true } } : {}) });
   const list = blank('liste', { label: tag, title: up ? 'Gelecek *sayıda*' : 'Bu *sayıda*', body: ordered(s).map((a) => `${name(a)} | ${a.author}`).join('\n'), sec: 5 });
   const end = blank('kapanis', { label: tag, title: up ? 'Çok yakında\nSatranç *vs*’de.' : 'Sayının tamamı\nSatranç *vs*’de.', body: `${s.items.length} yazı`, source: s.period.toLocaleUpperCase('tr'), button: up ? 'TAKİPTE KALIN' : 'BAĞLANTI BİYOGRAFİDE', sec: 3 });
-  const each = m.parts.map((x, i) => partSlide(x, i === 0));
+  const each = m.parts.map((x, i) => partSlide(x, i === 0 && x.m.photos[0]?.src === p?.src));
   if (f === 'xpost') return [cover, list, ...each.slice(0, 2)];
   if (FORMAT[f].shape === 'story') return [cover, list, ...each.slice(0, 3)];
   if (FORMAT[f].video) return [cover, ...each.slice(0, MOST - 3), list, end];
