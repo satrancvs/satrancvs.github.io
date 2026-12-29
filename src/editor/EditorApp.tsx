@@ -12,6 +12,8 @@ import FenEditor from './FenEditor';
 import Ribbon, { type Actions } from './Ribbon';
 import { outlineOf, refAt } from './doc-chunks';
 import { LichessError, fetchLichess } from './lichess';
+import GDocDialog from './GDocDialog';
+import type { Doc } from './gdocs';
 import { BLOCKS, insertAtCursor, insertBlock, linePrefix, videoBlock, wrap } from './md-commands';
 import { descendants, initialState, loadState, saveState, uid, type FNode, type Meta, type State } from './store';
 import { download, exportTreeZip } from './export';
@@ -62,7 +64,7 @@ export default function EditorApp() {
   // Önizleme teması (varsayılan koyu); seçim hatırlanır
   const [light, setLight] = useState(() => { try { return localStorage.getItem('sv-ed-light') === '1'; } catch { return false; } });
   useEffect(() => { try { localStorage.setItem('sv-ed-light', light ? '1' : '0'); } catch { /* depolama kapalı */ } }, [light]);
-  const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help' | 'hist' | 'share' | 'pub' | 'keys'>(null);
+  const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help' | 'hist' | 'share' | 'pub' | 'keys' | 'gdoc'>(null);
   const [pgnText, setPgnText] = useState('');
   const [liUrl, setLiUrl] = useState('');
   const [liBusy, setLiBusy] = useState(false);
@@ -265,6 +267,14 @@ export default function EditorApp() {
     for (const f of Array.from(files)) added.push({ id: uid(), parentId: null, type: 'file', name: f.name, content: await f.text(), updatedAt: Date.now() });
     update((ns) => [...ns, ...added], added[0].id);
   };
+  const addDoc = (d: Doc) => {
+    const name = (d.name || d.title || 'Google Docs yazısı').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim(); const id = uid();
+    update((ns) => {
+      const taken = new Set(ns.filter((x) => !x.parentId).map((x) => x.name)); let file = `${name}.md`; for (let k = 2; taken.has(file); k++) file = `${name} (${k}).md`;
+      return [...ns, { id, parentId: null, type: 'file' as const, name: file, content: d.md, meta: { ...(d.title ? { title: d.title } : {}), ...(d.dek ? { dek: d.dek } : {}) }, updatedAt: Date.now() }];
+    }, id);
+    setShowTree(false);
+  };
   const openDir = async () => {
     const r = await openFolder();
     if (!r) return;
@@ -386,6 +396,7 @@ export default function EditorApp() {
                 <MenubarItem onSelect={() => newItem('file', null)}>Yeni yazı</MenubarItem>
                 <MenubarItem onSelect={() => newItem('folder', null)}>Yeni klasör</MenubarItem>
                 <MenubarItem onSelect={() => fileInput.current?.click()}>İçe aktar (.md)…</MenubarItem>
+                <MenubarItem onSelect={() => setDlg('gdoc')}>Google Docs’tan al…</MenubarItem>
                 {fsSupported && <MenubarSeparator />}
                 {fsSupported && <MenubarItem onSelect={openDir}>Bilgisayardan klasör aç…</MenubarItem>}
                 {fsSupported && <MenubarItem onSelect={saveDir}>Klasöre şimdi kaydet</MenubarItem>}
@@ -522,6 +533,7 @@ export default function EditorApp() {
           <DialogFooter><button className="ed-btn" onClick={() => setDlg(null)}>Tamam</button></DialogFooter>
         </DialogContent>
       </Dialog>
+      <GDocDialog open={dlg === 'gdoc'} onClose={() => setDlg(null)} onAdd={addDoc} />
       <Dialog open={dlg === 'pgn'} onOpenChange={(o) => !o && setDlg(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>PGN yapıştır ya da Lichess’ten al</DialogTitle></DialogHeader>
