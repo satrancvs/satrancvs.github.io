@@ -1,5 +1,7 @@
 // Lichess ile köprü: bağlantıdan PGN çekme (oyun, Study, Study bölümü) ve konumu Lichess'te açma.
 // Lichess'in oyun/study dışa aktarma uçları herkese açıktır ve CORS'a izin verir (oturum gerekmez).
+import { studyToMarkdown, type Study } from './study-core.ts';
+
 export type LichessRef = { kind: 'game' | 'study' | 'chapter'; id: string; chapter?: string };
 
 const ID = '[A-Za-z0-9]{8}';
@@ -28,7 +30,7 @@ const DROP_TAGS = /^\[(UTCDate|UTCTime|Variant|TimeControl|Termination|WhiteTitl
 export function cleanLichessPgn(pgn: string): string {
   let t = pgn.replace(/\r/g, '').trim();
   t = t.replace(/\[%(?:clk|emt|eval)\s+[^\]]*\]/g, '');
-  t = t.replace(/\{\s*\}/g, '').replace(/\{([^{}]*?)\}/g, (_, b: string) => { const x = b.replace(/\s+/g, ' ').trim(); return x ? `{ ${x} }` : ''; });
+  t = t.replace(/\{\s*\}/g, '').replace(/\{([^{}]*?)\}/g, (_, b: string) => { const x = b.replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim(); return x ? `{ ${x} }` : ''; });
   t = t.replace(/ {2,}/g, ' ').replace(/ +\n/g, '\n');
   t = t.replace(/\[Round "\?"\][ \t]*\n/g, '').replace(/\[(White|Black)Elo "\?"\][ \t]*\n/g, '');
   t = t.replace(DROP_TAGS, '');
@@ -39,18 +41,32 @@ export function cleanLichessPgn(pgn: string): string {
 
 export class LichessError extends Error {}
 
-export async function fetchLichess(input: string, f: typeof fetch = fetch): Promise<string> {
-  const r = parseLichessUrl(input);
-  if (!r) throw new LichessError('Bu bir Lichess oyun, Study ya da Study bölümü bağlantısına benzemiyor.');
+async function download(r: LichessRef, f: typeof fetch): Promise<string> {
   let res: Response;
   try { res = await f(pgnUrl(r), { headers: { Accept: 'application/x-chess-pgn' } }); }
   catch { throw new LichessError('Lichess’e ulaşılamadı (bağlantı ya da ağ kısıtı). PGN’i Lichess’ten kopyalayıp “PGN yapıştır”a ekleyebilirsiniz.'); }
+  if (res.status === 403) throw new LichessError('Bu Study dışarı verilmiyor. Lichess’te Study ayarlarından Görünürlük “Herkese açık” ya da “Liste dışı”, “Paylaş ve dışa aktar” ise “Herkes” olmalı.');
   if (res.status === 404) throw new LichessError('Bulunamadı. Study özel ise PGN dışa aktarılamaz: Study’yi herkese açık ya da bağlantıyla paylaşılabilir yapın.');
   if (res.status === 429) throw new LichessError('Lichess istek sınırına takıldınız; bir dakika sonra tekrar deneyin.');
   if (!res.ok) throw new LichessError(`Lichess hata döndürdü (${res.status}).`);
-  const pgn = cleanLichessPgn(await res.text());
+  return res.text();
+}
+
+export async function fetchLichess(input: string, f: typeof fetch = fetch): Promise<string> {
+  const r = parseLichessUrl(input);
+  if (!r) throw new LichessError('Bu bir Lichess oyun, Study ya da Study bölümü bağlantısına benzemiyor.');
+  const pgn = cleanLichessPgn(await download(r, f));
   if (!/\[Event /.test(pgn)) throw new LichessError('Lichess’ten oyun alınamadı.');
   return pgn;
+}
+
+/** Study'yi yazıya çevirir (Dosya → Lichess Study’den al). */
+export async function fetchStudy(input: string, { board = false } = {}, f: typeof fetch = fetch): Promise<Study> {
+  const r = parseLichessUrl(input);
+  if (!r || r.kind === 'game') throw new LichessError('Bu bir Lichess Study bağlantısına benzemiyor. Örnek: https://lichess.org/study/…');
+  const s = studyToMarkdown(await download(r, f), { chapter: r.kind === 'chapter', board });
+  if (!s.chapters) throw new LichessError('Study’de alınacak bölüm yok.');
+  return s;
 }
 
 /** Bir konumu Lichess analiz tahtasında açan adres. */
