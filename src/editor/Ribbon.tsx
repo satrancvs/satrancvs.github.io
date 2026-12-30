@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertCircle, Bold, BookOpen, ChevronDown, ChevronUp, Code2, Columns2, Dumbbell, Ellipsis, Eye, FileText, Grid2x2, Heading2, Heading3, Highlighter, Image as ImageIcon, Images, Italic, Link2, List, ListOrdered, LocateFixed, MessageSquarePlus, Minus, PanelLeft, PlayCircle, Puzzle, Quote, Redo2, Search, SpellCheck, Square, Swords, Table, Undo2, Youtube } from 'lucide-react';
+import { AlertCircle, Bold, BookOpen, ChevronDown, ChevronUp, Code2, Columns2, Dumbbell, Ellipsis, Eye, FileText, Grid2x2, Heading2, Heading3, Highlighter, Image as ImageIcon, Italic, Link2, List, ListOrdered, LocateFixed, MessageSquarePlus, Minus, PanelLeft, PlayCircle, Puzzle, Quote, Redo2, Search, SpellCheck, Square, Swords, Table, Undo2, Youtube } from 'lucide-react';
 
 export type Actions = Record<string, () => void>;
 
@@ -53,7 +53,6 @@ export default function Ribbon({ a, flags, collapsed, onToggle }: { a: Actions; 
           </Group>
           <Group name="Görsel">
             <Btn icon={<ImageIcon size={s} />} label="Fotoğraf" onClick={a.insImage} />
-            <Btn icon={<Images size={s} />} label="Fotoğraf sırası" hint="yan yana fotoğraflar" onClick={a.insImages} />
             <Btn icon={<Youtube size={s} />} label="YouTube videosu" onClick={a.insVideo} />
           </Group>
           <Group name="Yapı">

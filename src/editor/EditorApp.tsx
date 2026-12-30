@@ -315,7 +315,7 @@ export default function EditorApp() {
     h3: withView((v) => linePrefix(v, '### ')), h4: withView((v) => linePrefix(v, '#### ')), ul: withView((v) => linePrefix(v, '- ')), ol: withView((v) => linePrefix(v, '1. ')),
     link: withView((v) => { const url = window.prompt('Adres', 'https://'); if (url) wrap(v, '[', `](${url})`, 'bağlantı metni'); }),
     insQuote: withView((v) => (v.state.selection.main.empty ? insertBlock(v, BLOCKS.quote) : linePrefix(v, '> '))), insExercise: withView((v) => insertBlock(v, BLOCKS.exercise)), insImage: withView((v) => insertBlock(v, BLOCKS.image)), insMore: withView((v) => insertBlock(v, BLOCKS.more)),
-    insImages: withView((v) => insertBlock(v, BLOCKS.images)), insTable: withView((v) => insertBlock(v, BLOCKS.table)), insHr: withView((v) => insertBlock(v, BLOCKS.hr)),
+    insTable: withView((v) => insertBlock(v, BLOCKS.table)), insHr: withView((v) => insertBlock(v, BLOCKS.hr)),
     insVideo: withView((v) => {
       const url = window.prompt('YouTube adresi', '');
       if (!url) return;
