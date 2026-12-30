@@ -3,7 +3,7 @@ import type { FNode, Meta } from './store';
 
 export const slugify = (s: string) =>
   s.toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 export function download(name: string, data: Blob | string, type = 'text/markdown;charset=utf-8') {
   const blob = typeof data === 'string' ? new Blob([data], { type }) : data;
