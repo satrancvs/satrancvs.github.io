@@ -69,7 +69,7 @@ export default function GameEditor({ gref, onReplace }: { gref: GameRef; onRepla
 
   const turn = game?.turn();
   const status = game ? (game.isCheckmate() ? 'Mat' : game.isStalemate() ? 'Pat' : game.inCheck() ? 'Şah' : turn === 'w' ? 'Beyaz oynar' : 'Siyah oynar') : 'Geçersiz konum';
-  const title = `${tagValue(header, 'White') ?? '?'} – ${tagValue(header, 'Black') ?? '?'}`;
+  const title = tagValue(header, 'White') || tagValue(header, 'Black') ? `${tagValue(header, 'White') ?? '?'} – ${tagValue(header, 'Black') ?? '?'}` : tagValue(header, 'Event') || 'Oyun';
 
   return (
     <div className="ed-game">

@@ -103,7 +103,7 @@ export function outlineOf(doc: string): OutlineItem[] {
     if (/^\[Event\s/.test(t)) {
       const mv = cs[i + 1] && /^\s*(\d+\s*\.|\{)/.test(cs[i + 1].text) ? cs[i + 1] : null;
       const w = tagValue(t, 'White'), b = tagValue(t, 'Black'), r = tagValue(t, 'Round');
-      out.push({ kind: 'game', level: 0, title: `${r ? r + '. tur · ' : ''}${w ?? '?'} – ${b ?? '?'}`, from: cs[i].from, to: mv ? mv.to : cs[i].to });
+      out.push({ kind: 'game', level: 0, title: `${r ? r + '. tur · ' : ''}${w || b ? `${w ?? '?'} – ${b ?? '?'}` : tagValue(t, 'Event') || 'Oyun'}`, from: cs[i].from, to: mv ? mv.to : cs[i].to });
       if (mv) i++;
     }
   }

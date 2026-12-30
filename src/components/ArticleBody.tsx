@@ -215,7 +215,7 @@ function PgnGame({ header, moves }: { header: string; moves: string }) {
   // ChessPublica <pgn> ilk hamleden önceki yorumu çizmez; oyun metninin başındaki `{ … }` yorumu bu yüzden ayrılıp oyunun üstünde bir paragraf olarak gösterilir.
   const lead = tag === 'pgn' ? moves.match(/^\s*\{([^}]*)\}\s*/) : null;
   const movetext = hoistVariationLeads(lichessLinks(header, lead ? moves.slice(lead[0].length) : moves), tag === 'pgn-player');
-  const intro = lead?.[1].replace(/\[D\]/g, '').trim();
+  const intro = lead?.[1].replace(/\[D\]|\[%(?:cal|csl)\s[^\]]*\]/g, '').trim();
   // <pgn-study>'de bulmaca olmaz: [P] işaretleri silinir.
   const figs: string[] = [];
   const noFigs = movetext.replace(/\{[^}]*\}/g, (c) => c.replace(COMMENT_FEN_INLINE, '\n$1\n').replace(COMMENT_FIG_LINE, (_m, fig: string) => (study && COMMENT_FEN.test(fig) ? '' : `@@FIG${figs.push(fig) - 1}@@`)));
@@ -305,8 +305,9 @@ function gameToc(chunks: string[]): GameItem[] {
       // Turnuva, yer, yıl; art arda aynı değer (örn. Event ve Site aynıysa) bir kez yazılır.
       venue: [t.Event, t.Site, (t.Date ?? '').match(/^\d{4}/)?.[0]].filter((v, i, a) => v && v !== a[i - 1]).join(', '),
       credit: t.EventLine ?? '',
-      place: t.EventLine || [t.Event, t.Site, (t.Date ?? '').match(/^\d{4}/)?.[0]].filter((v, i, a) => v && v !== a[i - 1]).join(', '),
-      players: `${fullName(t.White)}${t.WhiteElo ? ` (${t.WhiteElo})` : ''} – ${fullName(t.Black)}${t.BlackElo ? ` (${t.BlackElo})` : ''}`,
+      // Oyuncu adı olmayan oyunda (ders bölümü, Lichess Study) başlık yazılmaz; ara başlık yeter.
+      place: t.EventLine || (!t.White && !t.Black ? '' : [t.Event, t.Site, (t.Date ?? '').match(/^\d{4}/)?.[0]].filter((v, i, a) => v && v !== a[i - 1]).join(', ')),
+      players: !t.White && !t.Black ? '' : `${fullName(t.White)}${t.WhiteElo ? ` (${t.WhiteElo})` : ''} – ${fullName(t.Black)}${t.BlackElo ? ` (${t.BlackElo})` : ''}`,
       round: t.Round || String(n),
       hasRound: !!t.Round,
       label: `${surname(t.White)}${t.WhiteElo ? ` (${t.WhiteElo})` : ''} – ${surname(t.Black)}${t.BlackElo ? ` (${t.BlackElo})` : ''}`,
@@ -382,16 +383,16 @@ function WithElo({ text }: { text: string }) {
 function GameSection({ item, watchId, watchLabel, onWatch, noHead = false, children }: { item: GameItem; watchId?: string; watchLabel?: string; onWatch?: (id: string) => void; noHead?: boolean; children: React.ReactNode }) {
   // [Round] etiketi olan oyunlar turnuva listesi biçiminde (N. tur, oyuncular, sonuç) başlar; etiketi olmayan oyunlar ve izleme
   // bölümü oyuncuları (Elo ile) ve altında "Turnuva, Yer, Yıl" satırını gösterir.
-  const info = !noHead && (item.watch || !item.hasRound);
+  const info = !noHead && (item.watch || !item.hasRound) && !!(item.players || item.place);
   return (
     <section id={item.id} className={`scroll-mt-8 ${item.study ? 'study-frame' : 'mt-4 mb-10 pb-2 border-b border-[color:var(--line)]'}`}>
       {info && (
         <div className="mx-auto mb-4 w-full max-w-[620px] py-2 text-center">
-          <h4 className="game-names"><WithElo text={item.players} /></h4>
+          {item.players && <h4 className="game-names"><WithElo text={item.players} /></h4>}
           {item.place && <p className="mt-1 text-[color:var(--mute)]"><Markdown options={{ forceInline: true }}>{item.place}</Markdown></p>}
         </div>
       )}
-      {!info && !noHead && <h4 className="flex items-baseline gap-4 py-4 mb-4 text-[color:rgb(var(--fg-rgb)/0.9)] md:grid md:grid-cols-[1fr_minmax(400px,auto)_1fr] md:gap-0">
+      {!info && !noHead && !item.watch && item.hasRound && <h4 className="flex items-baseline gap-4 py-4 mb-4 text-[color:rgb(var(--fg-rgb)/0.9)] md:grid md:grid-cols-[1fr_minmax(400px,auto)_1fr] md:gap-0">
         <span className="f-mono text-[color:var(--accent)] w-[5rem] shrink-0">{`${item.round}. tur`}</span>
         <span className="game-names flex-1 md:text-center"><WithElo text={item.label} /></span>
         <span className="f-mono text-[color:var(--mute)] md:justify-self-end">{item.result}</span>
@@ -824,6 +825,7 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
         : <PgnGame header={c} moves={moves} />;
       // <pgn> (oynatıcısız) oyunlar bir başlangıç FEN'inden başlıyorsa, hamle metninin üstünde o konum bir diyagramla gösterilir.
       // İlk hamlenin hemen ardından yazarın kendi diyagramı ([D]) geliyorsa başlangıç diyagramı gösterilmez (Andersson–Timman).
+      const startMarks = moves.match(/^\s*(\{\s*(?:\[%(?:cal|csl)\s[^\]]*\]\s*)+\})/)?.[1]; // başlangıç konumundaki oklar başlangıç diyagramında çizilir
       const startFen = !useFallback && !WATCH_TAG.test(c) && !FLIP_TAG.test(c) && !PLAYER_TAG.test(c) && !puzzleSide(c, moves) && !FIRST_MOVE_DIAGRAM.test(moves) ? c.match(/\[FEN\s+"([^"]+)"\]/i)?.[1] : undefined;
       if (QUOTE_TAG.test(c)) {
         // Hemen ardından aynı oyunun bulmaca (oynatıcılı) hali geliyorsa o da aynı kutunun içine girer (Palavan–Euwe).
@@ -855,7 +857,7 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
                 <h4 className="game-names"><WithElo text={item.players} /></h4>
                 {item.venue && <p className="mt-1 text-[color:var(--mute)]">{item.venue}</p>}
               </div>
-              {startFen && <FenBlock fen={startFen} ready={cp === 'ready'} />}
+              {startFen && <FenBlock fen={startFen} marks={startMarks} ready={cp === 'ready'} />}
               {flipBox ?? game}
               {puzzleBox}
               {item.credit && <footer className="quote-cite f-mono">— <CiteMd cite={item.credit} /></footer>}
@@ -867,7 +869,7 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
       }
       out.push(
         <GameSection key={i} item={item} watchId={watchTarget} watchLabel={watchItem?.study ? 'Oyunu incele' : undefined} onWatch={(id) => scrollToGame(id, true)}>
-          {startFen && <FenBlock fen={startFen} ready={cp === 'ready'} />}
+          {startFen && <FenBlock fen={startFen} marks={startMarks} ready={cp === 'ready'} />}
           {game}
         </GameSection>,
       );
