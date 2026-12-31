@@ -53,6 +53,13 @@ export const fillDeks = (s: State): State => {
 /** Yayındaki yazının depodaki dosyası (editörden yayınlama); yayında değilse null. */
 export const publishPath = (draftId?: string): string | null => { const d = sitePublished.find((x) => x.id === draftId); return d ? d.file.replace('../content/', 'src/content/') : null; };
 
+/** Taslak olarak kaydedilecek dosya: sitedeki taslağın kendisi ya da (`fresh`) `newId` adıyla yeni bir yazı. Yayındaki yazıda null.
+ *  Az önce kaydedilmiş taslak bu paketin listesinde henüz yoktur (site yeniden derlenip sayfa yenilenince gelir): adı id'sidir. */
+export const draftPath = (draftId: string | undefined, newId: string): { id: string; path: string; fresh: boolean } | null => {
+  if (publishPath(draftId)) return null; const d = siteDrafts.find((x) => x.id === draftId); const id = draftId ?? newId;
+  return id ? { id, path: d ? d.file.replace('../content/', 'src/content/') : `src/content/${id}.md`, fresh: !draftId } : null;
+};
+
 /** `check-games.allow.json`'daki dosya adı (`src/content`'e göre): sitede izin verilmiş notlar kopyada da hata sayılmasın. */
 export const contentName = (draftId?: string) => [...siteDrafts, ...sitePublished].find((x) => x.id === draftId)?.file.replace('../content/', '');
 

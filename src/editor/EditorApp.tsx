@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { redo, undo } from '@codemirror/commands';
-import { PanelLeftOpen, PanelRightOpen, AlertTriangle, CheckCircle2, Cloud, FileDown, FolderSync, Send, Users } from 'lucide-react';
+import { PanelLeftOpen, PanelRightOpen, AlertTriangle, CheckCircle2, Cloud, FileDown, FilePen, FolderSync, Send, Users } from 'lucide-react';
 import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger } from '@/components/ui/menubar';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import allowList from '../../scripts/check-games.allow.json';
@@ -16,10 +16,10 @@ import GDocDialog from './GDocDialog';
 import StudyDialog from './StudyDialog';
 import { BLOCKS, insertAtCursor, insertBlock, linePrefix, videoBlock, wrap } from './md-commands';
 import { descendants, initialState, loadState, saveState, uid, type FNode, type Meta, type State } from './store';
-import { download, exportTreeZip } from './export';
+import { download, exportTreeZip, slugify } from './export';
 import SharedDialog from './SharedDialog';
 import PublishDialog, { usePublishState } from './PublishDialog';
-import { copyTarget, fillDeks, contentName, loadDraft, publishPath, siteDrafts, sitePublished } from './site-drafts';
+import { copyTarget, draftPath, fillDeks, contentName, loadDraft, publishPath, siteDrafts, sitePublished } from './site-drafts';
 import { useShared } from './useShared';
 import { SHARED_ROOT, sharedPath, underShared } from './shared-core';
 import { clearLink, fsSupported, loadLink, openFolder, permission, saveFolder, saveLink, type Link } from './fs-access';
@@ -64,7 +64,7 @@ export default function EditorApp() {
   // Önizleme teması (varsayılan koyu); seçim hatırlanır
   const [light, setLight] = useState(() => { try { return localStorage.getItem('sv-ed-light') === '1'; } catch { return false; } });
   useEffect(() => { try { localStorage.setItem('sv-ed-light', light ? '1' : '0'); } catch { /* depolama kapalı */ } }, [light]);
-  const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help' | 'hist' | 'share' | 'pub' | 'keys' | 'gdoc' | 'study'>(null);
+  const [dlg, setDlg] = useState<null | 'info' | 'pgn' | 'help' | 'hist' | 'share' | 'pub' | 'keys' | 'gdoc' | 'study' | 'draft'>(null);
   const [pgnText, setPgnText] = useState('');
   const [liUrl, setLiUrl] = useState('');
   const [liBusy, setLiBusy] = useState(false);
@@ -315,7 +315,7 @@ export default function EditorApp() {
     h3: withView((v) => linePrefix(v, '### ')), h4: withView((v) => linePrefix(v, '#### ')), ul: withView((v) => linePrefix(v, '- ')), ol: withView((v) => linePrefix(v, '1. ')),
     link: withView((v) => { const url = window.prompt('Adres', 'https://'); if (url) wrap(v, '[', `](${url})`, 'bağlantı metni'); }),
     insQuote: withView((v) => (v.state.selection.main.empty ? insertBlock(v, BLOCKS.quote) : linePrefix(v, '> '))), insExercise: withView((v) => insertBlock(v, BLOCKS.exercise)), insImage: withView((v) => insertBlock(v, BLOCKS.image)), insMore: withView((v) => insertBlock(v, BLOCKS.more)),
-    insImages: withView((v) => insertBlock(v, BLOCKS.images)), insTable: withView((v) => insertBlock(v, BLOCKS.table)), insHr: withView((v) => insertBlock(v, BLOCKS.hr)),
+    insTable: withView((v) => insertBlock(v, BLOCKS.table)), insHr: withView((v) => insertBlock(v, BLOCKS.hr)),
     insVideo: withView((v) => {
       const url = window.prompt('YouTube adresi', '');
       if (!url) return;
@@ -362,6 +362,7 @@ export default function EditorApp() {
   const curOutline = outline.reduce((acc, o, i) => (o.from <= cursor ? i : acc), -1);
   const allow = useMemo(() => { const f = contentName(file?.draftId); return f ? allowList.filter((x) => x.file === f).map((x) => ({ ...x, file: 'yazı.md' })) : []; }, [file?.draftId]);
   const pubPath = publishPath(file?.draftId);
+  const asDraft = file ? draftPath(file.draftId, slugify(file.meta?.slug?.replace(/^.*\//, '') || file.meta?.title || file.name.replace(/\.md$/i, ''))) : null;
   const words = content.trim() ? content.trim().split(/\s+/).length : 0;
   const errs = problems.filter((p) => p.severity === 'error').length;
   const warns = problems.length - errs;
@@ -434,7 +435,8 @@ export default function EditorApp() {
         <div className="ed-save" title={save === 'err' ? 'Tarayıcı depolaması kullanılamıyor: yazıyı .md olarak indirin' : persisted === false ? 'Tarayıcı depolamayı gerekirse silebilir: yedek için klasör bağlayın ya da Dosya → Tümünü indir' : 'Tarayıcı depolaması kalıcı'}>
           <Cloud size={15} /> {save === 'ok' ? `Tarayıcıda kaydedildi${savedAt ? ' · ' + new Date(savedAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : ''}` : save === 'dirty' ? 'Kaydediliyor…' : 'Kaydedilemedi!'}
         </div>
-        <button className="ed-export pub" disabled={!pubPath || !writer} title={pubPath ? 'Değişiklikleri sitede yayınla (önce karşılaştırma gösterilir)' : 'Yalnızca “Sitedeki yayınlanmış yazılar” listesinden açılan yazılar yayınlanabilir'} onClick={() => setDlg('pub')}><Send size={15} /> {pub?.phase === 'wait' ? 'Yayına alınıyor…' : 'Yayınla'}</button>
+        <button className="ed-export draft" disabled={!asDraft || !writer} title={asDraft ? 'Sitede taslak olarak kaydet: yayına alınmaz, listelerde görünmez' : 'Yayındaki yazı taslak olarak kaydedilemez; “Yayınla”yı kullanın'} onClick={() => setDlg('draft')}><FilePen size={15} /> {pub?.phase === 'wait' && pub.draft ? 'Kaydediliyor…' : 'Taslak kaydet'}</button>
+        <button className="ed-export pub" disabled={!pubPath || !writer} title={pubPath ? 'Değişiklikleri sitede yayınla (önce karşılaştırma gösterilir)' : 'Yalnızca “Sitedeki yayınlanmış yazılar” listesinden açılan yazılar yayınlanabilir'} onClick={() => setDlg('pub')}><Send size={15} /> {pub?.phase === 'wait' && !pub.draft ? 'Yayına alınıyor…' : 'Yayınla'}</button>
         <button className="ed-export" disabled={!file} title="Yazıyı .md dosyası olarak indir" onClick={() => file && download(file.name, file.content)}><FileDown size={15} /> İndir</button>
       </header>
       <Ribbon a={a} flags={{ preview: showRight, tree: showTree, inComment, follow: followPrev, spell }} collapsed={!ribbonOpen} onToggle={() => setRibbonOpen((x) => !x)} />
@@ -521,6 +523,10 @@ export default function EditorApp() {
       {file && pubPath && (
         <PublishDialog open={dlg === 'pub'} onClose={() => setDlg(null)} file={file} path={pubPath} pub={pub} onKey={() => setDlg('share')}
           onPublished={(p, base) => { setPub(p); snapshot(file, 'manual'); update((ns) => ns.map((n) => (n.id === p.fileId ? { ...n, site: base } : n))); }} />
+      )}
+      {file && asDraft && (
+        <PublishDialog key={file.id} open={dlg === 'draft'} onClose={() => setDlg(null)} file={file} path={asDraft.path} draft={asDraft} pub={pub} onKey={() => setDlg('share')}
+          onPublished={(p, base, id) => { setPub(p); snapshot(file, 'manual'); update((ns) => ns.map((n) => (n.id === p.fileId ? { ...n, draftId: id, site: base, meta: { ...n.meta, slug: base.meta.slug } } : n))); }} />
       )}
       <SharedDialog open={dlg === 'share'} onClose={() => setDlg(null)} status={shared.status} nameOf={(id) => { const n = st.nodes.find((x) => x.id === id); return n ? sharedPath(st.nodes, n) : id; }} onSync={() => void shared.sync()} onResolve={(id, how) => void shared.resolve(id, how)} />
       <Dialog open={dlg === 'info'} onOpenChange={(o) => !o && setDlg(null)}>

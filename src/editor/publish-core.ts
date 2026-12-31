@@ -19,11 +19,14 @@ const FIELDS: [FieldKey, string, boolean][] = [['title', 'Başlık', true], ['de
 const nl = (s: string) => s.replace(/\r\n?/g, '\n');
 const siteField = (e: Entry, k: FieldKey) => String((k === 'dek' ? e.dek ?? e.excerpt : e[k]) ?? '');
 
-export function buildPlan(o: { id: string; content: string; meta?: Meta; base?: SiteBase; siteBody: string; siteJson: string }): Plan {
+export function buildPlan(o: { id: string; content: string; meta?: Meta; base?: SiteBase; siteBody: string; siteJson: string; draft?: boolean }): Plan {
   const p: Plan = { body: null, siteBody: nl(o.siteBody), fields: [], json: null, errors: [], notes: [], conflict: [] };
   const list = JSON.parse(o.siteJson) as Entry[];
   const e = list.find((x) => x.id === o.id);
-  if (!e || e.unlisted || e.draft) { p.errors.push('Bu yazı şu anda sitede yayında değil; editörden yalnızca yayındaki yazılar güncellenebilir.'); return p; }
+  if (o.draft) {
+    if (!e) { p.errors.push('Bu taslak sitede bulunamadı; silinmiş olabilir.'); return p; }
+    if (!e.unlisted && !e.draft) { p.errors.push('Bu yazı artık yayında; taslak olarak kaydedilemez. Sayfayı yenileyip “Yayınla”yı kullanın.'); return p; }
+  } else if (!e || e.unlisted || e.draft) { p.errors.push('Bu yazı şu anda sitede yayında değil; editörden yalnızca yayındaki yazılar güncellenebilir.'); return p; }
 
   const mine = nl(o.content), base = o.base && nl(o.base.content);
   // Açıldığından beri burada dokunulmamış metin sitedeki yeni halin üstüne yazılmaz.
@@ -50,6 +53,26 @@ export function buildPlan(o: { id: string; content: string; meta?: Meta; base?: 
   if (p.fields.length) p.json = JSON.stringify(list, null, 2) + '\n';
   if (!o.base && (p.body !== null || p.fields.length)) p.notes.push('Bu kopya, editör sitedeki hali kaydetmeye başlamadan önce açılmış. Sitede sonradan yapılmış bir değişiklik varsa aşağıda silinmiş gibi görünür; listeyi dikkatle okuyun.');
   return p;
+}
+
+/** Dönem sitede sayıyı belirler: “Ocak–Şubat–Mart 2027” (kısa çizgi uzun çizgiye çevrilir). */
+const PERIOD = /^(Ocak–Şubat–Mart|Nisan–Mayıs–Haziran|Temmuz–Ağustos–Eylül|Ekim–Kasım–Aralık) \d{4}$/;
+export const periodOf = (s: string) => s.trim().replace(/\s*[-–—]\s*/g, '–').replace(/\s+/g, ' ');
+
+/** Sitede henüz olmayan yazı: `taslak/<id>` adresinde, listelere girmeyen (`unlisted`) yeni bir girdi. */
+export function buildDraft(o: { id: string; content: string; meta?: Meta; siteBody: string; siteJson: string }): Plan {
+  const p: Plan = { body: nl(o.content), siteBody: '', fields: [], json: null, errors: [], notes: [], conflict: [] };
+  const list = JSON.parse(o.siteJson) as Entry[]; const v = (k: FieldKey) => o.meta?.[k]?.trim() ?? '';
+  const taken = list.some((x) => x.id === o.id || [x.slug, ...((x.oldSlugs as string[] | undefined) ?? [])].some((s) => String(s).replace(/^taslak\//, '') === o.id));
+  const empty = FIELDS.filter(([k, , need]) => need && !v(k)).map(([, label]) => label); const date = periodOf(v('date'));
+  if (empty.length) p.errors.push(`Boş bırakılan alanları doldurun: ${empty.join(', ')}. (Köşe, sayfanın üstündeki “Diğer bilgiler…”dedir.)`);
+  if (v('date') && !PERIOD.test(date)) p.errors.push('Dönem “Ocak–Şubat–Mart 2027” biçiminde olmalı.');
+  if (!p.body!.trim()) p.errors.push('Yazının metni boş.');
+  if (taken || o.siteBody) p.errors.push(`Sitede “${o.id}” adresli bir yazı zaten var. “Diğer bilgiler…”den adresi ya da başlığı değiştirin.`);
+  if (p.errors.length) return p;
+  for (const [key, label] of FIELDS) if (v(key)) p.fields.push({ key, label, from: '', to: key === 'date' ? date : v(key) });
+  list.push({ id: o.id, slug: `taslak/${o.id}`, unlisted: true, ...Object.fromEntries(p.fields.map((f) => [f.key, f.to])) } as unknown as Entry);
+  p.json = JSON.stringify(list, null, 2) + '\n'; return p;
 }
 
 /** Yazıda geçen ama sitede olmayan fotoğraflar. */
