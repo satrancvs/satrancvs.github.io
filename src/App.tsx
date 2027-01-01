@@ -7,8 +7,6 @@ import { initAnalytics, trackPageView } from './lib/analytics';
 import Index from './pages/Index';
 import Post from './pages/Post';
 import NotFound from './pages/NotFound';
-import AuthCallback from './pages/AuthCallback';
-import AuthError from './pages/AuthError';
 // MODULE_IMPORTS_START
 // MODULE_IMPORTS_END
 
@@ -29,8 +27,6 @@ const PageViewTracker = () => {
 const AppRoutes = () => (
   <Routes>
     <Route path="/" element={<Index />} />
-    <Route path="/auth/callback" element={<AuthCallback />} />
-    <Route path="/auth/error" element={<AuthError />} />
     {/* MODULE_ROUTES_START */}
     {/* MODULE_ROUTES_END */}
     <Route path="/:slug" element={<Post />} />
