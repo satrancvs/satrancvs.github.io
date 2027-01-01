@@ -1,6 +1,0 @@
-src/**
-vendor/**
-test/**
-build.mjs
-README.md
-.gitignore
