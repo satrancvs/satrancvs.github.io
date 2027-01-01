@@ -1,0 +1,31 @@
+diff --git a/upstream/helpers.js b/site/helpers.js
+--- a/upstream/helpers.js
++++ b/site/helpers.js
+@@ -10,5 +10,5 @@
+ 
+ export var PIECE_THEME =
+-  "https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png";
++  "/chesspublica/pieces/{piece}.png";
+ 
+ export var NBSP = "\u00A0";
+@@ -86,4 +86,5 @@ export var NAG_TO_GLYPH = {
+   "$1": "!",  "$2": "?",  "$3": "!!", "$4": "??", "$5": "!?", "$6": "?!",
+   "$7": "□",  "$10": "=", "$13": "∞",
++  "$36": "↑", "$40": "→", "$44": "=∞", "$132": "⇆", "$146": "N",
+   "$14": "⩲", "$15": "⩱", "$16": "±", "$17": "∓", "$18": "+−", "$19": "−+",
+ };
+@@ -315,5 +316,5 @@ export function fromFigurine(s) {
+    are stripped. */
+ var ALLOWED_COMMENT_TAGS = {
+-  br: [], b: [], strong: [], i: [], em: [], u: [], s: [], del: [], ins: [],
++  br: [], b: [], strong: [], i: [], em: [], u: [], s: [], del: [], ins: [], blockquote: [],
+   code: [], kbd: [], mark: [], small: [], sub: [], sup: [],
+   span: ["class", "data-san"],
+@@ -325,5 +326,6 @@ var ALLOWED_COMMENT_TAGS = {
+    sanitizer, but our own inline-move spans need to keep their class
+    so the puzzle engine can style/target them. */
+-var ALLOWED_SPAN_CLASSES = /^cp-inline-move$/;
++/* Site patch: article headings (cp-heading) and photo slots (cp-fig) written by ArticleBody.tsx commentMarkup survive in the study view too. */
++var ALLOWED_SPAN_CLASSES = /^(?:cp-inline-move|cp-heading)$/;
+ 
+ /* Only http(s), mailto, fragment and same-origin paths are allowed as

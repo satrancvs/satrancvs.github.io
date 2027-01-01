@@ -57,7 +57,7 @@ docs/                       Teknik notlar
 5. Fotoğraf eklediyseniz `public/images/` altına koyup `python3 scripts/optimize-images.py` çalıştırın (Pillow gerekir); fotoğrafı sitenin üç standart kutusundan birine uydurur.
 6. `pnpm build && pnpm preview`, ardından `pnpm check:render` ile sayfayı denetleyin.
 
-Ayrıntılar (yazarlar, köşeler, adres değişikliği, taslak/gizli yazı, alıntı ve diyagram söz dizimi, vurgu işareti vb.) `CLAUDE.md` içinde.
+Ayrıntılar (yazarlar, köşeler, adres değişikliği, taslak/gizli yazı, alıntı ve diyagram söz dizimi, vurgu işareti vb.) `docs/site-features.md` içinde (`CLAUDE.md` dizin görevi görür).
 
 ## Yayın
 

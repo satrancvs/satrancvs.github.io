@@ -24,6 +24,13 @@ jobs:
       - run: pnpm run check:games
       - run: pnpm test
       - run: pnpm run build
+      # Derlenmiş siteyi gerçek tarayıcıda açıp her yazıdaki oyunları denetler (Error parsing PGN, geçersiz hamle, ⚠ işareti): hata varsa yayın durur.
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Render check
+        run: |
+          pnpm exec vite preview --port 4173 --strictPort > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
+          pnpm run check:render
       - uses: actions/upload-pages-artifact@v5
         with: { path: dist }
   deploy:
