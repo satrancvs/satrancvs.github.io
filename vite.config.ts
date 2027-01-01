@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'path';
 import { reactHmrGuard } from './plugins/react-hmr-guard';
 import { toTypography } from './src/lib/curly.js';
@@ -22,13 +23,24 @@ function ensureBuildOutDir() {
 
 const SITE_URL = 'https://satrancvs.com';
 
+// Sitemap `lastmod`: dosyaya dokunan son commit'in günü (YYYY-MM-DD). Git yoksa ya da depo sığ klonsa (her dosya son commit'in tarihini alırdı) hiçbir tarih yazılmaz;
+// deploy iş akışı bu yüzden tam geçmişi çeker (`fetch-depth: 0`).
+const git = (...args: string[]) => execFileSync('git', args, { cwd: __dirname, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+let shallow = true;
+try { shallow = git('rev-parse', '--is-shallow-repository') !== 'false'; } catch { /* git yok */ }
+const lastModified = (file: string): string | undefined => {
+  if (shallow) return undefined;
+  try { return git('log', '-1', '--format=%cs', '--', file) || undefined; } catch { return undefined; }
+};
+
 // Dosya adı id'den farklı olan yazıların gövde dosyaları (src/content altında); diğerleri `<id>.md`.
 const BODY_FILE: Record<string, string> = {
   kapak: 'mar-del-plata-1982', mugla: 'amman-mugla', zebra: 'zebralar-icin-satranc', atfil: 'at-ve-fil', aronian: 'aronian-caro-kann',
   palavan: 'selim-palavan', giris: 'ilk-sayi-ilk-hamle', karlsruhe: 'karlsruhe-ve-yol-ayrimlari', 'ilk-adim': 'satranca-ilk-adim/index',
 };
+const bodyPath = (id: string) => path.resolve(__dirname, 'src/content', `${BODY_FILE[id] ?? id}.md`);
 const readBody = (id: string) => {
-  const f = path.resolve(__dirname, 'src/content', `${BODY_FILE[id] ?? id}.md`);
+  const f = bodyPath(id);
   return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
 };
 
@@ -49,7 +61,7 @@ function articlePages() {
       handler() {
         const articles = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'src/data/articles.json'), 'utf8')).filter((a: { draft?: boolean }) => !a.draft);
         const template = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
-        const urls = [`${SITE_URL}/`];
+        const urls: { loc: string; lastmod?: string }[] = [];
         for (const a of articles) {
           const hasOgImg = (id: string) => fs.existsSync(path.resolve(__dirname, 'public/og', `${id}.jpg`));
           const url = `${SITE_URL}/${a.slug}/`;
@@ -90,7 +102,7 @@ function articlePages() {
           const dir = path.join(outDir, a.slug);
           fs.mkdirSync(dir, { recursive: true });
           fs.writeFileSync(path.join(dir, 'index.html'), html);
-          if (!a.unlisted) urls.push(url);
+          if (!a.unlisted) urls.push({ loc: url, lastmod: lastModified(bodyPath(a.id)) });
           // Eski adresler (`oldSlugs`): yeni adrese yönlendiren küçük bir sayfa (arama motorları için canonical, tarayıcı için refresh + script).
           for (const old of a.oldSlugs ?? []) {
             const oldDir = path.join(outDir, old);
@@ -105,7 +117,10 @@ function articlePages() {
         let home = template.replace('</head>', `    ${jsonLd(siteLd({ site: SITE_URL, description: siteDesc, logo: `${SITE_URL}/og-logo.png` }))}\n  </head>`);
         home = home.replace('<div id="root"></div>', `<div id="root">${wrap(`<h1>Satranç vs.</h1><p>${escHtml(siteDesc)}</p><ul>\n${list}\n</ul>`)}</div>`);
         fs.writeFileSync(path.join(outDir, 'index.html'), home);
-        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`;
+        // Ana sayfa: listelenen yazıların en yeni tarihi.
+        const newest = urls.map((u) => u.lastmod).filter(Boolean).sort().pop();
+        urls.unshift({ loc: `${SITE_URL}/`, lastmod: newest });
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;
         fs.writeFileSync(path.join(outDir, 'sitemap.xml'), xml);
       },
     },
