@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { checkMarkdown } from '@/lib/check-markdown.js';
 import allowList from '../../scripts/check-games.allow.json';
-import imageMeta from '../data/image-meta.json';
+import imageMeta from '../data/image-meta-lite.json';
 import { ApiError, getToken } from './shared-api';
 import { ACTIONS_URL, SiteMoved, deployState, loadSite, publish, type SiteState } from './publish-api';
 import { buildDraft, buildPlan, diffText, diffWords, elide, missingImages, type Seg, type SiteBase } from './publish-core';

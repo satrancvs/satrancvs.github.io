@@ -1,7 +1,7 @@
 // Slaytları canvas'a çizer (1080 px genişlik, yükseklik formata göre; X'te yatay 1920×1080). Önizleme ve indirilen PNG aynı çizimdir;
 // Hikâye ve reel kareleri de (1080×1920) buradan çizilir. Bir slayt üç katmandır: arka plan fotoğrafı, sabit çerçeve
 // (etiket, alt bilgi, karartma) ve içerik; reel'de fotoğraf yavaşça yakınlaşır, içerik belirir, tahta oynar.
-import imageMeta from '../data/image-meta.json';
+import imageMeta from '../data/image-meta-lite.json';
 import { BRAND, cornerText, figurine, FORMAT, sceneSec, type Format, type Part, type Shape, type Slide } from './slides';
 
 const W = 1080;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import imageMeta from '@/data/image-meta.json';
+import imageMeta from '@/data/image-meta-lite.json';
 
 // Yerel .jpg fotoğrafların yanında aynı adlı .webp vardır (scripts/make-webp.py; tests/webp.test.js her fotoğraf için olduğunu sınar).
 // Tarayıcı WebP biliyorsa onu, bilmiyorsa JPEG'i indirir. `picture` görünümde yer tutmaz (display: contents).
@@ -10,10 +10,16 @@ export function Pic({ children, src }: { children: React.ReactNode; src: string 
 }
 
 // kind (scripts/imgstd.py): h yatay 3:2 (600 x 400), v dikey 2:3 (400 x 600), s küçük 2:3 (240 x 360: kitap kapağı ve düşük çözünürlüklü dikey fotoğraf).
-type Meta = { w: number; h: number; kind: 'h' | 'v' | 's'; color?: boolean; lqip: string };
+type Meta = { w: number; h: number; kind: 'h' | 'v' | 's'; color?: boolean; lqip?: string };
 // Gösterim kutuları: genişlik (px) ve en-boy oranı. Hepsi aynı standardı paylaşır; sayfada başka boy olmaz.
 const BOX = { h: { w: 600, ar: '3 / 2' }, v: { w: 400, ar: '2 / 3' }, s: { w: 240, ar: '2 / 3' } } as const;
 const META = imageMeta as Record<string, Meta>;
+
+// Bulanık önizlemeler (LQIP) ayrı dosyadadır (scripts/image-meta-split.py): uygulama paketinde yalnızca ana sayfa kartlarının (`thumb`) önizlemesi vardır,
+// geri kalanı (~125 KB) bir yazı sayfasındaki görsel istediğinde bir kez tembel yüklenir. Önizleme gelmeden görsel önizlemesiz çizilir, gelince yenilenir.
+const LQIP: Record<string, string> = Object.fromEntries(Object.entries(META).filter(([, m]) => m.lqip).map(([k, m]) => [k, m.lqip as string]));
+let lqipLoad: Promise<void> | undefined;
+export const loadLqip = () => (lqipLoad ??= import('@/data/image-lqip.json').then((m) => { Object.assign(LQIP, m.default); }));
 
 // Yazı fotoğrafları üç standart boyuttan birinde gösterilir (BOX): yatay 600 x 400, dikey 400 x 600, küçük (kapak / düşük çözünürlük) 240 x 360;
 // dar ekranda genişlik %100'ü aşmaz, oran korunur. Dosyalar bu orana scripts/optimize-images.py ile kırpılır. Yüklenirken küçük bulanık bir önizleme (LQIP)
@@ -31,6 +37,9 @@ export default function ProgressiveImage({ path, alt, lazy = true, cover = false
   const src = /^(https?:)?\/\//.test(path) ? path : `${import.meta.env.BASE_URL}${key}`;
   const ref = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(false);
+  const [, refresh] = useState(0);
+  const hasLqip = !!LQIP[key];
+  useEffect(() => { if (meta && !hasLqip) loadLqip().then(() => refresh((n) => n + 1)); }, [meta, hasLqip]);
   // Önbellekten gelen görsel onLoad tetiklenmeden tamamlanmış olabilir.
   useEffect(() => { if (ref.current?.complete) setLoaded(true); }, []);
   if (!meta) {
@@ -42,7 +51,7 @@ export default function ProgressiveImage({ path, alt, lazy = true, cover = false
       className={`relative block max-w-full overflow-hidden ${thumb ? 'w-full' : 'mx-auto'}`}
       style={{ width: thumb ? undefined : `min(${BOX[meta.kind].w}px, 100%)`, aspectRatio: thumb ? '3 / 2' : BOX[meta.kind].ar } as CSSProperties}
     >
-      <img src={meta.lqip} alt="" aria-hidden className={`absolute inset-0 h-full w-full scale-110 object-cover blur-xl ${gray ? 'grayscale' : ''}`} style={{ objectPosition: position }} />
+      {LQIP[key] && <img src={LQIP[key]} alt="" aria-hidden className={`absolute inset-0 h-full w-full scale-110 object-cover blur-xl ${gray ? 'grayscale' : ''}`} style={{ objectPosition: position }} />}
       <Pic src={src}>
       <img
         ref={ref}

@@ -1,0 +1,1070 @@
+{
+ "images/Capablanca.jpg": {
+  "w": 1158,
+  "h": 772,
+  "kind": "h"
+ },
+ "images/Chigorin.jpg": {
+  "w": 480,
+  "h": 720,
+  "kind": "s"
+ },
+ "images/Lasker.jpg": {
+  "w": 480,
+  "h": 720,
+  "kind": "s"
+ },
+ "images/Steinitz.jpg": {
+  "w": 480,
+  "h": 720,
+  "kind": "s"
+ },
+ "images/alekhine-1913.jpg": {
+  "w": 307,
+  "h": 460,
+  "kind": "s"
+ },
+ "images/alekhine-capablanca-1913.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ },
+ "images/alekhine-capablanca-querencio-1927.jpg": {
+  "w": 486,
+  "h": 324,
+  "kind": "h"
+ },
+ "images/american-chess-magazine.jpg": {
+  "w": 233,
+  "h": 350,
+  "kind": "s",
+  "color": true
+ },
+ "images/at-fil.jpg": {
+  "w": 1152,
+  "h": 768,
+  "kind": "h",
+  "color": true
+ },
+ "images/cafe-de-la-regence-1878.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ },
+ "images/chess-for-zebras-cover.jpg": {
+  "w": 461,
+  "h": 692,
+  "kind": "s"
+ },
+ "images/chess-life-1961-ocak.jpg": {
+  "w": 335,
+  "h": 502,
+  "kind": "s",
+  "color": true
+ },
+ "images/chess-life-kapak.jpg": {
+  "w": 235,
+  "h": 352,
+  "kind": "s",
+  "color": true
+ },
+ "images/chess-life-review-arsiv.jpg": {
+  "w": 545,
+  "h": 363,
+  "kind": "h",
+  "color": true
+ },
+ "images/chess-life-review-kapak.jpg": {
+  "w": 235,
+  "h": 352,
+  "kind": "s",
+  "color": true
+ },
+ "images/chess-life-review-kitaplar.jpg": {
+  "w": 375,
+  "h": 250,
+  "kind": "h",
+  "color": true
+ },
+ "images/chess-review-1933-ocak.jpg": {
+  "w": 266,
+  "h": 399,
+  "kind": "s",
+  "color": true
+ },
+ "images/chess-review-ciltler.jpg": {
+  "w": 430,
+  "h": 287,
+  "kind": "h",
+  "color": true
+ },
+ "images/chess-review-grup-1.jpg": {
+  "w": 556,
+  "h": 371,
+  "kind": "h"
+ },
+ "images/chess-review-grup-2.jpg": {
+  "w": 502,
+  "h": 335,
+  "kind": "h"
+ },
+ "images/chess-review-kapaklar.jpg": {
+  "w": 600,
+  "h": 400,
+  "kind": "h",
+  "color": true
+ },
+ "images/closing-gambit-afis.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/closing-gambit-kare-anand.jpg": {
+  "w": 720,
+  "h": 480,
+  "kind": "h",
+  "color": true
+ },
+ "images/closing-gambit-kare-arsiv-2.jpg": {
+  "w": 720,
+  "h": 480,
+  "kind": "h",
+  "color": true
+ },
+ "images/closing-gambit-kare-arsiv-3.jpg": {
+  "w": 720,
+  "h": 480,
+  "kind": "h",
+  "color": true
+ },
+ "images/closing-gambit-kare-gurular.jpg": {
+  "w": 608,
+  "h": 405,
+  "kind": "h",
+  "color": true
+ },
+ "images/closing-gambit-kare-hort.jpg": {
+  "w": 720,
+  "h": 480,
+  "kind": "h",
+  "color": true
+ },
+ "images/closing-gambit-kare-karpov.jpg": {
+  "w": 720,
+  "h": 480,
+  "kind": "h",
+  "color": true
+ },
+ "images/closing-gambit-kare-kasparov.jpg": {
+  "w": 720,
+  "h": 480,
+  "kind": "h",
+  "color": true
+ },
+ "images/closing-gambit-kare-korchnoi.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h",
+  "color": true
+ },
+ "images/closing-gambit-kare-sampanya.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h",
+  "color": true
+ },
+ "images/closing-gambit-kare-stean.jpg": {
+  "w": 720,
+  "h": 480,
+  "kind": "h",
+  "color": true
+ },
+ "images/closing-gambit-kare-topalov.jpg": {
+  "w": 720,
+  "h": 480,
+  "kind": "h",
+  "color": true
+ },
+ "images/dunya-adams.jpg": {
+  "w": 480,
+  "h": 720,
+  "kind": "s",
+  "color": true
+ },
+ "images/dunya-afis-1981.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-afis-1999.jpg": {
+  "w": 480,
+  "h": 720,
+  "kind": "s",
+  "color": true
+ },
+ "images/dunya-afis-2014.jpg": {
+  "w": 480,
+  "h": 720,
+  "kind": "s",
+  "color": true
+ },
+ "images/dunya-afis-2018.jpg": {
+  "w": 480,
+  "h": 720,
+  "kind": "s",
+  "color": true
+ },
+ "images/dunya-afis-2021.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-afis-2023d.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-afis-2023n.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-akopian.jpg": {
+  "w": 480,
+  "h": 720,
+  "kind": "s",
+  "color": true
+ },
+ "images/dunya-alekhine.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-anand.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-anderssen.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-blubaum.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-bogoljubov.jpg": {
+  "w": 219,
+  "h": 328,
+  "kind": "s"
+ },
+ "images/dunya-botvinnik.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-bronstein.jpg": {
+  "w": 377,
+  "h": 566,
+  "kind": "s"
+ },
+ "images/dunya-campomanes.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-capablanca.jpg": {
+  "w": 439,
+  "h": 658,
+  "kind": "s"
+ },
+ "images/dunya-carlsen.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-caruana.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-chigorin.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-esipenko.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-euwe.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-fide-2018-a.jpg": {
+  "w": 1000,
+  "h": 667,
+  "kind": "h",
+  "color": true
+ },
+ "images/dunya-fide-2018-b.jpg": {
+  "w": 1000,
+  "h": 667,
+  "kind": "h",
+  "color": true
+ },
+ "images/dunya-fide-gukesh.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ },
+ "images/dunya-fide-sindarov.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ },
+ "images/dunya-fine.jpg": {
+  "w": 385,
+  "h": 578,
+  "kind": "s"
+ },
+ "images/dunya-fischer.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-gelfand.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-geller.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-giri.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-gukesh.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-gunsberg.jpg": {
+  "w": 203,
+  "h": 304,
+  "kind": "s"
+ },
+ "images/dunya-ivanchuk.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-janowski.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-kamsky.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-karjakin.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-karpov.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-kasimdzhanov.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h",
+  "color": true
+ },
+ "images/dunya-kasparov.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-khalifman.jpg": {
+  "w": 674,
+  "h": 1011,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-korchnoi.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-kramnik.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-labourdonnais.jpg": {
+  "w": 235,
+  "h": 352,
+  "kind": "s"
+ },
+ "images/dunya-larsen.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-lasker.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-leko.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-mac-1948.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ },
+ "images/dunya-mac-1957.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ },
+ "images/dunya-mac-1960.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ },
+ "images/dunya-mac-1978.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-mac-2008.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h",
+  "color": true
+ },
+ "images/dunya-mac-2018.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h",
+  "color": true
+ },
+ "images/dunya-mac-2021.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h",
+  "color": true
+ },
+ "images/dunya-mac-2023.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h",
+  "color": true
+ },
+ "images/dunya-mac-2024.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h",
+  "color": true
+ },
+ "images/dunya-marshall.jpg": {
+  "w": 328,
+  "h": 492,
+  "kind": "s"
+ },
+ "images/dunya-morozevich.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h",
+  "color": true
+ },
+ "images/dunya-morphy.jpg": {
+  "w": 453,
+  "h": 680,
+  "kind": "s"
+ },
+ "images/dunya-nakamura.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-nimzowitsch.jpg": {
+  "w": 163,
+  "h": 244,
+  "kind": "s"
+ },
+ "images/dunya-petrosian.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-philidor.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-polgar.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-ponomariov.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-pragg.jpg": {
+  "w": 480,
+  "h": 720,
+  "kind": "s",
+  "color": true
+ },
+ "images/dunya-rubinstein.jpg": {
+  "w": 294,
+  "h": 441,
+  "kind": "s"
+ },
+ "images/dunya-schlechter.jpg": {
+  "w": 287,
+  "h": 430,
+  "kind": "s"
+ },
+ "images/dunya-shirov.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-short.jpg": {
+  "w": 1141,
+  "h": 761,
+  "kind": "h",
+  "color": true
+ },
+ "images/dunya-sindarov-2026-a.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ },
+ "images/dunya-sindarov-2026-b.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ },
+ "images/dunya-sindarov-2026-c.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ },
+ "images/dunya-sindarov-2026-d.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ },
+ "images/dunya-sindarov.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-smyslov.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-spassky.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-staunton.jpg": {
+  "w": 227,
+  "h": 340,
+  "kind": "s"
+ },
+ "images/dunya-steinitz.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-tal.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-tarrasch.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-timman.jpg": {
+  "w": 627,
+  "h": 940,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-topalov.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-weiyi.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-x-alekhine-a.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-x-alekhine-b.jpg": {
+  "w": 480,
+  "h": 720,
+  "kind": "s"
+ },
+ "images/dunya-x-anand-a.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-x-anand-b.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-x-anand-c.jpg": {
+  "w": 749,
+  "h": 1124,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-x-bogoljubov-a.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ },
+ "images/dunya-x-botvinnik-a.jpg": {
+  "w": 417,
+  "h": 626,
+  "kind": "s"
+ },
+ "images/dunya-x-botvinnik-b.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ },
+ "images/dunya-x-chigorin-a.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-x-gukesh-2023.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-x-gukesh-2024.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-x-gukesh-candidates.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h",
+  "color": true
+ },
+ "images/dunya-x-karpov-a.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-x-karpov-b.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-x-karpov-c.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-x-karpov-d.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-x-kasparov-a.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-x-kasparov-b.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-x-lasker-a.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-x-lasker-b.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-x-sindarov-a.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-x-sindarov-b.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-x-sindarov-c.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h",
+  "color": true
+ },
+ "images/dunya-x-sindarov-d.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h",
+  "color": true
+ },
+ "images/dunya-x-smyslov-a.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-x-smyslov-b.jpg": {
+  "w": 480,
+  "h": 720,
+  "kind": "s"
+ },
+ "images/dunya-x-steinitz-b.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-x-steinitz-c.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/dunya-x-topalov-a.jpg": {
+  "w": 680,
+  "h": 1020,
+  "kind": "v",
+  "color": true
+ },
+ "images/dunya-zukertort.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/editor.jpg": {
+  "w": 774,
+  "h": 516,
+  "kind": "h",
+  "color": true
+ },
+ "images/fischer-kitaplari-world-chess-hall-of-fame.jpg": {
+  "w": 677,
+  "h": 451,
+  "kind": "h",
+  "color": true
+ },
+ "images/fischer-reshevsky-1961.jpg": {
+  "w": 502,
+  "h": 335,
+  "kind": "h"
+ },
+ "images/gurevich-adams-dresden.jpg": {
+  "w": 400,
+  "h": 267,
+  "kind": "h",
+  "color": true
+ },
+ "images/gurevich-yakup-bayram-burdur-2010.jpg": {
+  "w": 267,
+  "h": 400,
+  "kind": "s",
+  "color": true
+ },
+ "images/inside-chess-1990.jpg": {
+  "w": 267,
+  "h": 400,
+  "kind": "s",
+  "color": true
+ },
+ "images/inside-chess-banner.jpg": {
+  "w": 562,
+  "h": 375,
+  "kind": "h",
+  "color": true
+ },
+ "images/jan-timman-1973.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/jan-timman-amsterdam-1978-a.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/jan-timman-amsterdam-1978-b.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/jan-timman-ibm-1978-12-tur.jpg": {
+  "w": 1194,
+  "h": 796,
+  "kind": "h"
+ },
+ "images/jan-timman-leeuwarden-1979.jpg": {
+  "w": 1190,
+  "h": 793,
+  "kind": "h"
+ },
+ "images/jan-timman-tilburg-1979.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/karlsruhe-ganimetler.jpg": {
+  "w": 1080,
+  "h": 720,
+  "kind": "h",
+  "color": true
+ },
+ "images/karlsruhe-orman.jpg": {
+  "w": 720,
+  "h": 1080,
+  "kind": "v",
+  "color": true
+ },
+ "images/karlsruhe-sarayi.jpg": {
+  "w": 720,
+  "h": 1080,
+  "kind": "v",
+  "color": true
+ },
+ "images/karpov-timman-1979.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/korchnoi-nunn-ohra-1988.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/la-position-de-philidor-kapak.jpg": {
+  "w": 287,
+  "h": 430,
+  "kind": "s",
+  "color": true
+ },
+ "images/levon-aronian-2023.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ },
+ "images/liefde-voor-hout-1147.jpg": {
+  "w": 600,
+  "h": 338,
+  "kind": "h"
+ },
+ "images/lucena-1497.jpg": {
+  "w": 480,
+  "h": 720,
+  "kind": "s"
+ },
+ "images/muntehe-kapak.jpg": {
+  "w": 408,
+  "h": 612,
+  "kind": "s",
+  "color": true
+ },
+ "images/muntehe-s15.jpg": {
+  "w": 927,
+  "h": 618,
+  "kind": "h",
+  "color": true
+ },
+ "images/muntehe-s39.jpg": {
+  "w": 1020,
+  "h": 680,
+  "kind": "h",
+  "color": true
+ },
+ "images/muntehe-s75.jpg": {
+  "w": 1020,
+  "h": 680,
+  "kind": "h",
+  "color": true
+ },
+ "images/muntehe-s9.jpg": {
+  "w": 1020,
+  "h": 680,
+  "kind": "h",
+  "color": true
+ },
+ "images/nimzowitsch.jpg": {
+  "w": 236,
+  "h": 354,
+  "kind": "s"
+ },
+ "images/opera-garnier-cephe.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ },
+ "images/philidor-garnier-buste.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/philidor-pajou-buste.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/piramit.jpg": {
+  "w": 720,
+  "h": 1080,
+  "kind": "v",
+  "color": true
+ },
+ "images/reti.jpg": {
+  "w": 216,
+  "h": 324,
+  "kind": "s"
+ },
+ "images/rubinstein-1908.jpg": {
+  "w": 349,
+  "h": 524,
+  "kind": "s"
+ },
+ "images/rue-philidor.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ },
+ "images/salon.jpg": {
+  "w": 1012,
+  "h": 675,
+  "kind": "h",
+  "color": true
+ },
+ "images/selim-palavan.jpg": {
+  "w": 400,
+  "h": 600,
+  "kind": "s"
+ },
+ "images/smyslov-1977.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/spielmann.jpg": {
+  "w": 250,
+  "h": 375,
+  "kind": "s"
+ },
+ "images/st-petersburg-1914-grup.jpg": {
+  "w": 661,
+  "h": 992,
+  "kind": "v"
+ },
+ "images/tal-petrosian-1962.jpg": {
+  "w": 800,
+  "h": 1200,
+  "kind": "v"
+ },
+ "images/three-zebras-drinking.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAwAEBf/EACQQAAICAgIBAwUAAAAAAAAAAAECAwQAEQUhEhMiMRQVYXGR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAH/xAAXEQEBAQEAAAAAAAAAAAAAAAAAEQES/9oADAMBAAIRAxEAPwB7M5rVo2idl22iVx25FTbijOwpC+S6+d5zeTrxV6kPhJKyyEq2zvXXR/uLNUVeZhqfUOyMgLSEDyQ6PQ/B6yzUpblpW5Jq2l8B7fjvf7yzFbqR/djAtqRSg36hAJb25Y50r//Z"
+ },
+ "images/timman-chess-the-adventurous-way.jpg": {
+  "w": 474,
+  "h": 711,
+  "kind": "s"
+ },
+ "images/vezir-gambiti.jpg": {
+  "w": 261,
+  "h": 392,
+  "kind": "s",
+  "color": true
+ },
+ "images/vidmar-1930.jpg": {
+  "w": 463,
+  "h": 694,
+  "kind": "s"
+ },
+ "images/vincent-keymer-2025.jpg": {
+  "w": 1200,
+  "h": 800,
+  "kind": "h"
+ }
+}
