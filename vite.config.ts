@@ -6,6 +6,7 @@ import { viteSourceLocator } from '@metagptx/vite-plugin-source-locator';
 import { atoms } from '@metagptx/web-sdk/plugins';
 import { reactHmrGuard } from './plugins/react-hmr-guard';
 import { toTypography } from './src/lib/curly.js';
+import { proseBlocks, blocksHtml, wrap, jsonLd, articleLd, siteLd, esc as escHtml } from './src/lib/prerender.js';
 
 function escapeHtmlAttr(str: string): string {
   return str
@@ -37,6 +38,16 @@ function ensureBuildOutDir() {
 }
 
 const SITE_URL = 'https://satrancvs.com';
+
+// Dosya adı id'den farklı olan yazıların gövde dosyaları (src/content altında); diğerleri `<id>.md`.
+const BODY_FILE: Record<string, string> = {
+  kapak: 'mar-del-plata-1982', mugla: 'amman-mugla', zebra: 'zebralar-icin-satranc', atfil: 'at-ve-fil', aronian: 'aronian-caro-kann',
+  palavan: 'selim-palavan', giris: 'ilk-sayi-ilk-hamle', karlsruhe: 'karlsruhe-ve-yol-ayrimlari', 'ilk-adim': 'satranca-ilk-adim/index',
+};
+const readBody = (id: string) => {
+  const f = path.resolve(__dirname, 'src/content', `${BODY_FILE[id] ?? id}.md`);
+  return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+};
 
 // Her yazı için dist/<slug>/index.html üretir (yazıya özel başlık, açıklama ve paylaşım
 // etiketleriyle) ve sitemap.xml'i yazı adresleriyle birlikte oluşturur.
@@ -83,7 +94,16 @@ function articlePages() {
           extra.push(`<meta property="og:image" content="${img}" />`, `<meta name="twitter:image" content="${img}" />`);
           // Ana sayfa şablonundaki adres/görsel etiketlerini yazıya özel olanlarla değiştir (çift etiket olmasın).
           html = html.replace(/\s*<(meta property="og:(url|image(:\w+)?)"|meta name="twitter:image"|link rel="canonical")[^>]*>/g, '');
+          if (!a.unlisted) {
+            const plainDesc = descRaw ? toTypography(descRaw.replace(/[*_]/g, '')) : undefined;
+            extra.push(jsonLd(articleLd({ site: SITE_URL, url, title: toTypography(a.title), description: plainDesc, author: a.author, image: img, date: a.date, section: a.cat })));
+          }
           html = html.replace('</head>', `    ${extra.join('\n    ')}\n  </head>`);
+          if (!a.unlisted) {
+            const byline = [a.author, a.translator && `Türkçesi: ${a.translator}`, a.date].filter(Boolean).join(' · ');
+            const body = blocksHtml(proseBlocks(readBody(a.id)));
+            html = html.replace('<div id="root"></div>', `<div id="root">${wrap(`<article><h1>${escHtml(toTypography(a.title))}</h1>${a.dek ? `<p>${escHtml(toTypography(a.dek.replace(/[*_]/g, '')))}</p>` : ''}<p>${escHtml(byline)}</p>\n${body}</article>`)}</div>`);
+          }
           const dir = path.join(outDir, a.slug);
           fs.mkdirSync(dir, { recursive: true });
           fs.writeFileSync(path.join(dir, 'index.html'), html);
@@ -95,6 +115,13 @@ function articlePages() {
             fs.writeFileSync(path.join(oldDir, 'index.html'), `<!doctype html>\n<html lang="tr"><head><meta charset="utf-8" /><title>${esc(title)}</title><link rel="canonical" href="${url}" /><meta http-equiv="refresh" content="0; url=/${a.slug}/" /><meta name="robots" content="noindex" /><script>location.replace(${JSON.stringify(`/${a.slug}/`)} + location.hash);</script></head><body><a href="${url}">${esc(title)}</a></body></html>\n`);
           }
         }
+        // Ana sayfa: yazı listesi (düz bağlantılar) + Organization/WebSite JSON-LD. 404.html önce, değişmemiş şablondan yazılır.
+        fs.writeFileSync(path.join(outDir, '404.html'), template);
+        const siteDesc = (template.match(/name="description" content="([^"]*)"/) ?? [])[1] ?? '';
+        const list = articles.filter((a: { unlisted?: boolean }) => !a.unlisted).map((a: { slug: string; title: string; excerpt?: string; dek?: string; author: string }) => `<li><a href="/${a.slug}/">${escHtml(toTypography(a.title))}</a> — ${escHtml(a.author)}${a.excerpt ?? a.dek ? `<br>${escHtml(toTypography((a.excerpt ?? a.dek).replace(/[*_]/g, '')))}` : ''}</li>`).join('\n');
+        let home = template.replace('</head>', `    ${jsonLd(siteLd({ site: SITE_URL, description: siteDesc, logo: `${SITE_URL}/og-logo.png` }))}\n  </head>`);
+        home = home.replace('<div id="root"></div>', `<div id="root">${wrap(`<h1>Satranç vs.</h1><p>${escHtml(siteDesc)}</p><ul>\n${list}\n</ul>`)}</div>`);
+        fs.writeFileSync(path.join(outDir, 'index.html'), home);
         const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`;
         fs.writeFileSync(path.join(outDir, 'sitemap.xml'), xml);
       },
