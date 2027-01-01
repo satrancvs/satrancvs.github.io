@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /editor/
+Disallow: /studyo/
+Disallow: /taslak/
 
 Sitemap: https://satrancvs.com/sitemap.xml
