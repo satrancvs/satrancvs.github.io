@@ -1,53 +1,27 @@
 import { LIST_ORDER } from './list-order';
-import { splitArticle } from '@/components/ArticleBody';
-import timmanMd from '@/content/mar-del-plata-1982.md?raw';
-import muglaMd from '@/content/amman-mugla.md?raw';
-import zebraMd from '@/content/zebralar-icin-satranc.md?raw';
-import karlsruheMd from '@/content/karlsruhe-ve-yol-ayrimlari.md?raw';
-import gomoriMd from '@/content/eugen-gomori.md?raw';
-import atFilMd from '@/content/at-ve-fil.md?raw';
-import aronianMd from '@/content/aronian-caro-kann.md?raw';
-import palavanMd from '@/content/selim-palavan.md?raw';
-import ilkAdimMd from '@/content/satranca-ilk-adim/index.md?raw';
-import girisMd from '@/content/ilk-sayi-ilk-hamle.md?raw';
-import dergilerMd from '@/content/eski-dergiler.md?raw';
-import muntehe from '@/content/muntehe-mansubeleri.md?raw';
-import psikolojiMd from '@/content/satranc-mucadelesinde-psikoloji.md?raw';
-import philidorMd from '@/content/buyuk-philidor.md?raw';
-import closingGambitMd from '@/content/closing-gambit.md?raw';
-import alekhineMd from '@/content/alekhine-capablanca.md?raw';
-import dunyaMd from '@/content/dunya-sampiyonasi.md?raw';
+import { splitChunks } from '@/lib/split-chunks.js';
 import { toTypography } from '@/lib/curly';
 import data from './articles.json';
 
 export type Article = {
   id: string; slug: string; oldSlugs?: string[]; cat?: string; cats?: string[]; listLabel?: string; listNo?: string; title: string; dek?: string; author: string; authorLang?: string; authorLabel?: string; translator?: string; credit?: { text: string; href: string };
-  excerpt?: string; date?: string; chunks?: string[]; photo?: boolean; thumb?: string; thumbAlt?: string; thumbPosition?: string; diagram?: string; diagramAlt?: string; diagramCaption?: string; titleLines?: [string, string]; note?: string; diagramOrientation?: 'white' | 'black'; diagramBadge?: { square: string; glyph: string }; diagramArrow?: { from: string; to: string }; draft?: boolean; unlisted?: boolean; issue?: number; body: string[];
+  excerpt?: string; date?: string; photo?: boolean; thumb?: string; thumbAlt?: string; thumbPosition?: string; diagram?: string; diagramAlt?: string; diagramCaption?: string; titleLines?: [string, string]; note?: string; diagramOrientation?: 'white' | 'black'; diagramBadge?: { square: string; glyph: string }; diagramArrow?: { from: string; to: string }; draft?: boolean; unlisted?: boolean; issue?: number; body: string[];
 };
 
-// Gövdesi markdown dosyasından gelen yazılar (id -> dosya)
-const CHUNKS: Record<string, string[]> = {
-  kapak: splitArticle(timmanMd).chunks,
-  mugla: splitArticle(muglaMd).chunks,
-  zebra: splitArticle(zebraMd).chunks,
-  karlsruhe: splitArticle(karlsruheMd).chunks,
-  gomori: splitArticle(gomoriMd).chunks,
-  atfil: splitArticle(atFilMd).chunks,
-  aronian: splitArticle(aronianMd).chunks,
-  palavan: splitArticle(palavanMd).chunks,
-  giris: splitArticle(girisMd).chunks,
-  muntehe: splitArticle(muntehe).chunks,
-  dergiler: splitArticle(dergilerMd).chunks,
-  philidor: splitArticle(philidorMd).chunks,
-  'closing-gambit': splitArticle(closingGambitMd).chunks,
-  psikoloji: splitArticle(psikolojiMd).chunks,
-  'alekhine-capablanca': splitArticle(alekhineMd).chunks,
-  'dunya-sampiyonasi': splitArticle(dunyaMd).chunks,
-  'ilk-adim': splitArticle(ilkAdimMd).chunks,
+// Yazı gövdeleri yalnızca yazı sayfası açılınca yüklenir (ana sayfa yalnızca üst bilgileri ister: paketi küçük kalır).
+// Dosya adı id'den farklı olan yazılar burada (id -> src/content altındaki ad); diğerleri `<id>.md`, kitap bölümleri `satranca-ilk-adim/<ad>.md`.
+const BODY_FILE: Record<string, string> = {
+  kapak: 'mar-del-plata-1982', mugla: 'amman-mugla', zebra: 'zebralar-icin-satranc', karlsruhe: 'karlsruhe-ve-yol-ayrimlari', gomori: 'eugen-gomori',
+  atfil: 'at-ve-fil', aronian: 'aronian-caro-kann', palavan: 'selim-palavan', giris: 'ilk-sayi-ilk-hamle', muntehe: 'muntehe-mansubeleri',
+  dergiler: 'eski-dergiler', philidor: 'buyuk-philidor', psikoloji: 'satranc-mucadelesinde-psikoloji', 'ilk-adim': 'satranca-ilk-adim/index',
 };
+const BODIES = import.meta.glob('@/content/**/*.md', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
+const bodyKey = (a: Article) => `/src/content/${BODY_FILE[a.id] ?? a.slug.match(/^satranca-ilk-adim\/.+$/)?.[0] ?? a.id}.md`;
+export const hasChunks = (a: Article) => bodyKey(a) in BODIES;
+export const loadChunks = async (a: Article): Promise<string[] | undefined> => { const load = BODIES[bodyKey(a)]; return load ? splitChunks(await load()) : undefined; };
 
 // Makale metinleri/üst bilgileri articles.json'da (build sırasında prerender de bunu okur);
-// gövdesi markdown dosyasında olan yazılar için CHUNKS kullanılır.
+// gövde markdown dosyalarından `loadChunks` ile gelir.
 // Başlık, alt başlık, özet ve kısa metinlerde düz tırnaklar kıvrık tırnağa çevrilir (makale gövdesi ArticleBody'de çevrilir).
 const typo = (a: Article): Article => ({
   ...a,
@@ -57,20 +31,7 @@ const typo = (a: Article): Article => ({
   body: (a.body ?? []).map(toTypography),
 });
 
-// "Satranca ilk adım" bölümleri: src/content/satranca-ilk-adim/<ad>.md, adres `satranca-ilk-adim/<ad>` (index.md kitabın sunuş sayfasıdır).
-const BOOK_MD = import.meta.glob('@/content/satranca-ilk-adim/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
-const bookChunks = (a: Article) => {
-  const name = a.slug.match(/^satranca-ilk-adim\/(.+)$/)?.[1];
-  const md = name && BOOK_MD[`/src/content/satranca-ilk-adim/${name}.md`];
-  return md ? splitArticle(md).chunks : undefined;
-};
-
-// Yeni yazılar: `src/content/<id>.md` adlı dosya, `articles.json`'daki `id` ile eşleşirse otomatik bulunur (CHUNKS'a kayıt gerekmez).
-// /editor/ İndir ile gelen dosyayı `src/content/<id>.md` olarak koymak yeterlidir. Yukarıdaki CHUNKS tablosu, dosya adı id'den farklı olan eski yazılar içindir.
-const CONTENT_MD = import.meta.glob('@/content/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
-const contentChunks = (a: Article) => { const md = CONTENT_MD[`/src/content/${a.id}.md`]; return md ? splitArticle(md).chunks : undefined; };
-
-export const ARTICLES: Article[] = (data as Article[]).map((a) => { const chunks = CHUNKS[a.id] ?? bookChunks(a) ?? contentChunks(a); return typo(chunks ? { ...a, chunks } : a); });
+export const ARTICLES: Article[] = (data as Article[]).map(typo);
 
 // `draft`: henüz yayımlanmamış yazı. Yalnızca ana sayfadaki "Öne çıkanlar" kartında görünür (tıklanmaz); sayfası, sitemap kaydı, listesi ve
 // bildirimi yoktur. Yazı hazır olunca `draft` kaldırılır.

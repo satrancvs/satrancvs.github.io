@@ -1,11 +1,12 @@
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { initAnalytics, trackPageView } from './lib/analytics';
 import Index from './pages/Index';
-import Post from './pages/Post';
+// Yazı sayfası (ArticleBody, oyun oynatıcıları, yazı gövdeleri) ayrı pakettedir: ana sayfa bunları indirmez.
+const Post = lazy(() => import('./pages/Post'));
 import NotFound from './pages/NotFound';
 // MODULE_IMPORTS_START
 // MODULE_IMPORTS_END
@@ -25,6 +26,7 @@ const PageViewTracker = () => {
 };
 
 const AppRoutes = () => (
+  <Suspense fallback={null}>
   <Routes>
     <Route path="/" element={<Index />} />
     {/* MODULE_ROUTES_START */}
@@ -33,6 +35,7 @@ const AppRoutes = () => (
     <Route path="/:slug/:chapter" element={<Post />} />
     <Route path="*" element={<NotFound />} />
   </Routes>
+  </Suspense>
 );
 
 const App = () => (
