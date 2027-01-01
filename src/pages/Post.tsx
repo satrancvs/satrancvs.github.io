@@ -8,7 +8,7 @@ import ShareButton from '@/components/ShareButton';
 import ArticleBody from '@/components/ArticleBody';
 import ProgressiveImage, { boxWidth } from '@/components/ProgressiveImage';
 import PhotoCredit, { PHOTO } from '@/components/PhotoCredit';
-import { articleByOldSlug, articleBySlug, articlePath, catLabel } from '@/data/articles';
+import { articleByOldSlug, articleBySlug, articlePath, catLabel, hasChunks, loadChunks } from '@/data/articles';
 import NotFound from './NotFound';
 import '../site.css';
 
@@ -49,6 +49,16 @@ function PostPage() {
   const { slug: s1, chapter } = useParams();
   const slug = chapter ? `${s1}/${chapter}` : s1;
   const a = articleBySlug(slug);
+  // Gövde ayrı pakettedir ve yalnızca bu sayfa açılınca yüklenir; yüklenene kadar (`ready` yanlış) konum geri yüklemesi beklenir.
+  const [chunks, setChunks] = useState<string[] | undefined>();
+  const ready = !!a && (!hasChunks(a) || !!chunks);
+  useEffect(() => {
+    setChunks(undefined);
+    if (!a || !hasChunks(a)) return;
+    let live = true;
+    loadChunks(a).then((c) => { if (live) setChunks(c); });
+    return () => { live = false; };
+  }, [a]);
 
   const [theme, setTheme] = useState<'dark' | 'light'>(readTheme);
   const light = theme === 'light';
@@ -97,7 +107,7 @@ function PostPage() {
   // konum yazı başına localStorage'da tutulur ve yazı yüksekliği oturana kadar birkaç kez uygulanır.
   // Yazının sonuna gelinmişse konum silinir (yazı bitmiş sayılır), bir dahaki giriş baştan açılır.
   useEffect(() => {
-    if (!a) return;
+    if (!a || !ready) return;
     const key = `scroll:${a.slug}`;
     const read = () => { try { return Number(localStorage.getItem(key)) || 0; } catch { return 0; } };
     // Okur yazının sonuna geldiyse (yazı gövdesinin alt kenarı ekrana girdiyse) yazıyı bitirmiş sayılır: konum hatırlanmaz, sonraki girişte yazı baştan açılır.
@@ -142,7 +152,7 @@ function PostPage() {
       window.removeEventListener('pagehide', onHide);
       ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((ev) => window.removeEventListener(ev, stop));
     };
-  }, [a]);
+  }, [a, ready]);
 
   useEffect(() => {
     if (!a) return;
@@ -153,7 +163,7 @@ function PostPage() {
 
   if (!a) return <NotFound />;
 
-  const rest = a.chunks;
+  const rest = chunks;
 
   return (
     <div className={`sk min-h-screen bg-[color:var(--bg)]${light ? ' sk-light' : ''}`}>
