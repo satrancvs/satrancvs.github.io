@@ -20,3 +20,16 @@ test('articleLd has Article and BreadcrumbList', () => {
   const ld = articleLd({ site: 'https://s', url: 'https://s/a/', title: 'T', author: 'A', image: 'https://s/i.jpg', date: 'Ekim–Kasım–Aralık 2026' });
   assert.deepEqual(ld['@graph'].map((x) => x['@type']), ['Article', 'BreadcrumbList']);
 });
+
+test('wrap is visible markup (no inline hiding) so the page reads without JavaScript', async () => {
+  const { wrap } = await import('../src/lib/prerender.js');
+  const h = wrap('<h1>X</h1>');
+  assert.ok(h.includes('id="prerender"') && !h.includes('clip:rect') && !h.includes('style='));
+});
+
+test('rssFeed builds items with permalink guid and escaped content', async () => {
+  const { rssFeed } = await import('../src/lib/prerender.js');
+  const x = rssFeed({ site: 'https://s', title: 'T & Co', description: 'd', updated: new Date('2026-12-01T00:00:00Z'), items: [{ title: 'A<b>', url: 'https://s/a/', date: new Date('2026-10-01T00:00:00Z'), author: 'Y', html: '<p>]]></p>' }] });
+  assert.ok(x.includes('<title>T &amp; Co</title>') && x.includes('<guid isPermaLink="true">https://s/a/</guid>') && x.includes('<title>A&lt;b&gt;</title>'));
+  assert.ok(!x.includes('<![CDATA[<p>]]></p>'));
+});

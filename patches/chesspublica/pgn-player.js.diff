@@ -1,0 +1,508 @@
+diff --git a/upstream/pgn-player.js b/site/pgn-player.js
+--- a/upstream/pgn-player.js
++++ b/site/pgn-player.js
+@@ -663,5 +663,5 @@ function loadPGN(pgn) {
+        goTo() ever gets a chance to no-op, so the guard has to live here
+        too. */
+-    if (engine.puzzle && engine.puzzle.active) return;
++    if (engine.puzzle && engine.puzzle.active && !engine.puzzle.browsing) return;
+ 
+     // Only handle arrow keys if the player is visible in the viewport
+@@ -670,4 +670,21 @@ function loadPGN(pgn) {
+     if (!isVisible) return;
+ 
++    /* Site patch: stepping a side variation while the puzzle waits — never leaves it by arrows except back to the puzzle. */
++    if (engine.puzzle && engine.puzzle.browsing && engine._variation) {
++      if (e.code !== "ArrowRight" && e.code !== "ArrowLeft") return;
++      e.preventDefault();
++      engine._enterKeyboardMode();
++      if (engine._variation.playing) engine._pauseVariationPlay();
++      const vi = engine._variation.index;
++      if (e.code === "ArrowRight") {
++        if (vi < engine._variation.fens.length - 1) engine.variationGoTo(vi + 1);
++      } else if (vi > 1) {
++        engine.variationGoTo(vi - 1);
++      } else {
++        engine.puzzle.endBrowse();
++      }
++      return;
++    }
++
+     if (e.code === "ArrowRight") {
+       e.preventDefault();
+@@ -747,4 +764,8 @@ function loadPGN(pgn) {
+ 
+     if (this._disabled) return;
++    this._apply(score);
++  }
++
++  _apply(score) {
+ 
+     // Guard against null / undefined / NaN / Infinity
+@@ -983,9 +1004,12 @@ class VideoMoveList {
+       span.classList.add("active");
+ 
+-      span.scrollIntoView({
+-        behavior: "smooth",
+-        inline:   "center",
+-        block:    "nearest"
+-      });
++      // Yalnızca hamle listesini yatay kaydırır (scrollIntoView sayfayı da dikey kaydırıyordu: canlı oyunda yeni hamle gelince
++      // okur sayfada başka yerdeyken movelist'e kadar iniyordu).
++      let box = span.parentElement;
++      while (box && box !== this.el && box.scrollWidth <= box.clientWidth + 1) box = box.parentElement;
++      if (box && box.scrollWidth > box.clientWidth + 1) {
++        const a = span.getBoundingClientRect(), b = box.getBoundingClientRect();
++        box.scrollTo({ left: box.scrollLeft + (a.left + a.width / 2) - (b.left + b.width / 2), behavior: "smooth" });
++      }
+     }
+ 
+@@ -1053,5 +1077,7 @@ class GoodMove {
+     if (!glyph || !toSquare) return;
+ 
+-    const meta = GLYPH_META[glyph];
++    // Site patch: a variation move that carries a quality mark and an evaluation ("Nd3! $19") comes in as the joined string
++    // "!−+" (nagsToGlyph), which has no badge of its own: draw the move-quality part ("!") instead of nothing.
++    const meta = GLYPH_META[glyph] || GLYPH_META[(String(glyph).match(/^(!!|\?\?|!\?|\?!|!|\?)/) || [])[1]];
+     if (!meta) return;
+ 
+@@ -1090,4 +1116,5 @@ class GoodMove {
+       this._badge = null;
+     }
++    this.boardEl.querySelectorAll(".gm-badge").forEach((el) => el.remove());
+   }
+ }
+@@ -1114,4 +1141,40 @@ class PuzzleMode {
+     this._ctx           = null; // source of fens/moves: mainline state or an active variation
+     this.selectedSquare = null; // click-to-move: square holding the picked-up piece, if any
++    this.browsing       = false; // Site patch: a side variation is being stepped through while the puzzle waits (unsolved)
++  }
++
++  /* Site patch — browsing a side variation during an unsolved mainline puzzle.
++     The reader may click/step through a variation shown next to the puzzle; the puzzle stays unsolved
++     (the mainline list stays hidden) and its state is kept. At the variation's end the play button
++     returns to the puzzle position (endBrowse). Returns false when the click must stay blocked
++     (puzzles inside a variation keep the original behavior). */
++  enterBrowse() {
++    if (!this.active) return true;
++    if (this.browsing) return true;
++    if (this._ctx && this._ctx.isVariation) return false;
++    this.browsing = true;
++    this.engine.container.classList.add("puzzle-browsing"); // hides the "find the best move" row while a variation is shown
++    this._clearSelection();
++    return true;
++  }
++
++  /* The way back to the puzzle is the inline play button at the end of the variation's comment (variation-fix.ts keeps one there);
++     the big board play button stays hidden while browsing so there is only one. */
++  syncBrowseUi() {
++    if (!this.browsing || !this.engine._variation) return;
++    this.engine.hidePlayBtn();
++  }
++
++  /* Leave the variation and return to the puzzle position (the puzzle starts over from there). */
++  endBrowse() {
++    if (!this.browsing) return;
++    const engine = this.engine;
++    this.browsing = false;
++    engine.container.classList.remove("puzzle-browsing");
++    if (engine._variation && engine._variation.playing) engine._pauseVariationPlay();
++    engine.exitVariation();
++    engine.hidePlayBtn();
++    this._deactivate();
++    engine.goTo(engine.state.index);
+   }
+ 
+@@ -1142,4 +1205,5 @@ class PuzzleMode {
+      move-detail arrays (varFENs/varVerbose), built fresh each render. */
+   handleVariationArrival(varIndex, variation, fens, verbose) {
++    if (this.browsing) return; // Site patch: the puzzle waits while a side variation is browsed
+     const marker = variation.puzzles && variation.puzzles[varIndex];
+ 
+@@ -1206,4 +1270,5 @@ class PuzzleMode {
+ 
+   _deactivate() {
++    if (this._releasePlayWait) { this._releasePlayWait(); this._releasePlayWait = null; }
+     this.active      = false;
+     this.startIndex  = null;
+@@ -1214,4 +1279,6 @@ class PuzzleMode {
+     this.engine._puzzleActive = false;
+     this.engine.container.classList.remove("puzzle-active");
++    this.browsing = false;
++    this.engine.container.classList.remove("puzzle-browsing");
+     if (this.engine.hintText) this.engine.hintText.textContent = "";
+     this._clearSelection();
+@@ -1220,5 +1287,5 @@ class PuzzleMode {
+   /* Board's onDragStart — only let the solver pick up their own pieces. */
+   canDrag(piece) {
+-    if (!this.active) return false;
++    if (!this.active || this.browsing) return false;
+     return !!piece && piece[0] === this.chess.turn();
+   }
+@@ -1226,5 +1293,5 @@ class PuzzleMode {
+   /* Board's onDrop. */
+   handleDrop(from, to) {
+-    if (!this.active) return "snapback";
++    if (!this.active || this.browsing) return "snapback";
+ 
+     /* chessboard.js calls onDrop with from === to for a plain click that
+@@ -1255,5 +1322,7 @@ class PuzzleMode {
+ 
+     if (!move || normalizeSAN(move.san) !== normalizeSAN(expectedSAN)) {
++      const attempt = move ? move.san : null;
+       if (move) this.chess.undo();
++      this._notify("wrong", this.startIndex + 1 + this.solvedCount, { attempt });
+       this._shake();
+       return "snapback";
+@@ -1268,5 +1337,5 @@ class PuzzleMode {
+      handleDrop()'s validation so both input methods behave identically. */
+   handleSquareClick(square) {
+-    if (!this.active) return;
++    if (!this.active || this.browsing) return;
+ 
+     const piece       = this.chess.get(square);
+@@ -1293,5 +1362,7 @@ class PuzzleMode {
+ 
+       if (!move || normalizeSAN(move.san) !== normalizeSAN(expectedSAN)) {
++        const attempt = move ? move.san : null;
+         if (move) this.chess.undo();
++        this._notify("wrong", this.startIndex + 1 + this.solvedCount, { attempt });
+         this._shake();
+         return;
+@@ -1326,5 +1397,5 @@ class PuzzleMode {
+      from/to to validate against. */
+   showHint() {
+-    if (!this.active) return;
++    if (!this.active || this.browsing) return;
+ 
+     const expectedSAN = this.expected[this.solvedCount];
+@@ -1335,4 +1406,34 @@ class PuzzleMode {
+   }
+ 
++  /* Site patch: reports puzzle progress to the page as a bubbling "cp-puzzle" CustomEvent (main-line puzzles only):
++       type "step" (the solver's move was found), "reply" (the opponent's forced reply was played), "wrong" (a move
++       that is not the solution was tried; detail.attempt is its SAN) and "solved". detail carries what the page needs
++       to show the annotation of that move: SAN, glyph, move number/colour, the comment and the side variations
++       anchored at that move. See src/components/FlipGame.tsx. */
++  _notify(type, idx, extra) {
++    if (!this._ctx || this._ctx.isVariation) return;
++    const st = this.engine.state;
++    const has = idx !== null && idx !== undefined;
++    const fen = has ? (st.cache[idx] || "") : "";
++    const f = fen.split(" ");
++    this.engine.container.dispatchEvent(new CustomEvent("cp-puzzle", {
++      bubbles: true,
++      detail: Object.assign({
++        type,
++        index: has ? idx : null,
++        san: has ? st.moves[idx] : null,
++        glyph: has ? (st.glyphs[idx] || "") : "",
++        black: f[1] === "b",
++        moveNumber: parseInt(f[5], 10) || 1,
++        comment: has ? (st.comments[idx] || "") : "",
++        variations: has ? (st.variations[idx] || []).map(v => ({
++          moves: v.moves.slice(),
++          comments: Array.from(v.commentsByMove, c => c || ""),
++          glyphs: Array.from(v.nagsByMove, n => nagsToGlyph(n) || ""),
++        })) : [],
++      }, extra || {}),
++    }));
++  }
++
+   _shake() {
+     const boardEl = this.engine.boardEl;
+@@ -1399,6 +1500,17 @@ class PuzzleMode {
+     this.solvedCount++;
+     this._renderPly(absoluteIdx);
++    this._notify("step", absoluteIdx);
++
++    const done = this.solvedCount >= this.plies;
++    const next = () => (done ? this._finish(true) : this._playReply());
++
++    /* Site patch (main-line puzzles): the comment of the position the solver just reached is shown under the board
++       (the player's own comment box) and the opponent's reply waits for the Play button at the end of that comment,
++       exactly like normal playback. Without a comment the reply follows automatically, as before. */
++    if (!this._ctx.isVariation) {
++      if (this._showComment(absoluteIdx, next)) return;
++    }
+ 
+-    if (this.solvedCount >= this.plies) {
++    if (done) {
+       this._finish();
+       return;
+@@ -1410,15 +1522,57 @@ class PuzzleMode {
+        variation moves in _activate), so no separate mainline-only lookup
+        is needed here. */
+-    setTimeout(() => {
+-      if (!this.active) return; // torn down (nav away) while waiting
+-      const replyIdx = this.startIndex + 1 + this.solvedCount;
+-      this.chess.move(this.expected[this.solvedCount], { sloppy: true });
+-      this.solvedCount++;
+-      this._renderPly(replyIdx);
+-      if (this.solvedCount >= this.plies) this._finish();
+-    }, 300);
++    setTimeout(() => this._playReply(), 300);
+   }
+ 
+-  _finish() {
++  _playReply() {
++    if (!this.active) return; // torn down (nav away) while waiting
++    const replyIdx = this.startIndex + 1 + this.solvedCount;
++    this.chess.move(this.expected[this.solvedCount], { sloppy: true });
++    this.solvedCount++;
++    this._renderPly(replyIdx);
++    this._notify("reply", replyIdx);
++    if (!this._ctx.isVariation) this._showComment(replyIdx, null);
++    if (this.solvedCount >= this.plies) this._finish();
++  }
++
++  /* Site patch: puts the comment of main-line move `idx` into the player's own comment box (under the board); clears the
++     box when the position has none. With `onPlay` the box gets its Play button (at the end of the comment text) and
++     `onPlay` runs when it is pressed; returns true when a comment is showing and onPlay is therefore pending. Side
++     variations are left out here (FlipGame.tsx shows them). */
++  _showComment(idx, onPlay) {
++    if (this._releasePlayWait) { this._releasePlayWait(); this._releasePlayWait = null; }
++    const engine = this.engine;
++    const box = engine.commentBox;
++    if (!box || !box.el) return false;
++    const st = engine.state;
++    const has = box.update(idx, st.comments, [], st.diagrams, st.cache[idx + 1] || null, !!onPlay, st.cache[idx] || null, 1, false, false);
++    if (!onPlay || !has) return false;
++    const btn = box.el.querySelector(".comment-play-btn");
++    if (!btn) return false;
++    /* While the comment waits for its Play button the question ("find the best move") no longer applies, and Space presses
++       the button like it does in normal playback (capture phase, so the engine's own Space handler does not toggle play). */
++    const root = engine.container;
++    root.classList.add("puzzle-awaiting-play");
++    const onKey = (e) => {
++      if (e.code !== "Space" || VideoEngine.activeEngine !== engine) return;
++      const live = box.el.querySelector(".comment-play-btn");
++      if (!live) return;
++      e.preventDefault();
++      e.stopImmediatePropagation();
++      live.click();
++    };
++    const release = () => {
++      root.classList.remove("puzzle-awaiting-play");
++      document.removeEventListener("keydown", onKey, true);
++    };
++    document.addEventListener("keydown", onKey, true);
++    btn.onclick = () => { release(); btn.remove(); onPlay(); };
++    this._releasePlayWait = release;
++    return true;
++  }
++
++  /* `shown` (site patch): the last solved move's comment was already read under the board (_advance), so playback resumes
++     with the move after it instead of showing that comment (and its Play button) a second time. */
++  _finish(shown = false) {
+     const engine    = this.engine;
+     const startIndex = this.startIndex;
+@@ -1427,4 +1581,6 @@ class PuzzleMode {
+ 
+     this.marker.solved = true;
++    if (!ctx.isVariation) engine._lastSolvedPuzzle = startIndex; // site patch: restartPuzzles() returns to the puzzle solved last
++    this._notify("solved", null);
+     this._deactivate();
+ 
+@@ -1448,5 +1604,5 @@ class PuzzleMode {
+        to the position we're already showing (right after the last solved
+        ply) and let the normal play loop take over from there. */
+-    engine.state.index = startIndex + plies;
++    engine.state.index = startIndex + plies + (shown ? 1 : 0);
+     engine.play();
+   }
+@@ -1539,4 +1695,5 @@ class VideoComment {
+       iconSpan.className = "lucide-icon";
+       if (isGameOver) {
++        btn.classList.add("cp-replay"); // site patch: the column layout puts the replay button beside the board (site.css)
+         iconSpan.style.setProperty("--icon", lucideIconUrl("rotate-ccw"));
+         iconSpan.setAttribute("aria-label", "Replay");
+@@ -1548,4 +1705,6 @@ class VideoComment {
+           if (this.engine._variation) {
+             this.engine.variationGoTo(0);
++          } else if (this.engine.restartPuzzles()) {
++            /* Site patch: solved puzzles start over (restartPuzzles above did the work). */
+           } else {
+             this.engine.goTo(0);
+@@ -1651,5 +1810,5 @@ class VideoComment {
+     const playLimit = puzzleHideFrom === Infinity ? variation.moves.length : puzzleHideFrom;
+     const playVariation = () => {
+-      if (this.engine.puzzle && this.engine.puzzle.active) return;
++      if (this.engine.puzzle && !this.engine.puzzle.enterBrowse()) return;
+       this.engine.toggleVariationPlay(variation, varFENs, varVerbose, content, icon, playLimit);
+     };
+@@ -1701,5 +1860,5 @@ class VideoComment {
+         /* Don't let clicking elsewhere abandon an unsolved puzzle —
+            mirrors goTo()'s own guard for mainline navigation. */
+-        if (this.engine.puzzle && this.engine.puzzle.active) return;
++        if (this.engine.puzzle && !this.engine.puzzle.enterBrowse()) return;
+ 
+         /* A hidden move belongs to an unsolved puzzle's solution —
+@@ -1821,5 +1980,5 @@ class VideoEngine {
+     this.board = Chessboard(this.boardEl, {
+       position:   "start",
+-      pieceTheme: "https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png",
++      pieceTheme: "/chesspublica/pieces/{piece}.png",
+       moveSpeed:  200,
+       draggable:  true,
+@@ -1919,5 +2078,5 @@ class VideoEngine {
+       this.hintBtn.addEventListener("click", (e) => {
+         e.stopPropagation();
+-        if (this.puzzle.active) this.puzzle.showHint();
++        if (this.puzzle.active && !this.puzzle.browsing) this.puzzle.showHint();
+       }, { signal });
+     }
+@@ -2165,5 +2324,5 @@ class VideoEngine {
+     /* Solving is the only way to advance past an unsolved variation puzzle
+        — mirrors goTo()'s own guard for the mainline. */
+-    if (this.puzzle && this.puzzle.active) return;
++    if (this.puzzle && this.puzzle.active && !this.puzzle.browsing) return;
+ 
+     this._variation.index = index;
+@@ -2204,5 +2363,5 @@ class VideoEngine {
+      revealing the solution. */
+   toggleVariationPlay(variation, fens, verbose, contentEl, iconEl, maxIndex) {
+-    if (this.puzzle && this.puzzle.active) return;
++    if (this.puzzle && this.puzzle.active && !this.puzzle.browsing) return;
+ 
+     const isSameBlock = this._variation
+@@ -2350,4 +2509,5 @@ class VideoEngine {
+        does for the main line below. */
+     this._updateVariationCommentBox(fen);
++    if (this.puzzle && this.puzzle.browsing) this.puzzle.syncBrowseUi(); // Site patch
+ 
+     /* Notify the page a variation position is showing — the "cp-move"
+@@ -2425,5 +2585,7 @@ class VideoEngine {
+        button (hidden in pgn-study, shown elsewhere) appears immediately,
+        instead of only on the next manual step. */
+-    if (wasPlaying && hasComment) {
++    /* Site patch: a bare [D]/[#] diagram marker in a variation does not stop its autoplay either. */
++    const onlyDiagramVar = !!diagrams?.[moveIdx] && !comments?.[moveIdx] && !children?.[moveIdx]?.length;
++    if (wasPlaying && hasComment && !onlyDiagramVar) {
+       this._pauseVariationPlay();
+       this.commentBox.update(
+@@ -2590,5 +2752,7 @@ class VideoEngine {
+           gameOver
+         );
+-        if (hasComment) this.pause(); // pause() will re-render with isPaused=true
++        /* Site patch: a bare [D]/[#] diagram marker (no comment text, no variations) does not stop autoplay. */
++        const onlyDiagram = !!this.state.diagrams?.[moveIdx] && !this.state.comments?.[moveIdx] && !this.state.variations?.[moveIdx]?.length;
++        if (hasComment && !onlyDiagram) this.pause(); // pause() will re-render with isPaused=true
+       } else {
+         // While paused (keyboard nav etc.): render comment, hide play button if present
+@@ -2606,5 +2770,6 @@ class VideoEngine {
+         );
+         if (hasComment)          this.hidePlayBtn();
+-        else if (!this._keyboardMode) this.showPlayBtn();
++        else if (!this._keyboardMode || gameOver) this.showPlayBtn(); /* Site patch: after the last move the replay button shows even when the game was stepped through with the keyboard / the move list. */
++        else this.hidePlayBtn(); /* Site patch: keyboard stepping back from the end hides it again (it must show only after the last move). */
+       }
+     }
+@@ -2614,4 +2779,7 @@ class VideoEngine {
+     if (this.goodMove) {
+       requestAnimationFrame(() => {
++        /* A variation entered in the meantime (a click on a variation move calls goTo() first) must keep its own badge:
++           this late mainline badge would stay on a square the variation no longer has the piece on. */
++        if (this._variation) return;
+         const lastMove = moveIdx >= 0 ? this.state.history?.[moveIdx] : null;
+         this.goodMove.render(moveIdx, this.state.glyphs, this.state.moves, lastMove);
+@@ -2629,5 +2797,6 @@ class VideoEngine {
+     this.container.dispatchEvent(new CustomEvent("cp-move", {
+       bubbles: true,
+-      detail: { moveIndex: moveIdx, headers: this.state.headers },
++      /* Site patch: gameOver lets the page react when the last move (and its comment) is showing. */
++      detail: { moveIndex: moveIdx, headers: this.state.headers, gameOver: i >= this.state.moves.length },
+     }));
+   }
+@@ -2635,6 +2804,46 @@ class VideoEngine {
+ 
+ 
++  /* Site patch: "Replay" after the game's puzzles were solved starts them over instead of replaying the revealed solution.
++     Every solved marker (main line, side variations, nested ones) is re-armed, the move list hides the solution again and the
++     player jumps to the position of the puzzle solved last (else the first one; a marker before the first move: the start position). Returns false when no
++     puzzle of this game was solved, so the normal replay runs. */
++  restartPuzzles() {
++    if (!this.puzzle || this.puzzle.active || this._variation) return false;
++    let solvedAny = false;
++    const rearm = (puzzles) => {
++      if (!puzzles) return;
++      Object.values(puzzles).forEach((m) => { if (m && m.solved) { m.solved = false; solvedAny = true; } });
++    };
++    const rearmVar = (v) => {
++      if (!v) return;
++      rearm(v.puzzles);
++      (v.childrenByMove || []).forEach((list) => list && list.forEach(rearmVar));
++    };
++    rearm(this.state.puzzles);
++    (this.state.variations || []).forEach((list) => list && list.forEach(rearmVar));
++    if (!solvedAny) return false;
++
++    const keys = Object.keys(this.state.puzzles || {}).map(Number).filter((k) => this.state.puzzles[k]);
++    // marker at moveIndex m is solved from the position after move m; goes to the puzzle solved last (else the first one)
++    const last = this._lastSolvedPuzzle;
++    const first = keys.length ? Math.min(...keys) : -1;
++    const target = (last !== undefined && this.state.puzzles[last] ? last : first) + 1;
++    this.state.playing = false;
++    this.container.classList.add("paused");
++    if (this.moveList) this.moveList.build(this.state.moves, this.state.glyphs, this.state.headers);
++    this.container.dispatchEvent(new CustomEvent("cp-puzzle", { bubbles: true, detail: { type: "restart" } }));
++    this.goTo(target);
++    if (!this._puzzleActive) this.showPlayBtn();
++    return true;
++  }
++
+   play() {
+ 
++    /* Site patch: at the end of a side variation browsed during a puzzle, play returns to the puzzle. */
++    if (this.puzzle && this.puzzle.browsing) { this.puzzle.endBrowse(); return; }
++
++    /* Site patch: at the end of the game the board's replay button re-arms solved puzzles (see restartPuzzles). */
++    if (this.state.index >= this.state.moves.length && this.restartPuzzles()) return;
++
+     /* Same reasoning as the goTo() guard: don't let play() spin up the
+        autoplay loop while an unsolved puzzle is active — otherwise
+@@ -2678,4 +2887,8 @@ class VideoEngine {
+      setupGestures()) doing the equivalent for single-step navigation. */
+   togglePlay(showIcon = true) {
++    if (this.puzzle && this.puzzle.browsing && this._variation && this._variation.index >= this._variation.fens.length - 1) {
++      this.puzzle.endBrowse(); // Site patch: space at the variation's end returns to the puzzle
++      return;
++    }
+     if (this._variation) {
+       this.state.playing = false;
+@@ -2726,5 +2939,15 @@ class VideoEngine {
+ 
+ 
+-  showPlayBtn() { if (this.playBtn) this.playBtn.classList.remove("hidden"); }
++  showPlayBtn() {
++    if (!this.playBtn) return;
++    /* Site patch: after the last move the board button restarts the game, so it shows the replay icon like the comment button does. */
++    const icon = this.playBtn.querySelector(".lucide-icon");
++    if (icon) {
++      const over = this.state.moves.length > 0 && this.state.index >= this.state.moves.length;
++      icon.style.setProperty("--icon", lucideIconUrl(over ? "rotate-ccw" : "circle-play"));
++      this.playBtn.setAttribute("aria-label", over ? "Replay" : "Play");
++    }
++    this.playBtn.classList.remove("hidden");
++  }
+   hidePlayBtn() { if (this.playBtn) this.playBtn.classList.add("hidden");    }
+ 
+@@ -2954,8 +3177,16 @@ class PgnPlayerElement extends HTMLElement {
+     if (typeof IntersectionObserver !== "undefined") {
+       const io = new IntersectionObserver((entries) => {
+-        if (!entries[0].isIntersecting && VideoEngine.activeEngine === engine && engine.state.playing) {
++        const en = entries[entries.length - 1];
++        if (!en.isIntersecting && VideoEngine.activeEngine === engine && engine.state.playing) {
+           engine.pause();
+         }
+-      }, { threshold: 0 });
++        /* Fully visible on screen (or filling the whole viewport): becomes the
++           active player, so the keyboard works without hovering/clicking it. */
++        const rb = en.rootBounds;
++        if (en.isIntersecting && (en.intersectionRatio >= 0.98 ||
++            (rb && en.intersectionRect.height >= rb.height - 2))) {
++          engine._activate();
++        }
++      }, { threshold: [0, 0.25, 0.5, 0.75, 0.98, 1] });
+       io.observe(this);
+       engine._observers.push(io);

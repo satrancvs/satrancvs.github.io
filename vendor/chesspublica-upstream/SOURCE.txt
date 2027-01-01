@@ -1,0 +1,9 @@
+Değiştirilmemiş (upstream) ChessPublica dosyaları — yalnızca karşılaştırma için; siteye girmez (public/ dışında).
+Site public/chesspublica/ altındaki yamalı kopyayı kullanır; farklar patches/chesspublica/*.diff dosyalarındadır.
+
+ChessPublica.all.min.js  https://cdn.jsdelivr.net/gh/ChessPublica/ChessPublica.github.io@v0.1.0/dist/ChessPublica.all.min.js  (etiket v0.1.0)
+diğerleri                https://chesspublica.github.io/assets/<dosya>  (etiketsiz; 2027-01-01 tarihli görüntü)
+
+Not: assets/ dosyalarının sürümü yoktur; yamalı kopya bunların daha eski bir hâlinden alınmış olabilir, bu yüzden diff'te
+bizim yamalarımızın yanında yukarı akıştaki değişiklikler de görünebilir (pgn-player.js'te en çok). ChessPublica.all.min.css ve
+yerel puzzle.js (256 bayt, bilerek boş taslak: çalışma oyunlarında bulmaca yok; karşılaştırılmaz) ayrıca özelleştirilmiştir; css karşılaştırılmaz.

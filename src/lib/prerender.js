@@ -59,9 +59,10 @@ export function periodStart(date) {
   return mo ? `${m[2]}-${String(mo).padStart(2, '0')}` : undefined;
 }
 
-// Yalnızca gövde içeriğini (makale ya da ana sayfa) saran, ekranda görünmeyen ama metni okunabilir blok.
+// Gövde içeriğini (makale ya da ana sayfa) saran blok. JavaScript kapalıyken (ya da yüklenene kadar çalışmayan okurlarda) görünür ve
+// index.html'deki `#prerender` kurallarıyla biçimlenir; JS çalışınca (`html.js`) React uygulaması devralır ve bu blok gizlenir/silinir.
 export const wrap = (inner) =>
-  `<div id="prerender" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">${inner}</div>`;
+  `<div id="prerender">${inner}<p class="nojs-note">Oyunlar, diyagramlar ve fotoğraflar için JavaScript gerekir.</p></div>`;
 
 export const jsonLd = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
 
@@ -101,4 +102,29 @@ export function siteLd({ site, description, logo }) {
       { '@type': 'WebSite', '@id': `${site}/#site`, name: 'Satranç vs.', url: `${site}/`, description, inLanguage: 'tr', publisher: { '@id': `${site}/#org` } },
     ],
   };
+}
+
+// RSS 2.0 akışı. items: { title, url, description, html, date (Date), author }. Yalnızca yayınlanmış (unlisted olmayan) yazılar verilir.
+export function rssFeed({ site, title, description, items, updated }) {
+  const cdata = (t) => `<![CDATA[${String(t).replace(/]]>/g, ']]]]><![CDATA[>')}]]>`;
+  const rfc = (d) => d.toUTCString();
+  const xml = items
+    .map(
+      (i) =>
+        `    <item>\n      <title>${esc(i.title)}</title>\n      <link>${i.url}</link>\n      <guid isPermaLink="true">${i.url}</guid>\n` +
+        (i.date ? `      <pubDate>${rfc(i.date)}</pubDate>\n` : '') +
+        (i.author ? `      <dc:creator>${esc(i.author)}</dc:creator>\n` : '') +
+        (i.category ? `      <category>${esc(i.category)}</category>\n` : '') +
+        (i.description ? `      <description>${esc(i.description)}</description>\n` : '') +
+        (i.html ? `      <content:encoded>${cdata(i.html)}</content:encoded>\n` : '') +
+        `    </item>`,
+    )
+    .join('\n');
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">\n  <channel>\n` +
+    `    <title>${esc(title)}</title>\n    <link>${site}/</link>\n    <description>${esc(description)}</description>\n    <language>tr</language>\n` +
+    `    <atom:link href="${site}/feed.xml" rel="self" type="application/rss+xml" />\n` +
+    (updated ? `    <lastBuildDate>${rfc(updated)}</lastBuildDate>\n` : '') +
+    `${xml}\n  </channel>\n</rss>\n`
+  );
 }

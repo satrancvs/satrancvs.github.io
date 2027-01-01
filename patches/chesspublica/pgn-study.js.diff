@@ -1,0 +1,174 @@
+diff --git a/upstream/pgn-study.js b/site/pgn-study.js
+--- a/upstream/pgn-study.js
++++ b/site/pgn-study.js
+@@ -100,5 +100,5 @@ const LOADING_HTML = `
+         <div class="pgn-study-loading-side">
+             <div class="pgn-study-loading-spinner"></div>
+-            <p>Loading game…</p>
++            <p>Oyun yükleniyor...</p>
+         </div>
+     </div>`;
+@@ -117,4 +117,6 @@ class PgnStudyElement extends HTMLElement {
+     const studyEl = this;
+     studyEl.insertAdjacentHTML('beforebegin', LOADING_HTML);
++    /* Site patch (several studies on one page): everything below looks up its elements inside this study, never through document-wide ids. */
++    const loadingEl = studyEl.previousElementSibling;
+ 
+     /* <pgn-study> holds the PGN text exactly once — either inline as its
+@@ -145,5 +147,5 @@ class PgnStudyElement extends HTMLElement {
+         pgnText = await fetchText(src);
+       } catch (e) {
+-        document.getElementById('pgnStudyLoading')?.remove();
++        loadingEl?.remove();
+         const err = document.createElement('div');
+         err.style.cssText = 'color:red;font-family:monospace;white-space:pre-wrap;padding:0.5rem;border:1px solid red;margin:1rem 0;';
+@@ -300,5 +302,5 @@ initPgnElements();
+         Object.entries(ribbonIconMap).forEach(([id, selector]) => {
+             const iconUrl = playerEl.querySelector(selector)?.style.getPropertyValue('--icon');
+-            if (iconUrl) document.getElementById(id).style.setProperty('--icon', iconUrl);
++            if (iconUrl) studyEl.querySelector('#' + id).style.setProperty('--icon', iconUrl);
+         });
+ 
+@@ -315,12 +317,12 @@ initPgnElements();
+         // click to collapse); syncCollapseToggle() below swaps it to
+         // "maximize-2" (collapsed — click to expand) and back.
+-        document.getElementById('pgnStudyPlayPauseIcon').style.setProperty('--icon', lucideIconUrl('circle-play'));
+-        document.getElementById('pgnStudyTocIcon').style.setProperty('--icon', lucideIconUrl('list'));
+-        document.getElementById('pgnStudySettingsIcon').style.setProperty('--icon', lucideIconUrl('settings'));
++        studyEl.querySelector('#pgnStudyPlayPauseIcon').style.setProperty('--icon', lucideIconUrl('circle-play'));
++        studyEl.querySelector('#pgnStudyTocIcon').style.setProperty('--icon', lucideIconUrl('list'));
++        studyEl.querySelector('#pgnStudySettingsIcon').style.setProperty('--icon', lucideIconUrl('settings'));
+         // Same "A≡" glyph pgn.js/pgn-player.js already use for a game's own
+         // title byline (.video-title-emoji) — already the site's existing
+         // shorthand for "article text", so reused here rather than adding
+         // a new icon to assets/icons.js's curated set.
+-        document.getElementById('pgnStudyArticleIcon').style.setProperty('--icon', lucideIconUrl('text-initial'));
++        studyEl.querySelector('#pgnStudyArticleIcon').style.setProperty('--icon', lucideIconUrl('text-initial'));
+ 
+         /* ARTICLE ribbon button (mobile only — see its own CSS) — a plain
+@@ -330,5 +332,5 @@ initPgnElements();
+            still be able to read the article text even if the interactive
+            board somehow fails to come up. */
+-        const articleBtn = document.querySelector('.pgn-study-ribbon-btn[data-ribbon-action="article"]');
++        const articleBtn = studyEl.querySelector('.pgn-study-ribbon-btn[data-ribbon-action="article"]');
+         articleBtn.disabled = false;
+         articleBtn.addEventListener('click', () => {
+@@ -345,6 +347,6 @@ initPgnElements();
+         // other direct child of <pgn-study> and shrink the frame down to
+         // just the ribbon.
+-        const collapseToggle = document.getElementById('pgnStudyCollapseToggle');
+-        const collapseIcon = document.getElementById('pgnStudyCollapseIcon');
++        const collapseToggle = studyEl.querySelector('#pgnStudyCollapseToggle');
++        const collapseIcon = studyEl.querySelector('#pgnStudyCollapseIcon');
+         function syncCollapseToggle() {
+             const collapsed = studyEl.classList.contains('pgn-study-collapsed');
+@@ -357,5 +359,5 @@ initPgnElements();
+         function setCollapsed(collapsed) {
+             if (studyEl.classList.contains('pgn-study-collapsed') === collapsed) return;
+-            document.getElementById('pgnStudyLoading')?.remove();
++            loadingEl?.remove();
+             studyEl.classList.toggle('pgn-study-collapsed', collapsed);
+             syncCollapseToggle();
+@@ -405,6 +407,6 @@ initPgnElements();
+ 
+         function revealStudy() {
+-            document.getElementById('pgnStudyLoading')?.classList.remove('visible');
+-            document.getElementById('pgnStudyLoading')?.remove();
++            loadingEl?.classList.remove('visible');
++            loadingEl?.remove();
+             studyEl.classList.add('cp-ready');
+             columnResizer.setToMaxWidth();
+@@ -474,7 +476,7 @@ initPgnElements();
+                 // block (which carries its own unwanted block-level
+                 // layout/spacing built for a full column, not a ribbon).
+-                const ribbonTitleIcon = document.getElementById('pgnStudyRibbonTitleIcon');
+-                const ribbonTitleText = document.getElementById('pgnStudyRibbonTitleText');
+-                const ribbonTitleSubtext = document.getElementById('pgnStudyRibbonTitleSubtext');
++                const ribbonTitleIcon = studyEl.querySelector('#pgnStudyRibbonTitleIcon');
++                const ribbonTitleText = studyEl.querySelector('#pgnStudyRibbonTitleText');
++                const ribbonTitleSubtext = studyEl.querySelector('#pgnStudyRibbonTitleSubtext');
+                 const titleIconUrl = originalTitle.querySelector('.video-title-emoji')?.style.getPropertyValue('--icon');
+                 if (titleIconUrl) ribbonTitleIcon.style.setProperty('--icon', titleIconUrl);
+@@ -525,5 +527,11 @@ initPgnElements();
+             function scrollMoveToBoardTop(el) {
+                 if (!scrollColumnEl) return;
+-                const delta = el.getBoundingClientRect().top - scrollColumnEl.getBoundingClientRect().top;
++                // Site patch: the move's own box is shorter than its line (line-height), and the active-move highlight
++                // (padding, rounded corners) reaches above the box, so aligning the box exactly with the column's top edge
++                // clipped the top of the highlight. Leave the line's own leading (at least 6 px) above the move.
++                const box = el.getBoundingClientRect();
++                const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
++                const lead = Math.max(6, Number.isFinite(lineHeight) ? (lineHeight - box.height) / 2 : 0);
++                const delta = box.top - scrollColumnEl.getBoundingClientRect().top - lead;
+                 scrollColumnEl.scrollBy({ top: delta, behavior: 'smooth' });
+             }
+@@ -674,9 +682,9 @@ initPgnElements();
+             // the one this multiplier is actually about) — resynced
+             // straight from its own click handler below.
+-            const speedBadge = document.getElementById('pgnStudySpeedBadge');
++            const speedBadge = studyEl.querySelector('#pgnStudySpeedBadge');
+             const syncSpeedBadge = () => { speedBadge.textContent = engine.state.speed + 'x'; };
+             syncSpeedBadge();
+ 
+-            document.querySelectorAll('.pgn-study-ribbon-btn').forEach(btn => {
++            studyEl.querySelectorAll('.pgn-study-ribbon-btn').forEach(btn => {
+                 const action = btn.dataset.ribbonAction;
+                 const target = playerEl.querySelector(`.settings-btn[data-action="${action}"]`);
+@@ -715,6 +723,6 @@ initPgnElements();
+                not just unsynced — the entire time a variation was
+                actually auto-playing. */
+-            const playPauseBtn = document.querySelector('.pgn-study-ribbon-btn[data-ribbon-action="toggle-play"]');
+-            const playPauseIcon = document.getElementById('pgnStudyPlayPauseIcon');
++            const playPauseBtn = studyEl.querySelector('.pgn-study-ribbon-btn[data-ribbon-action="toggle-play"]');
++            const playPauseIcon = studyEl.querySelector('#pgnStudyPlayPauseIcon');
+             const syncPlayPauseButton = () => {
+                 const playing = engine.state.playing || !!(engine._variation && engine._variation.playing);
+@@ -763,6 +771,6 @@ initPgnElements();
+                and render it first — toggling just expands/collapses an
+                empty shell either way until then. */
+-            const tocBtn = document.querySelector('.pgn-study-ribbon-btn[data-ribbon-action="toc"]');
+-            const tocAccordion = document.getElementById('pgnStudyTocAccordion');
++            const tocBtn = studyEl.querySelector('.pgn-study-ribbon-btn[data-ribbon-action="toc"]');
++            const tocAccordion = studyEl.querySelector('#pgnStudyTocAccordion');
+             tocBtn.disabled = false;
+             tocBtn.addEventListener('click', () => {
+@@ -773,6 +781,6 @@ initPgnElements();
+                group inline in the ribbon's right-hand side (see the
+                markup above and .pgn-study-settings-inline's CSS). */
+-            const settingsBtn = document.querySelector('.pgn-study-ribbon-btn[data-ribbon-action="settings"]');
+-            const settingsInline = document.getElementById('pgnStudySettingsInline');
++            const settingsBtn = studyEl.querySelector('.pgn-study-ribbon-btn[data-ribbon-action="settings"]');
++            const settingsInline = studyEl.querySelector('#pgnStudySettingsInline');
+             settingsBtn.disabled = false;
+             settingsBtn.addEventListener('click', () => {
+@@ -1326,4 +1334,7 @@ initPgnElements();
+                     const moveIndex = parseInt(moveEl.dataset.ply, 10);
+                     if (Number.isNaN(moveIndex)) return;
++                    // Site patch: the goTo() wrapper (branch pause) refuses a step to the very next ply when that move has
++                    // PGN alternatives, waiting for the move picker. A click on the move itself is the reader's choice: let it through.
++                    allowNextAdvance = true;
+                     engine.goTo(moveIndex + 1); // goTo() takes a position index (ply + 1), not a move index; fires "cp-move" above
+                     return;
+@@ -1419,9 +1430,13 @@ initPgnElements();
+                 }
+ 
+-                engine.showVariationPosition(fen, null, move, null);
++                // Site patch: showVariationPosition(fen, null, move, null) passes no glyph, so entering a variation by clicking
++                // one of its moves never drew the !/?/!?… badge of that move. variationGoTo() shows the same position and
++                // takes the glyph (and annotation) from the variation's own data, like arrow-key stepping does.
++                if (chain.length && engine._variation) engine.variationGoTo(engine._variation.index);
++                else engine.showVariationPosition(fen, null, move, null);
+                 setActiveMove(moveEl);
+             });
+ 
+-            buildOpeningToc();
++            /* Patched: no opening table of contents (it fetched eco-openings.json, which this site does not ship). */
+ 
+             /* ===========================================================
+@@ -1563,5 +1578,5 @@ initPgnElements();
+                 }
+ 
+-                const accordion = document.getElementById('pgnStudyTocAccordion');
++                const accordion = studyEl.querySelector('#pgnStudyTocAccordion');
+                 const accordionHeading = document.createElement('h3');
+                 accordionHeading.className = 'pgn-study-toc-heading';
