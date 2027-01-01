@@ -27,3 +27,6 @@ with open(out, 'w') as fh:
     json.dump(meta, fh, indent=1, ensure_ascii=False)
     fh.write('\n')
 print(f'{len(meta)} görsel -> {os.path.relpath(out, root)}')
+
+import subprocess
+subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'image-meta-split.py')], check=True)  # uygulamanın kullandığı küçük dosyalar
