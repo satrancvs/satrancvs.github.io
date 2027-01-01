@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigationType } from 'react-router-dom';
 import PhotoCredit, { PHOTO } from '@/components/PhotoCredit';
 import SiteFooter from '@/components/SiteFooter';
 import FaviconBullet from '@/components/FaviconBullet';
-import ProgressiveImage from '@/components/ProgressiveImage';
+import ProgressiveImage, { Pic } from '@/components/ProgressiveImage';
 import FenDiagram from '@/components/FenDiagram';
 import NewsletterForm from '@/components/NewsletterForm';
 import { preloadChessPublica } from '@/lib/chesspublica';
@@ -262,8 +262,10 @@ export default function Index() {
       <section id="kapak" ref={heroRef} className="relative flex flex-col min-h-[max(100svh,680px)] overflow-hidden">
         {cover.photo && hero.w > 0 && (
           <>
-            <img src={PHOTO.src} alt={PHOTO.alt} className="absolute inset-y-0 right-0 h-full object-cover object-[50%_20%] grayscale opacity-40 md:opacity-80"
-              style={{ width: hero.w - photoLeft }} />
+            <Pic src={PHOTO.src}>
+              <img src={PHOTO.src} alt={PHOTO.alt} className="absolute inset-y-0 right-0 h-full object-cover object-[50%_20%] grayscale opacity-40 md:opacity-80"
+                style={{ width: hero.w - photoLeft }} />
+            </Pic>
             <div className="absolute inset-0 bg-gradient-to-r from-[#0E0C0A] via-[#0E0C0A]/70 md:via-[#0E0C0A]/40 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#0E0C0A] to-transparent" />
             <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#0E0C0A] to-transparent" />

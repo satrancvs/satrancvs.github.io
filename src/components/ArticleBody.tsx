@@ -7,7 +7,7 @@ import Markdown from 'markdown-to-jsx';
 import { Chess } from 'chess.js';
 import { useChessPublica } from '@/lib/chesspublica';
 import { curlyComments, curlyProse, watchComments } from '@/lib/curly-dom';
-import ProgressiveImage, { boxWidth, hasImage, isSmallImage } from '@/components/ProgressiveImage';
+import ProgressiveImage, { Pic, boxWidth, hasImage, isSmallImage } from '@/components/ProgressiveImage';
 import { watchInlinePlay } from '@/lib/inline-play';
 import { watchVarLead } from '@/lib/var-lead';
 import { watchLocalization } from '@/lib/localize-dom';
@@ -526,7 +526,7 @@ function Video({ chunk }: { chunk: string }) {
           />
         ) : (
           <button type="button" onClick={() => setStarted(true)} aria-label={`Videoyu oynat: ${title}`} className="group absolute inset-0 block h-full w-full cursor-pointer border-0 p-0">
-            <img src={poster} alt="" loading="lazy" className="h-full w-full object-cover" />
+            <Pic src={poster}><img src={poster} alt="" loading="lazy" className="h-full w-full object-cover" /></Pic>
             <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-[#F1E9DC] transition-colors group-hover:bg-black/80 group-focus-visible:bg-black/80">
               <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor" aria-hidden="true"><path d="M9 6v12l9-6z" /></svg>
             </span>

@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import imageMeta from '@/data/image-meta.json';
 
+// Yerel .jpg fotoğrafların yanında aynı adlı .webp vardır (scripts/make-webp.py; tests/webp.test.js her fotoğraf için olduğunu sınar).
+// Tarayıcı WebP biliyorsa onu, bilmiyorsa JPEG'i indirir. `picture` görünümde yer tutmaz (display: contents).
+export const webpOf = (src: string) => (/^(https?:)?\/\//.test(src) ? undefined : /\.jpg$/i.test(src) ? src.replace(/\.jpg$/i, '.webp') : undefined);
+export function Pic({ children, src }: { children: React.ReactNode; src: string }) {
+  const w = webpOf(src);
+  return w ? <picture className="contents"><source type="image/webp" srcSet={w} />{children}</picture> : <>{children}</>;
+}
+
 // kind (scripts/imgstd.py): h yatay 3:2 (600 x 400), v dikey 2:3 (400 x 600), s küçük 2:3 (240 x 360: kitap kapağı ve düşük çözünürlüklü dikey fotoğraf).
 type Meta = { w: number; h: number; kind: 'h' | 'v' | 's'; color?: boolean; lqip: string };
 // Gösterim kutuları: genişlik (px) ve en-boy oranı. Hepsi aynı standardı paylaşır; sayfada başka boy olmaz.
@@ -26,8 +34,8 @@ export default function ProgressiveImage({ path, alt, lazy = true, cover = false
   // Önbellekten gelen görsel onLoad tetiklenmeden tamamlanmış olabilir.
   useEffect(() => { if (ref.current?.complete) setLoaded(true); }, []);
   if (!meta) {
-    if (thumb) return <img src={src} alt={alt} loading={lazy ? 'lazy' : undefined} className="block w-full aspect-[3/2] object-cover grayscale" style={{ objectPosition: position }} />;
-    return <img src={src} alt={alt} loading={lazy ? 'lazy' : undefined} className={`block mx-auto w-auto h-auto max-w-full ${cover ? 'max-h-[360px]' : 'max-h-[600px] md:max-w-[600px] grayscale'}`} />;
+    if (thumb) return <Pic src={src}><img src={src} alt={alt} loading={lazy ? 'lazy' : undefined} className="block w-full aspect-[3/2] object-cover grayscale" style={{ objectPosition: position }} /></Pic>;
+    return <Pic src={src}><img src={src} alt={alt} loading={lazy ? 'lazy' : undefined} className={`block mx-auto w-auto h-auto max-w-full ${cover ? 'max-h-[360px]' : 'max-h-[600px] md:max-w-[600px] grayscale'}`} /></Pic>;
   }
   return (
     <span
@@ -35,6 +43,7 @@ export default function ProgressiveImage({ path, alt, lazy = true, cover = false
       style={{ width: thumb ? undefined : `min(${BOX[meta.kind].w}px, 100%)`, aspectRatio: thumb ? '3 / 2' : BOX[meta.kind].ar } as CSSProperties}
     >
       <img src={meta.lqip} alt="" aria-hidden className={`absolute inset-0 h-full w-full scale-110 object-cover blur-xl ${gray ? 'grayscale' : ''}`} style={{ objectPosition: position }} />
+      <Pic src={src}>
       <img
         ref={ref}
         src={src}
@@ -49,6 +58,7 @@ export default function ProgressiveImage({ path, alt, lazy = true, cover = false
         className={`absolute inset-0 h-full w-full object-cover ${gray ? 'grayscale' : ''} transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
         style={{ objectPosition: position }}
       />
+      </Pic>
     </span>
   );
 }
