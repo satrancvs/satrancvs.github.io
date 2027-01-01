@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'path';
 import { reactHmrGuard } from './plugins/react-hmr-guard';
 import { toTypography } from './src/lib/curly.js';
-import { proseBlocks, blocksHtml, wrap, jsonLd, articleLd, siteLd, esc as escHtml } from './src/lib/prerender.js';
+import { proseBlocks, blocksHtml, wrap, jsonLd, articleLd, siteLd, rssFeed, periodStart, esc as escHtml } from './src/lib/prerender.js';
 
 function ensureBuildOutDir() {
   let outDir = path.resolve(__dirname, 'dist');
@@ -62,6 +62,7 @@ function articlePages() {
         const articles = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'src/data/articles.json'), 'utf8')).filter((a: { draft?: boolean }) => !a.draft);
         const template = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
         const urls: { loc: string; lastmod?: string }[] = [];
+        const feedItems: { title: string; url: string; description?: string; html: string; date?: Date; author?: string; category?: string; order: number }[] = [];
         for (const a of articles) {
           const hasOgImg = (id: string) => fs.existsSync(path.resolve(__dirname, 'public/og', `${id}.jpg`));
           const url = `${SITE_URL}/${a.slug}/`;
@@ -102,6 +103,10 @@ function articlePages() {
           const dir = path.join(outDir, a.slug);
           fs.mkdirSync(dir, { recursive: true });
           fs.writeFileSync(path.join(dir, 'index.html'), html);
+          if (!a.unlisted) {
+            const ps = periodStart(a.date);
+            feedItems.push({ title: toTypography(a.title), url, description: descRaw ? toTypography(descRaw.replace(/[*_]/g, '')) : undefined, html: blocksHtml(proseBlocks(readBody(a.id))), date: ps ? new Date(`${ps}-01T00:00:00Z`) : undefined, author: a.author, category: a.cat, order: feedItems.length });
+          }
           if (!a.unlisted) urls.push({ loc: url, lastmod: lastModified(bodyPath(a.id)) });
           // Eski adresler (`oldSlugs`): yeni adrese yönlendiren küçük bir sayfa (arama motorları için canonical, tarayıcı için refresh + script).
           for (const old of a.oldSlugs ?? []) {
@@ -122,6 +127,9 @@ function articlePages() {
         urls.unshift({ loc: `${SITE_URL}/`, lastmod: newest });
         const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;
         fs.writeFileSync(path.join(outDir, 'sitemap.xml'), xml);
+        // RSS: yeni sayı üstte (dönem başlangıcı, sonra articles.json sırası).
+        feedItems.sort((x, y) => (y.date?.getTime() ?? 0) - (x.date?.getTime() ?? 0) || x.order - y.order);
+        fs.writeFileSync(path.join(outDir, 'feed.xml'), rssFeed({ site: SITE_URL, title: 'Satranç vs.', description: siteDesc, items: feedItems, updated: newest ? new Date(newest) : undefined }));
       },
     },
   };
