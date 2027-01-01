@@ -1,5 +1,5 @@
 {
-  "_": "Paylaşım görseli (1200 × 630) için yazının fotoğrafı: yazı id -> [fotoğraf dosyası, x, y] (sağdaki panelde tutulacak yer, 0-1). Listede olmayan yazı yalnızca yazıyla çizilir. `CHROMIUM_PATH=/opt/pw-browsers/chromium node scripts/make-og.mjs [id ...]` public/og/<id>.jpg dosyalarını üretir.",
+  "_": "Paylaşım önizlemesi (kompakt kart) görseli: yazı id -> [fotoğraf dosyası, x, y] (kare kırpmada tutulacak yer, 0-1). Listede olmayan yazı ve ana sayfa favicon'u (icon-512.png) kullanır. `python3 scripts/make-og.py` public/og/<id>.jpg dosyalarını üretir.",
   "kapak": ["jan-timman-1973.jpg", 0.5, 0.22],
   "zebra": ["three-zebras-drinking.jpg", 0.5, 0.5],
   "palavan": ["selim-palavan.jpg", 0.5, 0.3],
