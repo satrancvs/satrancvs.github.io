@@ -4,3 +4,7 @@ dist
 .DS_Store
 __pycache__/
 scripts/dunya-photos/raw/
+
+# Stockfish: scripts/fetch-stockfish.mjs indirir (repoda tutulmaz)
+public/stockfish/*.js
+public/stockfish/*.wasm
