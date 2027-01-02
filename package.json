@@ -2,8 +2,8 @@
   "name": "satrancvs",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "node scripts/check-games.mjs && vite build",
+    "dev": "node scripts/fetch-stockfish.mjs && vite",
+    "build": "node scripts/fetch-stockfish.mjs && node scripts/check-games.mjs && vite build",
     "lint": "eslint --quiet ./src",
     "preview": "vite preview",
     "postinstall": "echo 'Dependencies installed successfully'",
